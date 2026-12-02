@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>长列表滚动测试</title>
+<style>body{font:15px sans-serif;margin:0}.feed{max-width:640px;margin:0 auto;padding:20px}.item{border:1px solid #eee;border-radius:8px;padding:12px;margin-bottom:8px}#ld,#end{text-align:center;color:#999;padding:16px}</style></head>
+<body><div class="feed"><h2>长列表（测试数据）：首屏已加载 144 条，滚到底再加载，共 240 条</h2><div id="list"></div><div id="ld">加载中…</div><div id="end" hidden>没有更多了</div></div>
+<script>let n=0;const T=240,list=document.getElementById('list');
+function more(k){for(let i=0;i<k&&n<T;i++){n++;const d=document.createElement('div');d.className='item';d.innerHTML=`<b class="title">第 ${n} 条</b> <span class="meta">${n%5} 赞</span>`;list.append(d)}if(n>=T){document.getElementById('ld').hidden=true;document.getElementById('end').hidden=false;io.disconnect()}}
+const io=new IntersectionObserver(e=>{if(e[0].isIntersecting&&!window.busy){window.busy=1;setTimeout(()=>{more(48);window.busy=0},400)}});
+more(144);io.observe(document.getElementById('ld'));</script></body></html>

@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>CSS 被覆盖测试</title>
+<script>window.CSS = { version: 'site-defined' };</script>
+<style>.item{border:1px solid #ddd;margin:8px;padding:10px}</style></head>
+<body><h2>文章列表（测试数据）：网站把 window.CSS 覆盖成了自己的对象</h2><div id="list"></div>
+<script>document.getElementById('list').innerHTML=Array.from({length:8},(_,i)=>`<div class="item"><h3 class="t">文章标题 ${i+1}</h3><span class="d">2026-12-0${1+i%2}</span><a class="more" href="/post/${i+1}">阅读全文</a></div>`).join('')</script></body></html>

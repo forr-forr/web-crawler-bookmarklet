@@ -15,7 +15,10 @@ const { code } = await minify(read('src/spider.js'), { compress: true, mangle: t
 const min = code.trim();
 if (!min.startsWith('function webSpider(')) throw new Error('src/spider.js must define function webSpider()');
 writeFileSync(root + 'dist/spider.min.js', min + '\n');
-writeFileSync(root + `versions/${cur.v}.min.js`, min);
+const archived = root + `versions/${cur.v}.min.js`;
+let existing = null; try { existing = readFileSync(archived, 'utf8').trim(); } catch {}
+if (existing === null) writeFileSync(archived, min);
+else if (existing !== min) console.warn(`warning: versions/${cur.v}.min.js is already released and differs from src; add a new version to site/changelog.json before releasing (archive left unchanged)`);
 const bookmarklet = 'javascript:' + encodeURIComponent('(' + min + ')()');
 writeFileSync(root + 'dist/bookmarklet.txt', bookmarklet);
 

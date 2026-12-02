@@ -154,6 +154,23 @@ await test('blog post cards inside a wrapper named like a nav, link pagination',
   eq(p.url(), base + '/blog1.html', 'page did not navigate');
 });
 
+await test('site overwrites window.CSS (auto list detection and teaching still work)', async p => {
+  await boot(p, '/css-override.html'); await run(p); await done(p);
+  eq((await result(p)).rows.length, 8, 'rows');
+  await p.evaluate(() => { __wcSpider.clear(); __wcSpider.teachStart(); });
+  await p.click('.item:nth-child(3) .t'); await p.waitForTimeout(200);
+  const msg = await p.evaluate(() => __wcSpider.panel.getElementById('nt').textContent);
+  if (!/教学 2\/2/.test(msg)) throw new Error('teaching step 2 not reached: ' + msg);
+});
+
+await test('long feed: jump to last loaded item, then load more', async p => {
+  const t0 = Date.now();
+  await boot(p, '/longfeed.html'); await run(p); await done(p);
+  const r = await result(p);
+  eq(r.rows.length, 240, 'rows');
+  if (Date.now() - t0 > 30000) throw new Error('too slow: ' + (Date.now() - t0) + 'ms');
+});
+
 await test('only current page', async p => {
   await boot(p, '/ruoyi.html'); await run(p, { pm: 'none' }); await done(p);
   eq((await result(p)).rows.length, 10, 'rows');

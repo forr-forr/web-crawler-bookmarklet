@@ -13,14 +13,14 @@ function webSpider() {
     '.b{--bg:#0b0b0ef2;--fg:#e8e8ec;--mu:#9aa0b8;--bd:#3a3a44;--bt:#1b1b22;--bh:#262630;--ln:#26262e;--th:#101016;--ac:#3de0ff;--aci:#06121a;--ok:#4dff9a;--in:#15151b;--sh:#0008}' +
     '.b.light{--bg:#fffffff7;--fg:#1d1d24;--mu:#5d6270;--bd:#cdd1da;--bt:#f3f4f7;--bh:#e7e9ee;--ln:#e3e5ea;--th:#eaf6fb;--ac:#0a7fb0;--aci:#fff;--ok:#0b8a4b;--in:#fff;--sh:#0003}' +
     '.b{font:12px/1.45 ' + MONO + ';background:var(--bg);color:var(--fg);border:1px solid var(--ac);border-radius:10px;padding:8px 10px;display:grid;gap:7px;width:400px;min-width:300px;max-width:96vw;max-height:80vh;overflow:auto;box-shadow:0 6px 30px var(--sh);box-sizing:border-box}' +
-    '.b.big{width:640px;max-height:90vh;font-size:13px}.b.big #pv{max-height:none;min-height:220px}.b.big td,.b.big th{max-width:220px;font-size:12px}' +
+    '.b.big{width:640px;max-height:90vh;font-size:13px}.b.big #pv{max-height:none}.b.big td,.b.big th{max-width:220px;font-size:12px}' +
     '.r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sp{flex:1}button,select{font:inherit;background:var(--bt);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:4px 8px;cursor:pointer}button:hover{background:var(--bh)}' +
     'button[aria-pressed=true]{background:var(--ac);color:var(--aci);border-color:var(--ac)}button.p{border-color:var(--ok);color:var(--ok)}.s{color:var(--mu)}' +
     'input{font:inherit;width:46px;background:var(--in);color:var(--fg);border:1px solid var(--bd);border-radius:5px;padding:2px 5px}label{display:inline-flex;gap:4px;align-items:center}' +
     '#tp{display:none;gap:7px;border-top:1px solid var(--ln);padding-top:7px}#tp.on{display:grid}#lg{font-size:11px;line-height:1.55;height:96px;overflow:auto;background:var(--th);border:1px solid var(--ln);border-radius:6px;padding:4px 7px}#lg div{white-space:pre-wrap;word-break:break-all}#lg i{font-style:normal;color:var(--mu);margin-right:6px}#lg .ok{color:var(--ok)}.lgh{color:var(--mu);font-size:11px;margin-bottom:-4px}.b.big #lg{height:200px}#nt{display:none;background:var(--th);border:1px solid var(--ac);border-radius:6px;padding:5px 8px;color:var(--fg)}#nt.on{display:block}' +
     'table{border-collapse:collapse;font-size:11px;width:100%}td,th{border:1px solid var(--ln);padding:2px 4px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}th{color:var(--ac);background:var(--th);position:sticky;top:0}' +
-    '#pv{overflow:auto;max-height:170px}' +
-    '.w{position:relative}#rz{position:absolute;left:-7px;bottom:-7px;width:22px;height:22px;border-radius:50%;background:#3de0ff;color:#06121a;display:grid;place-items:center;font:700 13px/1 sans-serif;cursor:nesw-resize;box-shadow:0 2px 8px #0006;user-select:none;touch-action:none;z-index:2}#rz:hover{transform:scale(1.15)}' +
+    '#pv{overflow:auto;max-height:240px}' +
+    '.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.st div{background:var(--th);border:1px solid var(--ln);border-radius:8px;padding:7px 6px;text-align:center}.st b{display:block;font-size:24px;line-height:1.15;color:var(--ac);font-variant-numeric:tabular-nums}.st span{font-size:11px;color:var(--mu)}.pvh{color:var(--mu);font-size:11px;margin-bottom:-4px}.w{position:relative}#rz{position:absolute;left:-7px;bottom:-7px;width:22px;height:22px;border-radius:50%;background:#3de0ff;color:#06121a;display:grid;place-items:center;font:700 13px/1 sans-serif;cursor:nesw-resize;box-shadow:0 2px 8px #0006;user-select:none;touch-action:none;z-index:2}#rz:hover{transform:scale(1.15)}' +
     '@keyframes wcp{0%,100%{box-shadow:0 0 0 0 #ffd60a00;background:var(--th)}50%{box-shadow:0 0 0 4px #ffd60a;background:#ffd60a40}}#nt.pulse{animation:wcp .7s ease-in-out 2}#nt.pulse.first{animation-iteration-count:5}' +
     '.tabs button{font-size:13px;padding:5px 14px;font-weight:600}#fp{display:none;gap:7px;border-top:1px solid var(--ln);padding-top:7px}#fp.on{display:grid}</style>' +
     '<div class="w"><div class="b" id="bx"><div class="r tabs"><button id="t" aria-pressed="true">采集</button><button id="fun" aria-pressed="false">娱乐</button><button id="c">清除</button><span class="sp"></span><button id="th" title="切换深色/浅色">◐</button><button id="bg" title="放大/缩小面板">⤢</button><button id="x" title="关闭 (Esc)">✕</button></div>' +
@@ -29,7 +29,7 @@ function webSpider() {
     '<div class="r"><label>翻页方式<select id="pm"><option value="auto">自动判断</option><option value="next">点下一页</option><option value="scroll">滚动加载</option><option value="none">只采当前页</option></select></label></div>' +
     '<div class="r"><label>最多<input id="mp" type="number" min="1" value="50"><span id="mpu">页</span></label><label>间隔<input id="gp" type="number" min="0" step="0.5" value="0.5">秒</label><label><input id="fs" type="checkbox" style="width:auto">快速</label><label title="不等动画，读完立刻翻页"><input id="tb" type="checkbox" style="width:auto" checked>极速</label><label title="有链接的列，额外保存一列完整网址"><input id="lk" type="checkbox" style="width:auto" checked>存链接</label></div>' +
     '<div class="r"><button id="go" class="p">开始</button><button id="ps">暂停</button><button id="nx" title="换一个表格">换表</button><button id="csv">导出CSV</button><button id="cp">复制</button></div><div class="r"><button id="te" title="手动指定表格和下一页按钮">教一次</button><button id="tf" title="删除这个页面的教学设置">忘记教学</button><span class="s" id="tk"></span></div>' +
-    '<div id="pv"></div><div class="lgh"><span>日志</span></div><div id="lg" role="log" aria-live="polite"></div></div></div><div id="rz" title="拖动调整面板大小">⤡</div></div>';
+    '<div class="st"><div><b id="kp">0</b><span id="kpl">当前页</span></div><div><b id="kr">0</b><span>已采集（行）</span></div><div><b id="kc">0</b><span>列</span></div></div><div class="pvh">最新 10 条</div><div id="pv"></div><div class="lgh"><span>日志</span></div><div id="lg" role="log" aria-live="polite"></div></div></div><div id="rz" title="拖动调整面板大小">⤡</div></div>';
   const hl = D.createElement('div'), hlLab = D.createElement('div');
   hl.style.cssText = 'position:fixed;display:none;pointer-events:none;z-index:2147483645;border:3px solid;border-radius:6px;box-shadow:0 0 0 9999px rgba(15,23,42,.32);transition:left .08s,top .08s,width .08s,height .08s';
   hlLab.style.cssText = 'position:absolute;left:-3px;bottom:100%;margin-bottom:4px;color:#fff;font:600 12px/1.6 ui-monospace,Menlo,Consolas,monospace;padding:2px 9px;border-radius:4px;white-space:nowrap';
@@ -472,10 +472,15 @@ function webSpider() {
     if (TB.round > (+$('mp').value || 1)) return finish(`已到滚动次数上限 ${TB.round - 1} 次`);
     const sc = scroller(), win = sc === D.scrollingElement || sc === D.documentElement;
     const before = TB.rows.length, h0 = sc.scrollHeight, wasBottom = (win ? scrollY + innerHeight : sc.scrollTop + sc.clientHeight) >= sc.scrollHeight - 4;
-    const step = Math.max(200, (win ? innerHeight : sc.clientHeight) * .85);
+    const vh = win ? innerHeight : sc.clientHeight, vbot = win ? innerHeight : sc.getBoundingClientRect().bottom;
+    const rs = TB.table && TB.table.isConnected ? bodyRows(TB.table) : [], lastRow = rs[rs.length - 1];
+    const gap = lastRow ? lastRow.getBoundingClientRect().bottom - vbot : 0;
+    const jump = gap > 60;
+    const step = jump ? gap + 20 : Math.max(200, vh * .85);
     if (win) scrollBy({ top: step, behavior: 'instant' }); else sc.scrollTop += step;
+    if (jump) say(`跳到已加载的最后一条（下方还有 ${Math.round(gap)}px 已加载内容）`);
     const t0 = performance.now(); let grewAt = 0, clicked = false;
-    while (performance.now() - t0 < (wasBottom ? 2000 : 3500)) {
+    while (performance.now() - t0 < (jump ? 900 : wasBottom ? 2000 : 3500)) {
       await new Promise(r => setTimeout(r, 150));
       if (!alive) return;
       readMore();
@@ -487,8 +492,12 @@ function webSpider() {
     const added = TB.rows.length - before, bottom = (win ? scrollY + innerHeight : sc.scrollTop + sc.clientHeight) >= sc.scrollHeight - 4;
     TB.idle = added || sc.scrollHeight > h0 ? 0 : (TB.idle || 0) + (bottom ? 1 : 0);
     if (TB.probe) {
+      if (!added && sc.scrollHeight <= h0) {
+        if (!bottom && TB.round < 8) { TB.phase = 'scroll'; TB.t = 0; return; }
+        TB.probe = false;
+        return finish('没有下一页，滚到底也没有新内容，采集结束');
+      }
       TB.probe = false;
-      if (!added && sc.scrollHeight <= h0) return finish('没有下一页，往下滚也没有新内容，采集结束');
       $('pm').value = 'scroll'; unitLabel();
       note('没找到"下一页"，但往下滚出现了新内容：已自动切换为「滚动加载」');
     }
@@ -514,12 +523,19 @@ function webSpider() {
     info(`第 ${TB.page} 页：${rows.length} 行，新增 ${added} 行`);
     preview();
   }
-  function info(m) { say(`${m} · 共 ${TB.rows.length} 行 × ${TB.cols ? TB.cols.length : 0} 列`); }
+  function stats() {
+    const sc = $('pm').value === 'scroll';
+    $('kpl').textContent = sc ? '滚动次数' : '当前页';
+    $('kp').textContent = sc ? (TB.round || 0) : (TB.rows.length || TB.running ? TB.page : 0);
+    $('kr').textContent = TB.rows.length; $('kc').textContent = TB.cols ? TB.cols.length : 0;
+  }
+  function info(m) { stats(); say(`${m} · 共 ${TB.rows.length} 行 × ${TB.cols ? TB.cols.length : 0} 列`); }
   function preview() {
+    stats();
     if (!TB.cols) { $('pv').innerHTML = ''; return; }
     tidyCols();
     const e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const last = TB.rows.slice($('bx').classList.contains('big') ? -40 : -6);
+    const last = TB.rows.slice(-10);
     $('pv').innerHTML = '<table><tr>' + TB.cols.map(c => `<th title="${e(c)}">${e(c)}</th>`).join('') + '</tr>' + last.map(r => '<tr>' + TB.cols.map((_, j) => { const v = r[j] == null ? '' : r[j]; return `<td title="${e(v)}">${e(v)}</td>`; }).join('') + '</tr>').join('') + '</table>';
   }
   function save(nav) { try { sessionStorage.setItem(KEY, JSON.stringify({ lbls: [...TB.knownLbl], colMap: TB.colMap, paths: [...TB.pathIdx], names: TB.pathName, tags: TB.pathTag, rows: TB.rows, page: TB.page, nav: !!nav, fm: TB.frameMode, path: location.pathname })); } catch (e) {} }
@@ -570,15 +586,28 @@ function webSpider() {
     }
   }
   const busyIn = d => [...d.querySelectorAll('.el-loading-mask,.ant-spin-spinning,.ivu-spin-fix,.n-spin--spinning')].some(e => e.style.display !== 'none');
+  // Own implementation: some sites overwrite window.CSS, so CSS.escape cannot be relied on.
+  function cssEsc(v) {
+    const s = String(v), n = s.length; let out = '';
+    for (let i = 0; i < n; i++) {
+      const ch = s.charAt(i), c = s.charCodeAt(i);
+      if (c === 0) { out += '\uFFFD'; continue; }
+      if ((c >= 1 && c <= 31) || c === 127 || (i === 0 && c >= 48 && c <= 57) || (i === 1 && c >= 48 && c <= 57 && s.charCodeAt(0) === 45)) { out += '\\' + c.toString(16) + ' '; continue; }
+      if (i === 0 && n === 1 && c === 45) { out += '\\' + ch; continue; }
+      if (c >= 128 || c === 45 || c === 95 || (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122)) { out += ch; continue; }
+      out += '\\' + ch;
+    }
+    return out;
+  }
   function cssPath(el) {
     const doc = el.ownerDocument, ok = id => id && !/\d{3,}|[:\s]/.test(id);
     const parts = [];
     let e = el;
     while (e && e.nodeType === 1 && e !== doc.body && e !== doc.documentElement) {
       let p = e.tagName.toLowerCase();
-      if (ok(e.id) && doc.querySelectorAll('#' + CSS.escape(e.id)).length === 1) { parts.unshift('#' + CSS.escape(e.id)); break; }
+      if (ok(e.id) && doc.querySelectorAll('#' + cssEsc(e.id)).length === 1) { parts.unshift('#' + cssEsc(e.id)); break; }
       const cls = [...e.classList].filter(c => goodCls(c) && !/^(disabled|ng-|router-link)|__[a-z0-9]{5,}$/i.test(c)).slice(0, 3);
-      if (cls.length) p += '.' + cls.map(c => CSS.escape(c)).join('.');
+      if (cls.length) p += '.' + cls.map(c => cssEsc(c)).join('.');
       const same = e.parentElement ? [...e.parentElement.children].filter(x => x.tagName === e.tagName) : [];
       if (same.length > 1) p += `:nth-of-type(${same.indexOf(e) + 1})`;
       parts.unshift(p);
@@ -957,7 +986,7 @@ function webSpider() {
   $('te').onclick = () => teachStart();
   $('tf').onclick = () => { try { localStorage.removeItem(TEACHKEY); } catch (e) {} TB.teach = null; TB.table = null; resetCols(); teachLabel(); say('已忘记教学设置，改回自动识别'); };
   function unitLabel() { $('mpu').textContent = $('pm').value === 'scroll' ? '次' : '页'; }
-  $('pm').onchange = () => { unitLabel(); note(''); };
+  $('pm').onchange = () => { unitLabel(); note(''); stats(); };
   const UIKEY = 'wcSpiderUI';
   function ui(save) {
     const bx = $('bx');
