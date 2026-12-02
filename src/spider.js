@@ -34,7 +34,26 @@ function webSpider() {
   hl.style.cssText = 'position:fixed;display:none;pointer-events:none;z-index:2147483645;border:3px solid;border-radius:6px;box-shadow:0 0 0 9999px rgba(15,23,42,.32);transition:left .08s,top .08s,width .08s,height .08s';
   hlLab.style.cssText = 'position:absolute;left:-3px;bottom:100%;margin-bottom:4px;color:#fff;font:600 12px/1.6 ui-monospace,Menlo,Consolas,monospace;padding:2px 9px;border-radius:4px;white-space:nowrap';
   hl.append(hlLab);
-  D.documentElement.append(cv, hl, host);
+  // second marker for the detected "next page" button
+  const nb = D.createElement('div'), nbLab = D.createElement('div');
+  nb.style.cssText = 'position:fixed;display:none;pointer-events:none;z-index:2147483645;border:3px dashed #ff9f0a;border-radius:6px;background:rgba(255,159,10,.12)';
+  nbLab.style.cssText = 'position:absolute;right:-3px;bottom:100%;margin-bottom:4px;color:#fff;background:#ff9f0a;font:600 12px/1.6 ui-monospace,Menlo,Consolas,monospace;padding:2px 9px;border-radius:4px;white-space:nowrap';
+  nb.append(nbLab);
+  D.documentElement.append(cv, hl, nb, host);
+  let nbEl = null, nbTimer = 0;
+  function nextSpot(el, text, ms) {
+    clearTimeout(nbTimer); nbEl = el;
+    if (!el) { nb.style.display = 'none'; return; }
+    nbLab.textContent = text; nb.style.display = 'block'; placeNext();
+    if (ms) nbTimer = setTimeout(() => nextSpot(null), ms);
+  }
+  function placeNext() {
+    if (!nbEl) return;
+    if (!nbEl.isConnected) return nextSpot(null);
+    const r = nbEl.getBoundingClientRect();
+    Object.assign(nb.style, { left: r.left - 4 + 'px', top: r.top - 4 + 'px', width: r.width + 8 + 'px', height: r.height + 8 + 'px' });
+    const right = r.right < 220; nbLab.style.right = right ? 'auto' : '-3px'; nbLab.style.left = right ? '-3px' : 'auto';
+  }
   let hlEl = null, hlTimer = 0;
   function spot(el, color, text, ms) {
     clearTimeout(hlTimer); hlEl = el;
@@ -1326,7 +1345,7 @@ function webSpider() {
   }
 
   let last = performance.now(), raf;
-  function loop(now) { if (!alive) return; const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); draw(); placeSpot(); raf = requestAnimationFrame(loop); }
+  function loop(now) { if (!alive) return; const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); draw(); placeSpot(); placeNext(); raf = requestAnimationFrame(loop); }
   raf = requestAnimationFrame(loop);
 
   function setView(v) {
@@ -1342,7 +1361,17 @@ function webSpider() {
     if (m !== 'table') TB.running = false;
     if (m === 'table' && !TB.cols) { const t = pickTable(); say(t ? (TB.teach && TB.teach.auto ? `页面上没有表格，已识别出一个重复列表（${bodyRows(t).length} 项），点「开始」。不对就点「教一次」` : TB.teach ? `按教学设置选中（${bodyRows(t).length} 行），点「开始」` : `找到 ${TB.tables.length} 张表格，已选最大的一张（${bodyRows(t).length} 行），点「开始」。选错了就点「教一次」`) : '没找到表格，点「教一次」手动指定'); if (t) flash(t); }
   }
-  function flash(t) { const n = bodyRows(t).length; spot(t, '#0a84ff', (TB.teach && TB.teach.kind === 'repeat' ? `已选中列表 · ${n} 项` : `已选中表格 · ${n} 行`), 1600); }
+  function flash(t) {
+    const n = bodyRows(t).length, ms = 5000;
+    spot(t, '#0a84ff', (TB.teach && TB.teach.kind === 'repeat' ? `已选中列表 · ${n} 项` : `已选中表格 · ${n} 行`), ms);
+    // also show where "next page" will be clicked, so a wrong guess is easy to spot before starting
+    const pm = $('pm').value;
+    if (pm === 'none') return nextSpot(null);
+    if (pm === 'scroll') { nextSpot(null); return say('翻页方式：滚动加载（设置里选的）'); }
+    let nx = null; try { nx = findNext(); } catch (e) {}
+    if (nx) { nextSpot(nx, `下一页 · 将点这里「${(txt(nx) || nx.getAttribute('aria-label') || '按钮').slice(0, 12)}」`, ms); say(`翻页方式：点橙色框里的「${(txt(nx) || nx.getAttribute('aria-label') || '下一页').slice(0, 12)}」翻页。不对就点「教一次」`); }
+    else { nextSpot(null); say(pm === 'next' ? '没找到下一页按钮，可以点「教一次」教它' : '没找到下一页按钮，开始后会先试试往下滚动加载；不对就点「教一次」或在设置里选翻页方式'); }
+  }
   const onMove = e => { mouse = { x: e.clientX, y: e.clientY }; };
   const onKey = e => { if (e.key !== 'Escape') return; if (teaching) teachEnd('已取消教学'); else stop(); };
   const onResize = () => { size(); scan(); };
@@ -1352,7 +1381,7 @@ function webSpider() {
     restoreStyles(); trail.length = 0; scan();
     if (mode === 'table') { TB.running = false; resetCols(); TB.rows = []; TB.keys = new Map(); TB.page = 1; TB.phase = 'idle'; TB.way = []; TB.cells = []; TB.doc = TB.base = TB.nextUrl = null; TB.frameMode = false; TB.round = 0; TB.idle = 0; TB.probe = false; note(''); if (TB.frame) { TB.frame.remove(); TB.frame = null; } try { sessionStorage.removeItem(KEY); } catch (e) {} $('lg').textContent = ''; say('已清空采集数据'); preview(); }
   }
-  function stop() { if (teaching) teachEnd(); alive = false; if (TB.frame) TB.frame.remove(); cancelAnimationFrame(raf); cv.remove(); hl.remove(); host.remove(); removeEventListener('pointermove', onMove); removeEventListener('keydown', onKey); removeEventListener('resize', onResize); delete Wn.__wcSpider; }
+  function stop() { if (teaching) teachEnd(); alive = false; if (TB.frame) TB.frame.remove(); cancelAnimationFrame(raf); cv.remove(); hl.remove(); nb.remove(); host.remove(); removeEventListener('pointermove', onMove); removeEventListener('keydown', onKey); removeEventListener('resize', onResize); delete Wn.__wcSpider; }
   $('a').onclick = () => setMode('auto');
   $('f').onclick = () => setMode('follow');
   $('t').onclick = () => setMode('table');
