@@ -472,7 +472,7 @@ function webSpider() {
       if (seen[p] > 1) p += '#' + seen[p];
       let i = TB.pathIdx.get(p);
       if (i == null) { i = TB.pathIdx.size; TB.pathIdx.set(p, i); TB.pathName[i] = lm ? lm[1] : leafName(leaf, r); TB.pathTag[i] = leaf.tagName; TB.pathPos[i] = [0, 0]; }
-      TB.pathPos[i][0] += ord++; TB.pathPos[i][1]++; if (!ordList.includes(i)) ordList.push(i);
+      (TB.pathPos[i] = TB.pathPos[i] || [0, 0])[0] += ord++; TB.pathPos[i][1]++; if (!ordList.includes(i)) ordList.push(i);
       t[i] = (t[i] ? t[i] + ' ' : '') + full(leaf, r);
       u[i] = u[i] || urlOf(leaf, r);
     }
@@ -481,7 +481,7 @@ function webSpider() {
       seen[p] = (seen[p] || 0) + 1; if (seen[p] > 1) p += '#' + seen[p];
       let i = TB.pathIdx.get(p);
       if (i == null) { i = TB.pathIdx.size; TB.pathIdx.set(p, i); TB.pathName[i] = '图片'; TB.pathTag[i] = 'IMG'; TB.pathPos[i] = [0, 0]; }
-      TB.pathPos[i][0] += ord++; TB.pathPos[i][1]++; if (!ordList.includes(i)) ordList.push(i);
+      (TB.pathPos[i] = TB.pathPos[i] || [0, 0])[0] += ord++; TB.pathPos[i][1]++; if (!ordList.includes(i)) ordList.push(i);
       t[i] = im.u; u[i] = u[i] || urlOf(im.el, r);
     }
     ordList.forEach((a, x) => { for (const b of ordList.slice(x + 1)) TB.pre[a + '>' + b] = (TB.pre[a + '>' + b] || 0) + 1; });
@@ -628,7 +628,7 @@ function webSpider() {
     if (fxOn()) {
       // the legs touch these rows (see hit); keep only rows near the screen to stay fast
       const near = rows.filter(r => { const b = r.getBoundingClientRect(); return b.bottom > -H * .5 && b.top < H * 1.5; });
-      TB.cells = near.map(r => rowCells(r).map((c, i) => ({ c, r, col: TB.hdr[i] || '' }))).flat();
+      TB.cells = near.map(r => rowCells(r).map((c, i) => ({ c, r, col: (TB.hdr || [])[i] || '' }))).flat();
     } else for (const r of rows) markRow(r);
     return addVals(extract(rows));
   }
@@ -742,7 +742,7 @@ function webSpider() {
     if (TB.page > 1 && rows.length && TB.phase !== 'scroll' && pageRepeat(vals)) { info(`第 ${TB.page} 页：${rows.length} 行，与已采数据基本相同`); return finish('翻到的页面和已采过的数据基本相同，判断已经是最后一页'); }
     const added = addVals(vals);
     TB.way = rows.map(el => ({ el, done: false }));
-    TB.cells = rows.map(r => rowCells(r).map((c, i) => ({ c, r, col: TB.hdr[i] || '' }))).flat();
+    TB.cells = rows.map(r => rowCells(r).map((c, i) => ({ c, r, col: (TB.hdr || [])[i] || '' }))).flat();
     TB.phase = $('spd').value === 'turbo' || !fxOn() ? 'turbo' : 'scan';
     save();
     info(`第 ${TB.page} 页：${rows.length} 行，新增 ${added} 行`);
@@ -763,7 +763,9 @@ function webSpider() {
     const last = TB.rows.slice(-10);
     $('pv').innerHTML = '<table><tr>' + TB.cols.map(c => `<th title="${e(c)}">${e(c)}</th>`).join('') + '</tr>' + last.map(r => '<tr>' + TB.cols.map((_, j) => { const v = r[j] == null ? '' : r[j]; return `<td title="${e(v)}">${e(v)}</td>`; }).join('') + '</tr>').join('') + '</table>';
   }
-  function save(nav) { try { sessionStorage.setItem(KEY, JSON.stringify({ lbls: [...TB.knownLbl], colMap: TB.colMap, paths: [...TB.pathIdx], names: TB.pathName, tags: TB.pathTag, rows: TB.rows, page: TB.page, nav: !!nav, fm: TB.frameMode, path: location.pathname })); } catch (e) {} }
+  function save(nav) { try { sessionStorage.setItem(KEY, JSON.stringify({ lbls: [...TB.knownLbl], colMap: TB.colMap, paths: [...TB.pathIdx], names: TB.pathName, tags: TB.pathTag, rows: TB.rows, page: TB.page, nav: !!nav, fm: TB.frameMode, path: location.pathname, tsig: listSig(), pos: TB.pathPos })); } catch (e) {} }
+  // which list/table the data came from
+  const listSig = () => TB.teach && TB.teach.kind === 'repeat' ? TB.teach.table + '|' + TB.teach.row + '|' + (TB.teach.sub || '') : (TB.table && TB.table.isConnected ? cssPath(TB.table) : '');
   const pagerOf = el => el && el.closest('.el-pagination,.ant-pagination,.ivu-page,.arco-pagination,.n-pagination,.layui-laypage,.pagination,.pager,.paging,nav,form');
   function swapIn(nt, doc) {
     const imp = D.importNode(nt, true);
@@ -1444,7 +1446,13 @@ function webSpider() {
   $('fxt').onclick = () => setView('fxt');
   $('c').onclick = clear;
   $('x').onclick = stop;
-  $('go').onclick = () => { if (TB.running) return; if (TB.page <= 1) TB.pg0 = null; TB.err = null; webFx = null; silks.length = 0; if (TB.phase === 'done') { TB.round = 0; TB.idle = 0; } TB.running = true; note(''); if (TB.phase === 'idle' && TB.round) { TB.phase = 'scroll'; TB.t = 0; return; } if (TB.phase === 'idle' || TB.phase === 'done' || !TB.way.length) { TB.phase = 'idle'; harvest(); } };
+  $('go').onclick = () => { if (TB.running) return;
+    if (TB.rsig != null) {
+      // restored data came from a different list than the one found now: start fresh instead of mixing
+      pickTable(); const cur = listSig();
+      if (TB.rsig && cur && cur !== TB.rsig) { TB.rows = []; TB.keys = new Map(); resetCols(); TB.page = 1; TB.phase = 'idle'; TB.way = []; say('上次存的数据来自另一个列表，已丢弃，重新开始'); }
+      TB.rsig = null;
+    } if (TB.page <= 1) TB.pg0 = null; TB.err = null; webFx = null; silks.length = 0; if (TB.phase === 'done') { TB.round = 0; TB.idle = 0; } TB.running = true; note(''); if (TB.phase === 'idle' && TB.round) { TB.phase = 'scroll'; TB.t = 0; return; } if (TB.phase === 'idle' || TB.phase === 'done' || !TB.way.length) { TB.phase = 'idle'; harvest(); } };
   $('te').onclick = () => teachStart();
   $('tf').onclick = () => { try { localStorage.removeItem(TEACHKEY); } catch (e) {} TB.teach = null; TB.table = null; resetCols(); teachLabel(); say('已忘记教学设置，改回自动识别'); };
   function unitLabel() { $('mpu').textContent = $('pm').value === 'scroll' ? '次' : '页'; }
@@ -1500,7 +1508,7 @@ function webSpider() {
   try {
     const s = JSON.parse(sessionStorage.getItem(KEY) || 'null');
     if (s && s.rows && s.rows.length && (!s.path || s.path === location.pathname || s.nav)) {
-      if (!s.colMap) throw 0; TB.colMap = s.colMap; syncCols(); TB.pathIdx = new Map(s.paths || []); TB.pathName = s.names || []; TB.pathTag = s.tags || []; TB.knownLbl = new Set(s.lbls || []); TB.rows = s.rows; TB.page = s.page; TB.keys = keyCounts(s.rows);
+      if (!s.colMap) throw 0; TB.colMap = s.colMap; syncCols(); TB.pathIdx = new Map(s.paths || []); TB.pathName = s.names || []; TB.pathTag = s.tags || []; TB.knownLbl = new Set(s.lbls || []); TB.rows = s.rows; TB.page = s.page; TB.keys = keyCounts(s.rows); TB.pathPos = s.pos || []; TB.rsig = s.tsig || '';
       setMode('table'); preview();
       TB.frameMode = !!s.fm;
       if (s.nav) { TB.frameMode = true; TB.page++; info(`接着上次采集（第 ${TB.page} 页）`); setTimeout(() => { if (alive) { TB.running = true; harvest(); } }, 1500); s.nav = false; sessionStorage.setItem(KEY, JSON.stringify(s)); }
