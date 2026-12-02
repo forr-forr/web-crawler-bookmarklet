@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>字段缺失与合并单元格测试</title>
+<style>body{font:14px sans-serif;padding:20px}.users{display:grid;gap:8px;max-width:760px}.user{display:flex;gap:14px;border:1px solid #ddd;padding:8px;border-radius:8px}.fav{color:#06c}.vip{color:#c60}table{border-collapse:collapse;margin-top:30px}td,th{border:1px solid #ccc;padding:4px 10px}</style></head>
+<body><h2>会员列表（测试数据）</h2><div class="users" id="users"></div><button id="nx">下一页</button>
+<h2>城市表（有合并单元格）</h2>
+<table id="city"><thead><tr><th>省份</th><th>城市</th><th>人口（万）</th></tr></thead><tbody>
+<tr><td rowspan="3">江苏</td><td>南京</td><td>949</td></tr><tr><td>苏州</td><td>1295</td></tr><tr><td>无锡</td><td>749</td></tr>
+<tr><td rowspan="2">浙江</td><td>杭州</td><td>1252</td></tr><tr><td>宁波</td><td></td></tr>
+<tr><td>上海</td><td colspan="2">直辖市</td></tr></tbody></table>
+<script>
+const P=[[{id:1,name:'Alice',f:1,r:'巴吞鲁日'},{id:2,f:1,r:'巴吞鲁日'},{id:3,name:'Carol',r:'新奥尔良'},{id:4,name:'Dave',f:1,r:'休斯顿'}],
+[{id:5,name:'Eve',f:1,r:'达拉斯',vip:1},{id:6,r:'奥斯汀'},{id:7,name:'Grace',f:1,r:'巴吞鲁日',vip:1},{id:8,name:'Heidi',r:'孟菲斯'}]];
+let p=0;function render(){document.getElementById('users').innerHTML=P[p].map(u=>`<div class="user"><span class="uid">${u.id}</span>${u.name?`<span class="name">${u.name}</span>`:''}${u.f?`<span class="fav">收藏</span>`:''}<span class="region">所在地：${u.r}</span>${u.vip?'<span class="vip">VIP</span>':''}<a class="detail" href="/item/${u.id}">查看详情</a></div>`).join('');document.getElementById('nx').disabled=p>=P.length-1}
+render();document.getElementById('nx').onclick=()=>{p++;render()};
+</script></body></html>

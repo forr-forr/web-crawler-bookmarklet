@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>卡片列表测试</title>
+<style>body{font:14px sans-serif;margin:0;background:#f5f5f5}.wrap{max-width:1000px;margin:0 auto;padding:20px}
+.goods-list{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.goods-card{background:#fff;border-radius:10px;padding:14px}
+.goods-card h4{margin:0 0 6px}.price{color:#e4393c;font-weight:700}.shop{color:#888;font-size:12px}
+.spec td,.spec th{border:1px solid #ddd;padding:3px 8px}.bar{margin:16px 0;text-align:right}.pg-fwd{cursor:pointer;color:#06c;user-select:none}</style></head>
+<body><div class="wrap"><h2>商品列表（测试数据）</h2>
+<div class="goods-list" id="list"></div>
+<div class="bar"><span id="pi"></span> · <span class="pg-fwd" id="fwd">后面的 ▶</span></div>
+<h3>尺码对照表（干扰项：这张表比上面的列表"更大"）</h3>
+<table class="spec"><thead><tr><th>尺码</th><th>胸围</th><th>肩宽</th><th>衣长</th></tr></thead><tbody id="spec"></tbody></table></div>
+<script>
+const items=[];for(let i=1;i<=24;i++)items.push({n:'商品 '+i,p:(i*13.9).toFixed(2),s:['旗舰店','专营店','自营'][i%3]});
+let p=1;const P=4;
+function render(){document.getElementById('list').innerHTML=items.slice((p-1)*6,p*6).map(x=>`<div class="goods-card"><h4>${x.n}</h4><div class="price">¥${x.p}</div><div class="shop">${x.s}</div><button>加入购物车</button></div>`).join('');
+document.getElementById('pi').textContent=`第 ${p}/${P} 页`;document.getElementById('fwd').style.visibility=p>=P?'hidden':'visible';}
+render();
+document.getElementById('spec').innerHTML=Array.from({length:14},(_,i)=>`<tr><td>${150+i*5}</td><td>${80+i*3}</td><td>${38+i}</td><td>${60+i*2}</td></tr>`).join('');
+document.getElementById('fwd').onclick=()=>{if(p<P){p++;render()}};
+</script></body></html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网页蜘蛛书签</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal tool documentation, plain and orderly
+   IDEA: a well-set release memo with a versioned register
+   PICTURE: the current-version install block with its drag button
+   COLOUR and TYPE: white paper, black ink, one muted grey; Noto Sans SC, JetBrains Mono for versions
+   LAYOUT: single column, numbered sections, ruled tables */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#141414,#ececec);--mute:light-dark(#5f6368,#a0a4aa);--rule:light-dark(#dcdcdc,#34363a);--soft:light-dark(#f5f5f5,#1c1d20);--btn:light-dark(#141414,#ececec);--btnink:light-dark(#ffffff,#121214)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(28px,5vw,56px) max(5vw,16px) 64px}
+header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:8px}
+h1{font-size:clamp(30px,4.4vw,40px);line-height:1.1;margin:0 0 8px;font-weight:700}
+.sub{color:var(--mute);margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font-size:14px;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:500}
+h2{font-size:20px;margin:40px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+h2 span{font-family:"JetBrains Mono",monospace;color:var(--mute);font-weight:500;margin-right:10px}
+p{margin:0 0 12px;max-width:68ch}
+.install{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px 28px;align-items:center;background:var(--soft);border:1px solid var(--rule);padding:22px;margin:16px 0}
+.bm{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;background:var(--btn);color:var(--btnink);border-radius:6px;font:500 16px "JetBrains Mono",monospace;text-decoration:none;cursor:grab;white-space:nowrap}
+.bm.sm{min-height:36px;padding:0 12px;font-size:13px}
+.bm:focus-visible,button:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+button{font:inherit;font-size:14px;min-height:36px;padding:0 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{background:var(--soft)}
+.install ol{margin:0;padding-left:1.2em}.install li{margin:2px 0}
+ol.steps{padding-left:1.3em;margin:0}ol.steps li{margin:0 0 8px}
+kbd{font:13px "JetBrains Mono",monospace;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--rule);padding:10px 10px 10px 0;text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500;border-bottom:1px solid var(--ink)}
+td.v{font-family:"JetBrains Mono",monospace;white-space:nowrap;font-weight:500}
+td.t{white-space:nowrap;color:var(--mute);font-size:14px}
+td.a{white-space:nowrap}
+td ul{margin:0;padding-left:1.1em}td li{margin:1px 0}
+.cur td{background:var(--soft)}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--ink);border-radius:3px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.na{color:var(--mute);font-size:13px}
+.acts{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+#msg{min-height:1.5em;font-size:14px;color:var(--mute);margin:8px 0 0}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:700px){
+ .install{grid-template-columns:minmax(0,1fr)}
+ table.log thead{display:none}
+ table.log tr{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+ table.log td{border:0;padding:0}
+ table.log td.c,table.log td.a{grid-column:1/-1}
+ .acts{flex-direction:row;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <h1>网页蜘蛛书签</h1>
+ <p class="sub">在网页上采集表格和列表数据，自动翻页、对齐字段，导出 CSV。</p>
+ <div class="meta"><span>当前版本 <b>{{CUR}}</b></span><span>更新于 <b>{{CURDATE}}</b></span><span><a href="{{REPO}}" style="color:inherit">源代码</a></span><span>适用于 Chrome、Edge、Safari 桌面版</span></div>
+</header>
+
+<h2><span>01</span>安装当前版本</h2>
+<div class="install">
+ <div><a class="bm" data-ver="{{CUR}}" href="#" title="拖到书签栏">web-crawler {{CUR}}</a></div>
+ <ol>
+  <li>按 <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> 显示书签栏。</li>
+  <li>把左边的按钮拖到书签栏。已装旧版的，先删掉旧书签。</li>
+  <li>打开要采集的网页，点书签栏里的 web-crawler。</li>
+ </ol>
+</div>
+<p class="note">拖不进去时：点 <button type="button" data-copy="{{CUR}}">复制 {{CUR}} 代码</button>，新建任意书签，把网址替换成复制的内容。</p>
+<p id="msg" role="status"></p>
+
+<h2><span>02</span>使用说明</h2>
+<table>
+ <thead><tr><th style="width:9em">功能</th><th>操作</th></tr></thead>
+ <tbody>
+  <tr><td>采集表格</td><td>点面板上的「表格」→「开始」。蜘蛛自动选中页面上的数据表格或重复列表，逐行读取。</td></tr>
+  <tr><td>翻页方式</td><td>默认「自动判断」：有下一页就翻页，有「加载更多」或无限滚动就边滚边读。也可手动选「点下一页」「滚动加载」「只采当前页」。</td></tr>
+  <tr><td>采集上限</td><td>「最多 N 页 / 次」控制采集量。无限加载的列表必须靠它停下。</td></tr>
+  <tr><td>教一次</td><td>选错表格或找不到下一页时使用：先点表格里任意一格，再点"下一页"按钮。设置按页面记住，「忘记教学」可清除。</td></tr>
+  <tr><td>存链接</td><td>有链接的列，额外生成一列"列名_链接"，保存完整网址。</td></tr>
+  <tr><td>导出</td><td>「导出CSV」可直接用 Excel 打开；「复制」可粘贴进表格。重复行自动去除。</td></tr>
+  <tr><td>面板</td><td>◐ 切换深色/浅色，⤢ 放大面板，右下角可拖动调整大小。<kbd>Esc</kbd> 或 ✕ 关闭。</td></tr>
+ </tbody>
+</table>
+
+<h2><span>03</span>注意事项</h2>
+<ol class="steps">
+ <li>只在你有权限查看的系统中使用，例如公司内部后台。</li>
+ <li>刷新式翻页：普通链接会在后台读取；按钮式会使用隐藏窗口。少数禁止被嵌入的网站需要每翻一页点一次书签。</li>
+ <li>采集结果暂存在当前标签页，关闭标签页后清空，采完请及时导出。</li>
+ <li>书签保存的是代码本身，不会自动更新。新版本发布后需重新拖动安装。</li>
+</ol>
+
+<h2><span>04</span>更新记录</h2>
+<table class="log">
+ <thead><tr><th style="width:4.5em">版本</th><th style="width:7.5em">时间</th><th>更新内容</th><th style="width:10em">书签</th></tr></thead>
+ <tbody id="log"></tbody>
+</table>
+<p class="note">v1–v9 的代码未单独存档，已无法提供安装；其中的问题均已在后续版本修复。从 v10 起每个版本单独保留。</p>
+</div>
+
+{{CODES}}
+<script>
+{
+const LOG = {{LOG}};
+const CUR = '{{CUR}}';
+const code = v => { const el = document.getElementById('code-' + v); return el ? 'javascript:' + encodeURIComponent('(' + el.textContent.trim() + ')()') : null; };
+const msg = document.getElementById('msg');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+document.getElementById('log').innerHTML = LOG.map(([v, t, items]) => {
+  const has = !!document.getElementById('code-' + v);
+  const acts = has ? `<div class="acts"><a class="bm sm" data-ver="${v}" href="#" title="拖到书签栏">web-crawler ${v}</a><button type="button" data-copy="${v}">复制代码</button></div>` : '<span class="na">未存档</span>';
+  return `<tr${v === CUR ? ' class="cur"' : ''}><td class="v">${esc(v)}${v === CUR ? '<span class="tag">当前</span>' : ''}</td><td class="t">${esc(t)}</td><td class="c"><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></td><td class="a">${acts}</td></tr>`;
+}).join('');
+for (const a of document.querySelectorAll('a.bm')) {
+  const c = code(a.dataset.ver);
+  if (c) a.setAttribute('href', c);
+  a.addEventListener('click', e => { e.preventDefault(); msg.textContent = '请按住按钮拖到书签栏，不要直接点击。'; });
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-copy]');
+  if (!b) return;
+  const c = code(b.dataset.copy);
+  try { await navigator.clipboard.writeText(c); msg.textContent = `已复制 ${b.dataset.copy} 的书签代码（${c.length} 个字符）。`; }
+  catch (err) { msg.textContent = '浏览器阻止了复制，请改用拖动安装。'; }
+});
+}
+</script>
+</body>
+</html>

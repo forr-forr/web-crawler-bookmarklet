@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>无限滚动测试</title>
+<style>body{font:15px sans-serif;margin:0;background:#fafafa}.feed{max-width:640px;margin:0 auto;padding:20px}.item{background:#fff;border:1px solid #eee;border-radius:10px;padding:14px;margin-bottom:10px}.item b{display:block}.meta{color:#888;font-size:12px}#end,#ld{text-align:center;color:#999;padding:20px}</style></head>
+<body><div class="feed"><h2>动态（测试数据，共 60 条）</h2><div id="list"></div><div id="ld">加载中…</div><div id="end" hidden>没有更多了</div></div>
+<script>let n=0;const T=60;const list=document.getElementById('list');
+function more(){const k=Math.min(10,T-n);for(let i=0;i<k;i++){n++;const d=document.createElement('div');d.className='item';d.innerHTML=`<b>第 ${n} 条动态</b><span>用户${n%7}：今天天气不错 #${n}</span><div class="meta">${n*3} 赞 · 2026-12-0${1+n%2}</div>`;list.append(d)}
+if(n>=T){document.getElementById('ld').hidden=true;document.getElementById('end').hidden=false;io.disconnect()}}
+const io=new IntersectionObserver(e=>{if(e[0].isIntersecting&&!window.busy){window.busy=1;setTimeout(()=>{more();window.busy=0},400)}});
+more();io.observe(document.getElementById('ld'));</script></body></html>

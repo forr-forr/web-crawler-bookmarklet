@@ -1,0 +1,928 @@
+function webSpider() {
+  if (window.__wcSpider) { window.__wcSpider.stop(); return; }
+  const NEON = ['#3de0ff', '#ff4fa3', '#4dff9a', '#3d6bff'];
+  const D = document, Wn = window, MONO = 'ui-monospace,Menlo,Consolas,monospace';
+  const KEY = 'wcSpiderTable:' + location.host;
+  const cv = D.createElement('canvas');
+  cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483646';
+  const ctx = cv.getContext('2d');
+  const host = D.createElement('div');
+  host.style.cssText = 'position:fixed;top:12px;right:12px;z-index:2147483647';
+  const sh = host.attachShadow({ mode: 'open' });
+  sh.innerHTML = '<style>' +
+    '.b{--bg:#0b0b0ef2;--fg:#e8e8ec;--mu:#9aa0b8;--bd:#3a3a44;--bt:#1b1b22;--bh:#262630;--ln:#26262e;--th:#101016;--ac:#3de0ff;--aci:#06121a;--ok:#4dff9a;--in:#15151b;--sh:#0008}' +
+    '.b.light{--bg:#fffffff7;--fg:#1d1d24;--mu:#5d6270;--bd:#cdd1da;--bt:#f3f4f7;--bh:#e7e9ee;--ln:#e3e5ea;--th:#eaf6fb;--ac:#0a7fb0;--aci:#fff;--ok:#0b8a4b;--in:#fff;--sh:#0003}' +
+    '.b{font:12px/1.45 ' + MONO + ';background:var(--bg);color:var(--fg);border:1px solid var(--ac);border-radius:10px;padding:8px 10px;display:grid;gap:7px;width:340px;min-width:300px;max-width:96vw;max-height:80vh;overflow:auto;resize:both;box-shadow:0 6px 30px var(--sh);box-sizing:border-box}' +
+    '.b.big{width:640px;max-height:90vh;font-size:13px}.b.big #pv{max-height:none;min-height:220px}.b.big td,.b.big th{max-width:220px;font-size:12px}' +
+    '.r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sp{flex:1}button,select{font:inherit;background:var(--bt);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:4px 8px;cursor:pointer}button:hover{background:var(--bh)}' +
+    'button[aria-pressed=true]{background:var(--ac);color:var(--aci);border-color:var(--ac)}button.p{border-color:var(--ok);color:var(--ok)}.s{color:var(--mu)}' +
+    'input{font:inherit;width:46px;background:var(--in);color:var(--fg);border:1px solid var(--bd);border-radius:5px;padding:2px 5px}label{display:inline-flex;gap:4px;align-items:center}' +
+    '#tp{display:none;gap:7px;border-top:1px solid var(--ln);padding-top:7px}#tp.on{display:grid}#ti{color:var(--ok)}#nt{display:none;background:var(--th);border:1px solid var(--ac);border-radius:6px;padding:5px 8px;color:var(--fg)}#nt.on{display:block}' +
+    'table{border-collapse:collapse;font-size:11px;width:100%}td,th{border:1px solid var(--ln);padding:2px 4px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}th{color:var(--ac);background:var(--th);position:sticky;top:0}' +
+    '#pv{overflow:auto;max-height:170px}</style>' +
+    '<div class="b" id="bx"><div class="r"><button id="a" aria-pressed="true">自动</button><button id="f" aria-pressed="false">跟随</button><button id="t" aria-pressed="false">表格</button><button id="c">清除</button><span class="sp"></span><button id="th" title="切换深色/浅色">◐</button><button id="bg" title="放大/缩小面板">⤢</button><button id="x" title="关闭 (Esc)">✕</button></div>' +
+    '<div class="s" id="s">crawler 已就位</div>' +
+    '<div id="tp"><div id="ti">点「开始」采集当前页面最大的表格</div><div id="nt"></div>' +
+    '<div class="r"><label>翻页方式<select id="pm"><option value="auto">自动判断</option><option value="next">点下一页</option><option value="scroll">滚动加载</option><option value="none">只采当前页</option></select></label></div>' +
+    '<div class="r"><label>最多<input id="mp" type="number" min="1" value="50"><span id="mpu">页</span></label><label>间隔<input id="gp" type="number" min="0" step="0.5" value="0.5">秒</label><label><input id="fs" type="checkbox" style="width:auto">快速</label><label title="不等动画，读完立刻翻页"><input id="tb" type="checkbox" style="width:auto" checked>极速</label><label title="有链接的列，额外保存一列完整网址"><input id="lk" type="checkbox" style="width:auto" checked>存链接</label></div>' +
+    '<div class="r"><button id="go" class="p">开始</button><button id="ps">暂停</button><button id="nx" title="换一个表格">换表</button><button id="csv">导出CSV</button><button id="cp">复制</button></div><div class="r"><button id="te" title="手动指定表格和下一页按钮">教一次</button><button id="tf" title="删除这个页面的教学设置">忘记教学</button><span class="s" id="tk"></span></div>' +
+    '<div id="pv"></div></div></div>';
+  D.documentElement.append(cv, host);
+  const $ = id => sh.getElementById(id);
+
+  let W = 0, H = 0, dpr = 1;
+  const size = () => { W = innerWidth; H = innerHeight; dpr = devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr; };
+  size();
+
+  let sAcc = 0, mode = 'auto', mouse = null, links = [], lastScan = 0, target = null, steps = 0, grabbed = 0, alive = true;
+  const touched = [];
+  const S = { x: scrollX + W * 0.5, y: scrollY - 40, vx: 0, vy: 0, h: Math.PI / 2 };
+  let drop = 1;
+  const dropX = S.x, L1 = 52, L2 = 58, REST = 92, trail = [];
+  const LEGS = [-.5, -1.05, -1.95, -2.6, .5, 1.05, 1.95, 2.6].map((a, i) => ({ a, g: ((i % 4) + (i < 4 ? 0 : 1)) % 2, c: NEON[i % 4], fx: 0, fy: 0, from: null, to: null, t: 1, tag: null }));
+  const rot = (x, y, h) => [x * Math.cos(h) - y * Math.sin(h), x * Math.sin(h) + y * Math.cos(h)];
+  const ideal = l => { const [ox, oy] = rot(Math.cos(l.a) * REST, Math.sin(l.a) * REST, S.h); return [S.x + ox + S.vx * .2, S.y + oy + S.vy * .2]; };
+  const hip = l => { const [ox, oy] = rot(Math.cos(l.a) * 7, Math.sin(l.a) * 4, S.h); return [S.x + ox, S.y + oy]; };
+  const plant = () => { for (const l of LEGS) { [l.fx, l.fy] = ideal(l); l.t = 1; l.tag = null; } };
+  plant();
+  const mine = n => n && (n === host || n === cv || host.contains(n));
+  const vis = el => { if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0'; };
+  const txt = el => (el.textContent || '').replace(/\s+/g, ' ').trim();
+
+  /* ---------------- table harvesting ---------------- */
+  const FIXED = '.el-table__fixed,.el-table__fixed-right,.el-table__fixed-left,.ant-table-fixed-left,.ant-table-fixed-right,.ivu-table-fixed,.ivu-table-fixed-right,.vxe-table--fixed-left-wrapper,.vxe-table--fixed-right-wrapper,.layui-table-fixed';
+  const ROOTS = '.el-table,.ant-table,.ivu-table,.vxe-table,.n-data-table,.arco-table,.layui-table-view,.t-table,.semi-table';
+  const TEACHKEY = 'wcSpiderTeach:' + location.host + location.pathname + (location.hash.split('?')[0] || '');
+  let teaching = null;
+  const TB = { pre: {}, knownLbl: new Set(), colMap: null, pathIdx: new Map(), pathName: [], pathTag: [], pathPos: [], hdr: {}, teach: null, frame: null, frameMode: false, frameNext: null, doc: null, base: null, nextUrl: null, tables: [], idx: 0, table: null, cols: null, keep: null, rows: [], keys: new Set(), page: 1, phase: 'idle', way: [], next: null, t: 0, cells: [], running: false };
+  function bodyRows(t) {
+    if (t.tagName === 'TABLE') {
+      const out = [];
+      for (const b of t.tBodies) for (const r of b.rows) { const c = rowCells(r); if (c.length && !(c.length === 1 && c[0].colSpan > 1) && (t.ownerDocument !== D || r.getBoundingClientRect().height > 2)) out.push(r); }
+      return out;
+    }
+    if (TB.teach && TB.teach.kind === 'repeat') return [...t.children].filter(c => sigOf(c) === TB.teach.row);
+    return [...t.querySelectorAll('[role=row]')].filter(r => r.querySelector('[role=gridcell],[role=cell]'));
+  }
+  const isHash = c => (c.match(/\d/g) || []).length >= 3 || (c.length >= 12 && /\d/.test(c) && !/[-_]/.test(c)) || /^(css|sc|jsx|emotion)-/.test(c);
+  const goodCls = c => !/^(is-|active|current|hover|focus|selected|odd|even)/.test(c) && !isHash(c);
+  const sigOf = e => e.tagName + '.' + [...e.classList].filter(goodCls).sort().join('.');
+  const rowCells = r => {
+    if (r.tagName === 'TR') return [...r.cells];
+    const c = r.querySelectorAll('[role=gridcell],[role=cell]');
+    if (c.length) return [...c];
+    return [...r.querySelectorAll('*')].filter(e => !e.children.length && !/^(SCRIPT|STYLE|SVG|PATH|I)$/i.test(e.tagName) && txt(e)).slice(0, 40);
+  };
+  function findTables() {
+    const c = [];
+    for (const t of D.querySelectorAll('table,[role=grid],[role=table]')) {
+      if (mine(t) || t.closest(FIXED) || (t.tagName !== 'TABLE' && t.querySelector('table'))) continue;
+      if (!vis(t)) continue;
+      const rs = bodyRows(t);
+      if (!rs.length) continue;
+      const n = rs.length * Math.max(1, rowCells(rs[0]).length);
+      if (n < 4) continue;
+      c.push({ t, n });
+    }
+    return c.sort((a, b) => b.n - a.n).map(o => o.t);
+  }
+  function headers(t) {
+    if (TB.teach && TB.teach.kind === 'repeat') return [];
+    const root = t.closest(ROOTS) || t;
+    let ths = [];
+    if (t.tagName === 'TABLE' && t.tHead && t.tHead.rows.length) ths = [...t.tHead.rows[t.tHead.rows.length - 1].cells];
+    if (!ths.length) {
+      for (const th of root.querySelectorAll('thead')) { if (th.closest(FIXED) || !th.rows.length) continue; ths = [...th.rows[th.rows.length - 1].cells]; break; }
+    }
+    if (!ths.length) ths = [...root.querySelectorAll('[role=columnheader]')];
+    const out = [];
+    for (const h of ths) { if (/gutter/.test(h.className)) continue; const n = h.colSpan || 1; for (let i = 0; i < n; i++) out.push(txt(h)); }
+    return out;
+  }
+  function pickTable() {
+    if (TB.teach) { const t = D.querySelector(TB.teach.table); if (t) { TB.tables = [t]; return TB.table = t; } }
+    TB.tables = findTables();
+    if (!TB.tables.length) {
+      const r = findRepeat();
+      if (!r) return null;
+      TB.teach = { kind: 'repeat', table: cssPath(r.p), row: r.k, auto: true };
+      teachLabel();
+      const t = D.querySelector(TB.teach.table);
+      TB.tables = t ? [t] : [];
+      return TB.table = t;
+    }
+    if (TB.table && TB.table.isConnected && TB.tables.includes(TB.table)) return TB.table;
+    return TB.table = TB.tables[TB.idx % TB.tables.length];
+  }
+  function findRepeat() {
+    let best = null;
+    for (const p of D.body.querySelectorAll('*')) {
+      if (p.children.length < 3 || mine(p) || p.closest('nav,header,footer,aside,[role=navigation],[role=menu],[class*=menu],[class*=nav]')) continue;
+      const g = {};
+      for (const c of p.children) { const k = sigOf(c); (g[k] = g[k] || []).push(c); }
+      for (const k in g) {
+        const a = g[k];
+        if (a.length < 3 || /^(SCRIPT|STYLE|BR|OPTION|TR|TD|TH|BUTTON|INPUT|LABEL)\./.test(k)) continue;
+        const tls = a.map(c => (c.innerText || '').trim().length), lfs = a.map(c => [...c.querySelectorAll('*')].filter(e => !e.children.length && txt(e)).length);
+        if (Math.max(...lfs) > 3 * Math.min(...lfs) + 3 || Math.max(...tls) > 4 * Math.min(...tls) + 30) continue;
+        const tl = tls.reduce((x, y) => x + y, 0) / a.length;
+        if (tl < 8 || !vis(a[0])) continue;
+        const leaves = lfs.reduce((x, y) => x + y, 0) / a.length;
+        let sc = a.length * Math.min(tl, 200) * (1 + leaves / 4);
+        if (p.matches('[role=list],ul,ol,tbody') || a[0].matches('[role=listitem],li,article')) sc *= 2;
+        if (!best || sc > best.sc) best = { p, k, sc };
+      }
+    }
+    return best;
+  }
+  function activePage() {
+    const a = D.querySelector('.el-pager .is-active,.el-pager .active,.ant-pagination-item-active,.ivu-page-item-active,.n-pagination-item--active,.arco-pagination-item-active,.pagination .active,[aria-current=page]');
+    return a ? txt(a) : '';
+  }
+  function signature() { const t = pickTable(); if (!t) return ''; const rs = bodyRows(t); return rs.length + '|' + (rs[0] ? txt(rs[0]) : '') + '|' + (rs.length ? txt(rs[rs.length - 1]) : '') + '|' + activePage(); }
+  function busy() { return [...D.querySelectorAll('.el-loading-mask,.ant-spin-spinning,.ivu-spin-fix,.n-spin--spinning,.vxe-loading.is--visible')].some(vis); }
+  const isDis = el => el.disabled || el.getAttribute('aria-disabled') === 'true' || /(^|\s|-)disabled/.test(el.className) || !!el.closest('.disabled,[aria-disabled=true],.is-disabled');
+  function findNext(root) {
+    const live = !root; root = root || D;
+    if (TB.teach) {
+      if (TB.teach.next === '' && !TB.teach.auto) return null;
+      if (TB.teach.next) {
+      let e = root.querySelector(TB.teach.next);
+      if (!e && TB.teach.nextText) e = [...root.querySelectorAll(TB.teach.nextTag)].find(x => txt(x) === TB.teach.nextText && !mine(x));
+      if (e && live && !vis(e)) return null;
+      if (e) return e;
+      }
+    }
+    const t = TB.table, tr = live && t && t.isConnected ? t.getBoundingClientRect() : { left: 0, bottom: 0, width: W };
+    const sel = '.el-pagination .btn-next,.ant-pagination-next,.ivu-page-next,.arco-pagination-item-next,.n-pagination-item--button:last-child,.t-pagination__btn-next,.layui-laypage-next,.semi-page-next,a[rel=next],li.next>a,.pagination .next,[aria-label="Next page"],[aria-label="下一页"],[title="下一页"],[title="Next Page"],[title="Next page"]';
+    let c = [...root.querySelectorAll(sel)];
+    if (!c.length) c = [...root.querySelectorAll('a,button,li,span')].filter(e => e.children.length <= 1 && /^(下一页|下页|后一页|next|next page|next ›|›|»|>|→|加载更多|查看更多|显示更多|更多|load more|show more|more)$/i.test(txt(e)));
+    c = c.filter(e => !mine(e) && (!live || vis(e)));
+    if (!c.length) return null;
+    if (!live) return c[0];
+    const score = e => { const r = e.getBoundingClientRect(); return Math.abs(r.top - tr.bottom) + Math.abs(r.left - (tr.left + tr.width / 2)) * .2 + (r.top < tr.bottom - 5 ? 2000 : 0); };
+    c.sort((a, b) => score(a) - score(b));
+    return c[0];
+  }
+  function linkOf(n, base) {
+    const a = n.closest('a[href]') || n.querySelector('a[href]');
+    if (!a) return null;
+    const h = a.getAttribute('href');
+    if (!h || h[0] === '#' || /^javascript:/i.test(h)) return null;
+    try { const u = new URL(h, base); return u.origin === location.origin && u.href.split('#')[0] !== base.split('#')[0] ? u.href : null; } catch (e) { return null; }
+  }
+  function docTable(doc) {
+    if (TB.teach) { const t = doc.querySelector(TB.teach.table); if (t) return t; }
+    const same = t => { const h = headers(t); return TB.cols && TB.cols.every(c => /^列\d+$/.test(c) || h.includes(c)); };
+    const c = [...doc.querySelectorAll('table')].filter(t => !t.closest(FIXED) && bodyRows(t).length).sort((a, b) => (same(b) - same(a)) || bodyRows(b).length - bodyRows(a).length);
+    return c[0] || null;
+  }
+  function decideNext() {
+    const pm = $('pm').value;
+    if (pm === 'none') { finish('只采当前页，已完成'); return false; }
+    if (pm === 'scroll') return 'scroll';
+    if (TB.page >= (+$('mp').value || 1)) { finish(`已到页数上限 ${TB.page} 页`); return false; }
+    const liveN = findNext(), n = TB.doc ? findNext(TB.doc) : liveN;
+    if (!n && pm === 'auto' && !TB.doc && TB.page === 1) { TB.probe = true; TB.round = 0; return 'scroll'; }
+    if (!n) { finish(pm === 'next' ? '没找到"下一页"按钮，可以试试「滚动加载」或「教一次」' : `没有下一页了，共 ${TB.page} 页`); return false; }
+    if (isDis(n)) { finish(`没有下一页了，共 ${TB.page} 页`); return false; }
+    if (LOADMORE.test(txt(n)) && !TB.doc && TB.teach?.kind !== 'table') { $('pm').value = 'scroll'; unitLabel(); note('发现「加载更多」：改用滚动方式采集（需要时会自动点它），这样虚拟列表也不会漏'); TB.round = 0; return 'scroll'; }
+    const a = n.closest('a');
+    const reloady = (n.type === 'submit' && n.form) || (a && /^javascript:.*(__doPostBack|submit)/i.test(a.getAttribute('href') || '')) || /__doPostBack|\.submit\(|location\.(reload|href)/.test((n.getAttribute('onclick') || '') + (a ? a.getAttribute('onclick') || '' : ''));
+    if (reloady) TB.frameMode = true;
+    TB.nextUrl = TB.frameMode ? null : linkOf(n, TB.base || location.href);
+    TB.frameNext = n;
+    TB.next = TB.doc ? liveN : n;
+    return true;
+  }
+  function pressBg() {
+    TB.phase = 'loading';
+    const url = TB.nextUrl;
+    info(`后台读取第 ${TB.page + 1} 页…`);
+    fetch(url, { credentials: 'include' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(html => {
+      if (!alive) return;
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const nt = docTable(doc);
+      if (!nt) return finish(`第 ${TB.page + 1} 页里没找到表格`);
+      swapIn(nt, doc);
+      TB.doc = doc; TB.base = url; TB.page++;
+      if (TB.running) harvest(); else TB.phase = 'idle';
+    }).catch(e => finish('后台读取失败：' + e.message + '，可改用整页翻页后再点书签续采'));
+  }
+  function urlOf(c, r) {
+    let a = c.matches('a[href]') ? c : c.querySelector('a[href]');
+    if (!a) { const p = c.closest('a[href]'); if (p && r.contains(p)) a = p; }
+    if (!a) return '';
+    const h = a.getAttribute('href');
+    if (!h || (h[0] === '#' && h[1] !== '/' && h[1] !== '!') || /^(javascript|mailto|tel):/i.test(h)) return '';
+    try { return new URL(h, TB.base || location.href).href; } catch (e) { return ''; }
+  }
+  const rowData = r => { const cs = rowCells(r); return { t: cs.map(txt), u: cs.map(c => urlOf(c, r)) }; };
+  function gridRows(rows) {
+    const out = [], carry = [];
+    for (const r of rows) {
+      const t = [], u = [];
+      let col = 0;
+      const fill = () => { while (carry[col] && carry[col].n > 0) { t[col] = carry[col].t; u[col] = carry[col].u; carry[col].n--; col++; } };
+      for (const c of rowCells(r)) {
+        fill();
+        const tv = txt(c), uv = urlOf(c, r), cs = Math.max(1, c.colSpan || 1), rs = Math.max(1, c.rowSpan || 1);
+        for (let k = 0; k < cs; k++) { t[col + k] = k ? '' : tv; u[col + k] = k ? '' : uv; if (rs > 1) carry[col + k] = { n: rs - 1, t: k ? '' : tv, u: k ? '' : uv }; }
+        col += cs;
+      }
+      for (; col < carry.length; col++) if (carry[col] && carry[col].n > 0) { t[col] = carry[col].t; u[col] = carry[col].u; carry[col].n--; }
+      out.push({ t, u });
+    }
+    return out;
+  }
+  const GENERIC = /^(text|item|cell|col|span|div|info|content|inner|wrap|wrapper|box|row|line|txt|desc)$/i;
+  function relPath(leaf, row) {
+    const parts = [];
+    for (let e = leaf; e && e !== row; e = e.parentElement) {
+      const cls = [...e.classList].find(goodCls);
+      let p = e.tagName.toLowerCase() + (cls ? '.' + cls : '');
+      const same = [...e.parentElement.children].filter(x => x.tagName === e.tagName && [...x.classList].find(goodCls) === cls);
+      if (same.length > 1) p += ':' + same.indexOf(e);
+      parts.unshift(p);
+    }
+    return parts.join('>');
+  }
+  function leafName(leaf, row) {
+    for (let e = leaf; e && e !== row; e = e.parentElement) { const c = [...e.classList].find(c => /^[a-z][\w-]{1,24}$/i.test(c) && goodCls(c) && !GENERIC.test(c) && !/^(is-|el-|ant-|van-|ivu-|t-|n-|arco-)/.test(c)); if (c) return c; }
+    return '';
+  }
+  function repeatData(r) {
+    const t = [], u = [], seen = {}, ordList = [];
+    let ord = 0;
+    for (const leaf of rowCells(r)) {
+      const lm0 = txt(leaf).match(LBL), lm = lm0 && useLbl(lm0[1]) ? lm0 : null;
+      let p = lm ? 'label:' + lm[1] : relPath(leaf, r);
+      seen[p] = (seen[p] || 0) + 1;
+      if (seen[p] > 1) p += '#' + seen[p];
+      let i = TB.pathIdx.get(p);
+      if (i == null) { i = TB.pathIdx.size; TB.pathIdx.set(p, i); TB.pathName[i] = lm ? lm[1] : leafName(leaf, r); TB.pathTag[i] = leaf.tagName; TB.pathPos[i] = [0, 0]; }
+      TB.pathPos[i][0] += ord++; TB.pathPos[i][1]++; if (!ordList.includes(i)) ordList.push(i);
+      t[i] = (t[i] ? t[i] + ' ' : '') + txt(leaf);
+      u[i] = u[i] || urlOf(leaf, r);
+    }
+    ordList.forEach((a, x) => { for (const b of ordList.slice(x + 1)) TB.pre[a + '>' + b] = (TB.pre[a + '>' + b] || 0) + 1; });
+    return { t, u, o: ordList };
+  }
+  let useLbl = () => false;
+  function extract(rows) {
+    if (TB.teach && TB.teach.kind === 'repeat') {
+      const cnt = {};
+      for (const r of rows) { const seenL = new Set(); for (const leaf of rowCells(r)) { const m = txt(leaf).match(LBL); if (m) seenL.add(m[1]); } for (const l of seenL) cnt[l] = (cnt[l] || 0) + 1; }
+      useLbl = l => { if (TB.knownLbl.has(l)) return true; if (l.length <= 6 && !/[\s,，。.!！?？#@]/.test(l)) { TB.knownLbl.add(l); return true; } return false; };
+      return rows.map(repeatData);
+    }
+    if (rows[0] && rows[0].tagName === 'TR') return gridRows(rows);
+    return rows.map(rowData);
+  }
+  const LBL = /^([^：:\d\s][^：:\d]{0,7})[：:]\s*/;
+  function nameCol(i, vals, hs) {
+    if (hs[i]) return { name: hs[i], strip: '' };
+    const vs = vals.map(v => v.t[i]).filter(Boolean), cnt = {};
+    for (const v of vs) { const m = v.match(LBL); if (m) cnt[m[1]] = (cnt[m[1]] || 0) + 1; }
+    const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+    if (top && top[1] >= Math.max(1, vs.length * .6)) return { name: top[0], strip: top[0] };
+    if (TB.pathName[i]) return { name: TB.pathName[i], strip: '' };
+    return { name: guessName(i, vs), strip: '' };
+  }
+  function guessName(i, vs) {
+    const tag = TB.pathTag[i] || '', all = re => vs.length && vs.every(v => re.test(v)), distinct = new Set(vs).size;
+    if (all(/^[A-Z]{1,8}[-_]?\d[\w-]*$/i)) return '编号';
+    if (all(/^\d{4}[-/.年]\d{1,2}[-/.月]\d{1,2}/)) return '时间';
+    if (all(/^[¥$€￥]?\s?-?[\d,]+(\.\d+)?\s?(元|万|USDT)?$/)) return '数值';
+    if (tag === 'A' || /^H[1-6]$/.test(tag)) return '标题';
+    if (tag === 'BUTTON') return '操作';
+    if (tag === 'P') return '描述';
+    if (distinct <= 6 && vs.length >= 4 && (distinct <= 3 || distinct <= vs.length / 2)) return TB.colMap && TB.colMap.some(c => c.name === '状态') ? '标签' : '状态';
+    return '列' + (i + 1);
+  }
+  function uniqName(n) { let x = n, k = 2; while (TB.colMap.some(c => c.name === x)) x = n + '_' + k++; return x; }
+  function addCol(i, k, vals, hs) {
+    if (k === 't') { const o = nameCol(i, vals, hs); TB.colMap.push({ i, k, name: uniqName(o.name), strip: o.strip, g: !hs[i] && !o.strip && !TB.pathName[i] }); }
+    else { const base = TB.colMap.find(c => c.i === i && c.k === 't'); TB.colMap.push({ i, k, name: uniqName((base ? base.name : '列' + (i + 1)) + '_链接') }); }
+  }
+  function resetCols() { TB.cols = null; TB.colMap = null; TB.pathIdx = new Map(); TB.pathName = []; TB.pathTag = []; TB.pathPos = []; TB.knownLbl = new Set(); TB.pre = {}; TB.hdr = {}; }
+  function syncCols() { TB.cols = TB.colMap.map(c => c.name); TB.hdr = {}; for (const c of TB.colMap) if (c.k === 't') TB.hdr[c.i] = c.name; }
+  function initCols(vals, hs) {
+    TB.colMap = [];
+    const wantUrl = $('lk').checked, n = Math.max(hs.length, ...vals.map(v => v.t.length), 0);
+    const order = [...Array(n).keys()];
+    if (TB.teach && TB.teach.kind === 'repeat') {
+      const pre = {};
+      for (const v of vals) if (v.o) v.o.forEach((a, x) => { for (const b of v.o.slice(x + 1)) pre[a + '>' + b] = (pre[a + '>' + b] || 0) + 1; });
+      const av = i => TB.pathPos[i] && TB.pathPos[i][1] ? TB.pathPos[i][0] / TB.pathPos[i][1] : i;
+      const before = (a, b) => (pre[a + '>' + b] || 0) - (pre[b + '>' + a] || 0);
+      const out = [];
+      for (const i of order.sort((a, b) => av(a) - av(b))) { let k = out.length; while (k > 0 && before(i, out[k - 1]) > 0) k--; out.splice(k, 0, i); }
+      order.splice(0, order.length, ...out);
+    }
+    for (const i of order) {
+      const any = vals.some(v => v.t[i]);
+      if (!hs[i] && !any) continue;
+      addCol(i, 't', vals, hs);
+      if (wantUrl && vals.some(v => v.u[i]) && !TB.colMap.some(c => c.k === 'u' && vals.every(v => (v.u[c.i] || '') === (v.u[i] || '')))) addCol(i, 'u', vals, hs);
+    }
+    syncCols();
+  }
+  function growCols(vals) {
+    let grew = false;
+    const wantUrl = TB.colMap.some(c => c.k === 'u') || $('lk').checked;
+    for (const v of vals) {
+      v.t.forEach((x, i) => { if (x && !TB.colMap.some(c => c.i === i && c.k === 't')) { addCol(i, 't', vals, []); grew = true; } });
+      if (wantUrl) v.u.forEach((x, i) => { if (x && !TB.colMap.some(c => c.i === i && c.k === 'u') && !TB.colMap.some(c => c.k === 'u' && (v.u[c.i] || '') === x)) { addCol(i, 'u', vals, []); grew = true; } });
+    }
+    if (grew) syncCols();
+  }
+  const rowKey = row => { let n = row.length; while (n && !row[n - 1]) n--; return row.slice(0, n).join('\u0001'); };
+  function tidyCols() {
+    if (!(TB.teach && TB.teach.kind === 'repeat') || !TB.colMap || !TB.rows.length) return;
+    const old = TB.colMap, ts = old.map((c, j) => [c, j]).filter(([c]) => c.k === 't');
+    const av = i => TB.pathPos[i] && TB.pathPos[i][1] ? TB.pathPos[i][0] / TB.pathPos[i][1] : i;
+    const before = (a, b) => (TB.pre[a + '>' + b] || 0) - (TB.pre[b + '>' + a] || 0);
+    const ord = [];
+    for (const e of ts.sort((x, y) => av(x[0].i) - av(y[0].i))) { let k = ord.length; while (k > 0 && before(e[0].i, ord[k - 1][0].i) > 0) k--; ord.splice(k, 0, e); }
+    const perm = [];
+    for (const [c, j] of ord) { perm.push(j); const uj = old.findIndex(x => x.k === 'u' && x.i === c.i); if (uj >= 0) perm.push(uj); }
+    old.forEach((c, j) => { if (!perm.includes(j)) perm.push(j); });
+    const nm = perm.map(j => ({ ...old[j] }));
+    TB.colMap = [];
+    for (let x = 0; x < nm.length; x++) {
+      const c = nm[x];
+      if (c.k === 't' && c.g) { const vs = TB.rows.map(r => r[perm[x]]).filter(Boolean); c.name = guessName(c.i, vs.slice(-500)); }
+      if (c.k === 'u') { const base = TB.colMap.find(y => y.k === 't' && y.i === c.i); if (base) c.name = base.name + '_链接'; }
+      c.name = uniqName(c.name);
+      TB.colMap.push(c);
+    }
+    const same = perm.every((j, x) => j === x) && TB.colMap.every((c, x) => c.name === old[x].name);
+    if (same) return;
+    TB.rows = TB.rows.map(r => perm.map(j => r[j] == null ? '' : r[j]));
+    TB.keys = new Set(TB.rows.map(rowKey));
+    syncCols();
+  }
+  function addVals(vals) {
+    growCols(vals);
+    let added = 0;
+    for (const v of vals) {
+      const row = TB.colMap.map(c => { let x = c.k === 't' ? v.t[c.i] : v.u[c.i]; x = x == null ? '' : x; if (c.strip && x.startsWith(c.strip)) x = x.replace(LBL, ''); return x; });
+      if (!row.some(x => x)) continue;
+      const k = rowKey(row);
+      if (TB.keys.has(k)) continue;
+      TB.keys.add(k); TB.rows.push(row); added++;
+    }
+    return added;
+  }
+  function readMore() {
+    const t = pickTable();
+    if (!t || !TB.cols) return 0;
+    const rows = bodyRows(t);
+    for (const r of rows) markRow(r);
+    return addVals(extract(rows));
+  }
+  const LOADMORE = /^(加载更多|查看更多|显示更多|更多|load more|show more|more)$/i;
+  const findLoadMore = () => [...D.querySelectorAll('button,a,span,div,li')].find(e => e.children.length <= 1 && LOADMORE.test(txt(e)) && !mine(e) && vis(e) && !isDis(e));
+  function scroller() {
+    for (let e = TB.table; e && e !== D.body && e !== D.documentElement; e = e.parentElement) {
+      const st = getComputedStyle(e);
+      if (/(auto|scroll|overlay)/.test(st.overflowY) && e.scrollHeight > e.clientHeight + 5) return e;
+    }
+    return D.scrollingElement || D.documentElement;
+  }
+  const noMore = () => { const sc = scroller(), root = sc === D.scrollingElement || sc === D.documentElement ? D.body : sc; return /(没有更多|已经到底|到底了|已加载全部|没有更多数据|no more|end of (the )?(list|results)|you.ve reached the end)/i.test((root.innerText || '').slice(-3000)); };
+  function note(m) { const n = $('nt'); n.textContent = m; n.classList.toggle('on', !!m); }
+  async function scrollStep() {
+    TB.phase = 'loading';
+    TB.round = (TB.round || 0) + 1;
+    if (TB.round > (+$('mp').value || 1)) return finish(`已到滚动次数上限 ${TB.round - 1} 次`);
+    const sc = scroller(), win = sc === D.scrollingElement || sc === D.documentElement;
+    const before = TB.rows.length, h0 = sc.scrollHeight, wasBottom = (win ? scrollY + innerHeight : sc.scrollTop + sc.clientHeight) >= sc.scrollHeight - 4;
+    const step = Math.max(200, (win ? innerHeight : sc.clientHeight) * .85);
+    if (win) scrollBy({ top: step, behavior: 'instant' }); else sc.scrollTop += step;
+    const t0 = performance.now(); let grewAt = 0, clicked = false;
+    while (performance.now() - t0 < (wasBottom ? 2000 : 3500)) {
+      await new Promise(r => setTimeout(r, 150));
+      if (!alive) return;
+      readMore();
+      if ((TB.rows.length > before || sc.scrollHeight > h0) && !grewAt) grewAt = performance.now();
+      if (!grewAt && !clicked && performance.now() - t0 > 900) { const lm = findLoadMore(); if (lm) { clicked = true; lm.click(); } }
+      if (grewAt && performance.now() - grewAt > 300 && !busy()) break;
+    }
+    readMore();
+    const added = TB.rows.length - before, bottom = (win ? scrollY + innerHeight : sc.scrollTop + sc.clientHeight) >= sc.scrollHeight - 4;
+    TB.idle = added || sc.scrollHeight > h0 ? 0 : (TB.idle || 0) + (bottom ? 1 : 0);
+    if (TB.probe) {
+      TB.probe = false;
+      if (!added && sc.scrollHeight <= h0) return finish('没有下一页，往下滚也没有新内容，采集结束');
+      $('pm').value = 'scroll'; unitLabel();
+      note('没找到"下一页"，但往下滚出现了新内容：已自动切换为「滚动加载」');
+    }
+    save(); preview();
+    info(`滚动第 ${TB.round} 次，新增 ${added} 行`);
+    if (noMore() && !added) return finish(`页面提示没有更多了，共滚动 ${TB.round} 次`);
+    if (TB.idle >= 2) return finish(`滚到底了，共滚动 ${TB.round} 次`);
+    if (!TB.running) { TB.phase = 'idle'; return; }
+    TB.phase = 'scroll'; TB.t = Math.max(0, +$('gp').value || 0);
+  }
+  function harvest() {
+    const t = pickTable();
+    if (!t) return finish('没找到表格');
+    const rows = bodyRows(t);
+    const vals = extract(rows);
+    if (!TB.cols) initCols(vals, headers(t));
+    const added = addVals(vals);
+    TB.way = rows.map(el => ({ el, done: false }));
+    TB.cells = rows.map(r => rowCells(r).map((c, i) => ({ c, col: TB.hdr[i] || '' }))).flat();
+    TB.phase = $('tb').checked ? 'turbo' : 'scan';
+    save();
+    info(`第 ${TB.page} 页：${rows.length} 行，新增 ${added} 行`);
+    preview();
+  }
+  function info(m) { $('ti').textContent = `${m} · 共 ${TB.rows.length} 行 × ${TB.cols ? TB.cols.length : 0} 列`; }
+  function preview() {
+    if (!TB.cols) { $('pv').innerHTML = ''; return; }
+    tidyCols();
+    const e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const last = TB.rows.slice($('bx').classList.contains('big') ? -40 : -6);
+    $('pv').innerHTML = '<table><tr>' + TB.cols.map(c => `<th title="${e(c)}">${e(c)}</th>`).join('') + '</tr>' + last.map(r => '<tr>' + TB.cols.map((_, j) => { const v = r[j] == null ? '' : r[j]; return `<td title="${e(v)}">${e(v)}</td>`; }).join('') + '</tr>').join('') + '</table>';
+  }
+  function save(nav) { try { sessionStorage.setItem(KEY, JSON.stringify({ lbls: [...TB.knownLbl], colMap: TB.colMap, paths: [...TB.pathIdx], names: TB.pathName, tags: TB.pathTag, rows: TB.rows, page: TB.page, nav: !!nav, fm: TB.frameMode, path: location.pathname })); } catch (e) {} }
+  const pagerOf = el => el && el.closest('.el-pagination,.ant-pagination,.ivu-page,.arco-pagination,.n-pagination,.layui-laypage,.pagination,.pager,.paging,nav,form');
+  function swapIn(nt, doc) {
+    const imp = D.importNode(nt, true);
+    TB.table.replaceWith(imp);
+    TB.table = imp;
+    try {
+      const lp = pagerOf(findNext()), dp = pagerOf(findNext(doc));
+      if (lp && dp && lp.tagName === dp.tagName && !lp.contains(imp) && !dp.contains(nt)) lp.replaceWith(D.importNode(dp, true));
+    } catch (e) {}
+    TB.fx = { t: 1, page: TB.page + 1 };
+    const o = imp.style.outline; imp.style.outline = '2px solid #3de0ff';
+    setTimeout(() => { imp.style.outline = o; }, 700);
+  }
+  const fdoc = () => { try { const d = TB.frame.contentDocument; return d && d.readyState === 'complete' && d.location.href !== 'about:blank' ? d : null; } catch (e) { return null; } };
+  const sigDoc = d => { const t = docTable(d); if (!t) return ''; const r = bodyRows(t); return r.length + '|' + (r[0] ? txt(r[0]) : '') + '|' + (r.length ? txt(r[r.length - 1]) : ''); };
+  const until = (fn, ms) => new Promise((res, rej) => { const t0 = performance.now(); const iv = setInterval(() => { if (!alive) { clearInterval(iv); return rej(new Error('stopped')); } let ok = false; try { ok = fn(); } catch (e) {} if (ok) { clearInterval(iv); res(); } else if (performance.now() - t0 > ms) { clearInterval(iv); rej(new Error('timeout')); } }, 200); });
+  async function pressFrame() {
+    TB.phase = 'loading';
+    try {
+      if (!TB.frame) {
+        info('打开隐藏窗口…');
+        const f = D.createElement('iframe');
+        f.style.cssText = 'position:fixed;left:-10000px;top:0;width:1280px;height:900px;opacity:0;pointer-events:none;border:0';
+        f.src = location.href;
+        D.body.appendChild(f); TB.frame = f;
+        await until(() => fdoc() && docTable(fdoc()), 15000);
+      }
+      const d0 = fdoc();
+      if (!d0) throw new Error('blocked');
+      const n = findNext(d0);
+      if (!n || isDis(n)) return finish(`没有下一页了，共 ${TB.page} 页`);
+      const sig = sigDoc(d0);
+      info(`隐藏窗口翻到第 ${TB.page + 1} 页…`);
+      n.click();
+      await until(() => { const d = fdoc(); return d && (d !== d0 || sigDoc(d) !== sig) && docTable(d) && !busyIn(d); }, 20000);
+      await new Promise(r => setTimeout(r, 250));
+      const d = fdoc(), nt = docTable(d);
+      if (!nt) return finish(`第 ${TB.page + 1} 页里没找到表格`);
+      swapIn(nt, d);
+      TB.doc = d; TB.page++;
+      if (TB.running) harvest(); else TB.phase = 'idle';
+    } catch (e) {
+      if (e.message === 'stopped') return;
+      finish(e.message === 'blocked' || !fdoc() ? '这个网站禁止被嵌入隐藏窗口，只能每翻一页点一次书签' : '隐藏窗口翻页超时，停在第 ' + TB.page + ' 页');
+    }
+  }
+  const busyIn = d => [...d.querySelectorAll('.el-loading-mask,.ant-spin-spinning,.ivu-spin-fix,.n-spin--spinning')].some(e => e.style.display !== 'none');
+  function cssPath(el) {
+    const doc = el.ownerDocument, ok = id => id && !/\d{3,}|[:\s]/.test(id);
+    const parts = [];
+    let e = el;
+    while (e && e.nodeType === 1 && e !== doc.body && e !== doc.documentElement) {
+      let p = e.tagName.toLowerCase();
+      if (ok(e.id) && doc.querySelectorAll('#' + CSS.escape(e.id)).length === 1) { parts.unshift('#' + CSS.escape(e.id)); break; }
+      const cls = [...e.classList].filter(c => goodCls(c) && !/^(disabled|ng-|router-link)|__[a-z0-9]{5,}$/i.test(c)).slice(0, 3);
+      if (cls.length) p += '.' + cls.map(c => CSS.escape(c)).join('.');
+      const same = e.parentElement ? [...e.parentElement.children].filter(x => x.tagName === e.tagName) : [];
+      if (same.length > 1) p += `:nth-of-type(${same.indexOf(e) + 1})`;
+      parts.unshift(p);
+      e = e.parentElement;
+    }
+    return parts.join(' > ');
+  }
+  function tableFromClick(el) {
+    let t = el.closest('table');
+    if (t && t.closest(FIXED)) {
+      const root = t.closest(ROOTS);
+      t = root && [...root.querySelectorAll('table')].find(x => !x.closest(FIXED) && x.tBodies.length && x.tBodies[0].rows.length) || t;
+    }
+    if (t && !t.tBodies.length) { const root = t.closest(ROOTS); t = root && [...root.querySelectorAll('table')].find(x => !x.closest(FIXED) && x.tBodies.length && x.tBodies[0].rows.length) || null; }
+    if (t) return { kind: 'table', el: t };
+    const g = el.closest('[role=grid],[role=table]');
+    if (g) return { kind: 'table', el: g };
+    for (let a = el; a && a.parentElement && a !== D.body; a = a.parentElement) {
+      const sig = sigOf(a), sib = [...a.parentElement.children].filter(c => sigOf(c) === sig);
+      if (sib.length >= 3 && a.textContent.trim()) return { kind: 'repeat', el: a.parentElement, row: sig };
+    }
+    return null;
+  }
+  const clickable = el => el.closest('a,button,[role=button],li,input[type=submit],input[type=button]') || el;
+  let hoverEl = null, hoverOld = '';
+  function hoverOn(el) {
+    if (hoverEl) hoverEl.style.outline = hoverOld;
+    hoverEl = el; if (!el) return;
+    hoverOld = el.style.outline; el.style.outline = '2px dashed ' + (teaching.step === 1 ? '#3de0ff' : '#ff4fa3');
+  }
+  function teachStart() {
+    if (TB.running || teaching) return;
+    if (mode !== 'table') setMode('table');
+    teaching = { step: 1 };
+    $('ti').textContent = '教学 1/2：点一下表格（或列表）里的任意一格。Esc 取消';
+    addEventListener('mouseover', tOver, true); addEventListener('pointerdown', tBlock, true); addEventListener('mousedown', tBlock, true); addEventListener('mouseup', tBlock, true); addEventListener('click', tClick, true);
+  }
+  function teachEnd(msg) {
+    hoverOn(null); teaching = null;
+    removeEventListener('mouseover', tOver, true); removeEventListener('pointerdown', tBlock, true); removeEventListener('mousedown', tBlock, true); removeEventListener('mouseup', tBlock, true); removeEventListener('click', tClick, true);
+    if (msg) $('ti').textContent = msg;
+    teachLabel();
+  }
+  const evMine = e => e.composedPath().includes(host);
+  function tBlock(e) { if (teaching && !evMine(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }
+  function tOver(e) {
+    if (!teaching || evMine(e)) return;
+    if (teaching.step === 1) { const r = tableFromClick(e.target); hoverOn(r ? r.el : null); }
+    else hoverOn(clickable(e.target));
+  }
+  function tClick(e) {
+    if (!teaching || evMine(e)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (teaching.step === 1) {
+      const r = tableFromClick(e.target);
+      if (!r) { $('ti').textContent = '这里没认出表格或重复的列表，换个地方点'; return; }
+      teaching.kind = r.kind; teaching.table = cssPath(r.el); teaching.row = r.row || null;
+      const n = r.kind === 'repeat' ? [...r.el.children].filter(c => sigOf(c) === r.row).length : bodyRows(r.el).length;
+      teaching.step = 2; hoverOn(null);
+      $('ti').innerHTML = '';
+      $('ti').append(`教学 2/2：认出 ${n} 行。现在点"下一页"按钮（翻页不会真的发生）。没有下一页就点 → `);
+      const b = D.createElement('button'); b.textContent = '没有下一页'; b.onclick = () => finishTeach(null); $('ti').append(b);
+      return;
+    }
+    finishTeach(clickable(e.target));
+  }
+  function finishTeach(nb) {
+    const t = { kind: teaching.kind, table: teaching.table, row: teaching.row, next: nb ? cssPath(nb) : '', nextText: nb ? txt(nb) : '', nextTag: nb ? nb.tagName.toLowerCase() : '' };
+    try { localStorage.setItem(TEACHKEY, JSON.stringify(t)); } catch (e) {}
+    TB.teach = t; TB.table = null; resetCols();
+    const tb = pickTable();
+    teachEnd(tb ? `学会了！以后在这个页面会自动用这张${t.kind === 'repeat' ? '列表' : '表格'}${nb ? '和这个翻页按钮' : '（不翻页）'}。点「开始」` : '保存了，但现在没找到它，刷新后再试');
+    if (tb) flash(tb);
+  }
+  function teachLabel() { $('tk').textContent = TB.teach ? (TB.teach.auto ? '● 没有表格，已按重复列表识别' : '● 已用教学设置') : ''; }
+  function finish(m) {
+    tidyCols(); preview(); TB.running = false; TB.phase = 'done'; target = null; save(); info('✓ ' + m); }
+  function markRow(el) {
+    if (!el.isConnected || el.dataset.wcRow) return;
+    touched.push([el, el.getAttribute('style')]);
+    el.dataset.wcRow = '1'; el.dataset.wc = '1';
+    el.style.boxShadow = 'inset 3px 0 0 #3de0ff'; el.style.background = 'rgba(61,224,255,.10)'; el.style.transition = 'background .3s';
+  }
+  function afterScan() {
+    const d = decideNext();
+    if (!d) return;
+    if (d === 'scroll') { TB.phase = 'scroll'; TB.t = 0; return; }
+    if (TB.next && TB.next.isConnected) TB.phase = 'toNext'; else { TB.phase = 'wait'; TB.t = Math.max(0, +$('gp').value || 0); }
+  }
+  function press() {
+    if (TB.nextUrl) return pressBg();
+    if (TB.frameMode) return pressFrame();
+    const sig = signature(), t0 = performance.now();
+    TB.phase = 'loading';
+    save(true);
+    const n = TB.next;
+    n.style.outline = '2px solid #ff4fa3';
+    n.click();
+    const iv = setInterval(() => {
+      if (!alive) return clearInterval(iv);
+      const now = performance.now();
+      if (!busy() && signature() !== sig && now - t0 > 300) {
+        clearInterval(iv); n.style.outline = '';
+        TB.page++; setTimeout(() => { if (alive && TB.running) harvest(); else TB.phase = 'idle'; }, 250);
+      } else if (now - t0 > 12000) { clearInterval(iv); n.style.outline = ''; finish(`翻页后表格没变化，停在第 ${TB.page} 页`); }
+    }, 200);
+  }
+  function liveXY(el, fx) {
+    const r = el.getBoundingClientRect();
+    if ((r.bottom < 40 || r.top > H - 40) && !el.__wcScrolled) { el.__wcScrolled = 1; el.scrollIntoView({ block: 'center', behavior: 'instant' }); return null; }
+    return { x: Math.min(Math.max(r.left + r.width * fx, 40), W - 40) + scrollX, y: r.top + r.height / 2 + scrollY };
+  }
+  function tableTick(dt) {
+    target = null;
+    if (!TB.running) return;
+    if (TB.phase === 'turbo') {
+      for (const w of TB.way) markRow(w.el);
+      TB.way = [];
+      const d = decideNext();
+      if (!d) return;
+      if (d === 'scroll') { TB.phase = 'scroll'; TB.t = 0; } else { TB.phase = 'wait'; TB.t = Math.max(0, +$('gp').value || 0); }
+    }
+    if (TB.phase === 'scroll') {
+      const rs = TB.table && TB.table.isConnected ? bodyRows(TB.table) : [];
+      const last = rs[rs.length - 1];
+      if (last) { const r = last.getBoundingClientRect(); target = { x: Math.min(Math.max(r.left + Math.min(r.width * .3, 360), 40), W - 40) + scrollX, y: Math.min(Math.max(r.top + r.height / 2, 60), H - 60) + scrollY }; }
+      TB.t -= dt;
+      if (TB.t <= 0) scrollStep();
+      return;
+    }
+    if (TB.phase === 'wait' && TB.next && TB.next.isConnected) { const r = TB.next.getBoundingClientRect(); target = { x: r.left + r.width / 2 + scrollX, y: r.top + r.height / 2 + scrollY }; }
+    if (TB.phase === 'scan') {
+      while (TB.way.length && !TB.way[0].el.isConnected) TB.way.shift();
+      const w = TB.way[0];
+      if (!w) return afterScan();
+      const fx = Math.min(.35, 420 / Math.max(1, w.el.getBoundingClientRect().width));
+      const p = liveXY(w.el, fx);
+      if (!p) return;
+      target = p;
+      if (Math.hypot(p.x - S.x, p.y - S.y) < 18) { markRow(w.el); TB.way.shift(); }
+    } else if (TB.phase === 'toNext') {
+      if (!TB.next || !TB.next.isConnected) { TB.phase = 'wait'; TB.t = 0; return; }
+      const p = liveXY(TB.next, .5);
+      if (!p) return;
+      target = p;
+      if (Math.hypot(p.x - S.x, p.y - S.y) < 16) { TB.phase = 'wait'; TB.t = Math.max(0, +$('gp').value || 0); }
+    } else if (TB.phase === 'wait') {
+      TB.t -= dt; if (TB.t <= 0) press();
+    }
+  }
+  function csv() {
+    const q = v => /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    return '﻿' + [TB.cols, ...TB.rows].map(r => TB.cols.map((_, j) => q(String(r[j] == null ? '' : r[j]))).join(',')).join('\r\n');
+  }
+
+  /* ---------------- crawling (free modes) ---------------- */
+  function scan() {
+    lastScan = performance.now();
+    const top = scrollY - 250, bot = scrollY + H + 700;
+    links = [];
+    for (const el of D.querySelectorAll('a[href],button,code,cite,kbd,time')) {
+      if (mine(el)) continue;
+      const r = el.getClientRects()[0];
+      if (!r || r.width < 3 || r.height < 3) continue;
+      const y = r.top + scrollY + r.height / 2;
+      if (y < top || y > bot) continue;
+      const st = getComputedStyle(el);
+      if (st.visibility === 'hidden' || st.opacity === '0') continue;
+      links.push({ x: r.left + scrollX + Math.min(r.width / 2, 40), y, el, w: r.width });
+    }
+  }
+  scan();
+  function caret(vx, vy) {
+    if (D.caretRangeFromPoint) { const r = D.caretRangeFromPoint(vx, vy); return r && [r.startContainer, r.startOffset]; }
+    if (D.caretPositionFromPoint) { const p = D.caretPositionFromPoint(vx, vy); return p && [p.offsetNode, p.offset]; }
+    return null;
+  }
+  const WC = /[\p{L}\p{N}_\-']/u, CJK = /[぀-ヿ㐀-鿿가-힯]/;
+  function wordAt(x, y) {
+    const vx = x - scrollX, vy = y - scrollY;
+    if (vx < 0 || vy < 0 || vx > W || vy > H) return null;
+    const c = caret(vx, vy);
+    if (!c || !c[0] || c[0].nodeType !== 3 || mine(c[0].parentNode)) return null;
+    const n = c[0], t = n.data; let i = Math.min(c[1], t.length - 1);
+    if (i < 0 || !WC.test(t[i])) return null;
+    let s = i, e = i + 1;
+    if (CJK.test(t[i])) { e = Math.min(t.length, i + 2); if (!CJK.test(t[e - 1])) e = i + 1; }
+    else { while (s > 0 && WC.test(t[s - 1]) && !CJK.test(t[s - 1])) s--; while (e < t.length && WC.test(t[e]) && !CJK.test(t[e])) e++; }
+    if (n.parentNode && n.parentNode.closest && n.parentNode.closest('script,style,textarea,input')) return null;
+    const rg = D.createRange(); rg.setStart(n, s); rg.setEnd(n, e);
+    const r = rg.getBoundingClientRect();
+    const cx = r.left + r.width / 2 + scrollX, cy = r.top + r.height / 2 + scrollY;
+    if (!r.width || Math.hypot(cx - x, cy - y) > 40) return null;
+    return { x: cx, y: cy, word: { n, s, e, text: t.slice(s, e) } };
+  }
+  function pick(x, y) {
+    if (mode === 'table' && TB.cells.length) {
+      let best = null, bd = 80;
+      for (const o of TB.cells) {
+        if (!o.c.isConnected) continue;
+        const r = o.c.getBoundingClientRect();
+        const cx = Math.min(Math.max(x - scrollX, r.left + 6), r.right - 6), cy = r.top + r.height / 2;
+        if (r.width < 4) continue;
+        const d = Math.hypot(cx + scrollX - x, cy + scrollY - y);
+        if (d < bd) { bd = d; best = { x: cx + scrollX, y: cy + scrollY, cell: o }; }
+      }
+      if (best) return best;
+      return { x, y };
+    }
+    let best = null, bs = 1e9;
+    for (const a of links) { const d = Math.hypot(a.x - x, a.y - y); if (d < 70 && d - 30 < bs) { bs = d - 30; best = a; } }
+    if (best) return best;
+    return wordAt(x, y) || { x, y };
+  }
+  const FX = [
+    { outline: '1.5px solid #3de0ff', outlineOffset: '1px' },
+    { outline: '1.5px solid #ff4fa3', outlineOffset: '1px' },
+    { background: '#ff4fa3', color: '#140610' },
+    { background: '#3d6bff', color: '#ffffff' },
+    { fontFamily: MONO, color: '#4dff9a', background: '#0f2a1b', outline: '1px solid #4dff9a' },
+    { display: 'inline-block', transform: 'scale(1.5) rotate(-2deg)', color: '#3de0ff', fontFamily: MONO, textShadow: '0 0 8px #3de0ff', position: 'relative', zIndex: '1' }
+  ];
+  function style(el, fx) {
+    if (el.dataset.wc) return;
+    let f = fx != null ? fx : Math.random() * 6 | 0;
+    const rs = el.getClientRects();
+    if (f === 5 && (rs.length > 1 || !rs[0] || rs[0].width > 260)) f = Math.random() * 5 | 0;
+    touched.push([el, el.getAttribute('style')]);
+    el.dataset.wc = '1';
+    Object.assign(el.style, FX[f]);
+    grabbed++;
+    setTimeout(scan, 200);
+  }
+  function hit(t, l) {
+    steps++;
+    let s = '';
+    if (t.cell) { s = txt(t.cell.c); l.tag = (t.cell.col || 'CELL').slice(0, 8); if (!t.cell.c.dataset.wc) { touched.push([t.cell.c, t.cell.c.getAttribute('style')]); t.cell.c.dataset.wc = '1'; t.cell.c.style.outline = '1px solid ' + l.c; t.cell.c.style.outlineOffset = '-2px'; } }
+    else if (t.el) { style(t.el); s = txt(t.el); l.tag = /isbn/i.test(s) ? 'ISBN' : /^[\d\s\-–.:/]+$/.test(s) && /\d/.test(s) ? 'NUM' : t.el.tagName === 'A' ? 'LINK' : t.el.tagName; }
+    else if (t.word) {
+      const w = t.word; s = w.text; l.tag = /\d/.test(s) ? 'NUM' : Math.random() < .2 ? 'TEXT' : null;
+      if (Math.random() < .4 && w.n.isConnected && w.n.data.slice(w.s, w.e) === w.text) {
+        try { const rg = D.createRange(); rg.setStart(w.n, w.s); rg.setEnd(w.n, w.e); const sp = D.createElement('span'); rg.surroundContents(sp); style(sp); } catch (e) {}
+      }
+    } else l.tag = null;
+    $('s').textContent = `steps ${steps} · grabbed ${grabbed}` + (s ? ` · ${s.slice(0, 18)}` : '');
+  }
+  function chooseTarget() {
+    const lo = S.y - 160, hi = scrollY + H + 300;
+    let pool = links.filter(a => a.y > lo && a.y < hi && Math.hypot(a.x - S.x, a.y - S.y) > 120);
+    const down = pool.filter(a => a.y > S.y - 40);
+    if (down.length) pool = down;
+    if (pool.length) { const a = pool[Math.random() * pool.length | 0]; target = { x: a.x, y: a.y }; return; }
+    const docH = D.documentElement.scrollHeight;
+    const ty = S.y + 220 > docH - 40 ? Math.max(scrollY + 80, S.y - 400) : S.y + 220;
+    target = { x: scrollX + W * (0.15 + Math.random() * 0.7), y: ty };
+  }
+
+  function step(dt) {
+    if (performance.now() - lastScan > 500) scan();
+    if (drop > 0) { drop -= dt * .9; S.y += (scrollY + H * .3 - S.y) * Math.min(1, dt * 4); S.h = Math.PI / 2; plant(); return; }
+    let tx, ty, sp = 120;
+    if (mode === 'table') {
+      tableTick(dt);
+      if (!target) return move(dt, 0, 0, 0);
+      tx = target.x; ty = target.y; sp = $('fs').checked ? 520 : 230;
+    } else if (mode === 'follow') { if (!mouse) return move(dt, 0, 0, 0); tx = mouse.x + scrollX; ty = mouse.y + scrollY; sp = 170; }
+    else { if (!target) chooseTarget(); tx = target.x; ty = target.y; }
+    const dx = tx - S.x, dy = ty - S.y, d = Math.hypot(dx, dy);
+    if (d < 10) { if (mode === 'auto') target = null; return move(dt, 0, 0, 0); }
+    const v = sp * Math.min(1, d / 70);
+    move(dt, dx / d * v, dy / d * v, 1);
+    if (mode === 'auto') {
+      const rel = S.y - scrollY;
+      if (rel > H * .62) sAcc += (rel - H * .62) * dt * 3;
+      else if (rel < H * .22 && scrollY > 0) sAcc += (rel - H * .22) * dt * 3;
+      if (Math.abs(sAcc) >= 1) { const n = Math.trunc(sAcc); sAcc -= n; scrollBy({ top: n, behavior: 'instant' }); }
+    }
+  }
+  function move(dt, tvx, tvy, on) {
+    const k = Math.min(1, dt * (on ? 5 : 6));
+    S.vx += (tvx - S.vx) * k; S.vy += (tvy - S.vy) * k;
+    S.x += S.vx * dt; S.y += S.vy * dt;
+    S.x = Math.min(Math.max(S.x, scrollX + 20), scrollX + W - 20);
+    S.y = Math.min(Math.max(S.y, scrollY - 60), scrollY + H + 60);
+    if (Math.hypot(S.vx, S.vy) > 6) { let df = Math.atan2(S.vy, S.vx) - S.h; df = Math.atan2(Math.sin(df), Math.cos(df)); S.h += df * Math.min(1, dt * 7); }
+    const tl = trail[trail.length - 1];
+    if (!tl || Math.hypot(tl[0] - S.x, tl[1] - S.y) > 6) { trail.push([S.x, S.y]); if (trail.length > 300) trail.shift(); }
+    const bz = [0, 0];
+    for (const l of LEGS) if (l.t < 1) bz[l.g] = 1;
+    const st = mode === 'table' && $('fs').checked ? .08 : .12;
+    for (const l of LEGS) {
+      if (l.t < 1) { l.t = Math.min(1, l.t + dt / st); if (l.t >= 1) { l.fx = l.to.x; l.fy = l.to.y; hit(l.to, l); } continue; }
+      const [ix, iy] = ideal(l), dd = Math.hypot(l.fx - ix, l.fy - iy), [hx, hy] = hip(l), reach = Math.hypot(l.fx - hx, l.fy - hy);
+      if ((dd > 38 && !bz[1 - l.g]) || reach > L1 + L2 - 2) { l.from = { x: l.fx, y: l.fy }; l.to = pick(ix, iy); l.t = 0; l.tag = null; bz[l.g] = 1; }
+    }
+  }
+
+  function leg(l) {
+    const [hx, hy] = hip(l); let fx = l.fx, fy = l.fy, lift = 0;
+    if (l.t < 1) { const e = l.t * l.t * (3 - 2 * l.t); fx = l.from.x + (l.to.x - l.from.x) * e; fy = l.from.y + (l.to.y - l.from.y) * e; lift = Math.sin(Math.PI * l.t); }
+    const dx = fx - hx, dy = fy - hy, d = Math.hypot(dx, dy) || 1, dc = Math.min(Math.max(d, Math.abs(L1 - L2) + 1), L1 + L2 - .01);
+    const base = Math.atan2(dy, dx), a = Math.acos((L1 * L1 + dc * dc - L2 * L2) / (2 * L1 * dc));
+    const k1 = [hx + Math.cos(base + a) * L1, hy + Math.sin(base + a) * L1], k2 = [hx + Math.cos(base - a) * L1, hy + Math.sin(base - a) * L1];
+    const kn = Math.hypot(k1[0] - S.x, k1[1] - S.y) > Math.hypot(k2[0] - S.x, k2[1] - S.y) ? k1 : k2; kn[1] -= lift * 10;
+    const ex = hx + Math.cos(base) * dc, ey = hy + Math.sin(base) * dc;
+    ctx.strokeStyle = 'rgba(235,235,245,.9)'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kn[0], kn[1]); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = .6; ctx.stroke();
+    ctx.fillStyle = l.c; ctx.beginPath(); ctx.arc(kn[0], kn[1], 3, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(ex, ey, lift ? 2 : 3.2, 0, 7); ctx.fill();
+    if (!lift) { ctx.strokeStyle = l.c; ctx.globalAlpha = .5; ctx.beginPath(); ctx.arc(ex, ey, 6, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+    if (l.tag) {
+      const ang = Math.atan2(kn[1] - hy, kn[0] - hx), mx = (hx + kn[0]) / 2, my = (hy + kn[1]) / 2;
+      ctx.save(); ctx.translate(mx, my); ctx.rotate(Math.abs(ang) > Math.PI / 2 ? ang + Math.PI : ang);
+      ctx.font = '600 9px ' + MONO; const tw = ctx.measureText(l.tag).width + 8;
+      ctx.fillStyle = l.c; ctx.fillRect(-tw / 2, -7, tw, 12); ctx.fillStyle = '#06121a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(l.tag, 0, -1); ctx.restore();
+    }
+  }
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, -scrollX * dpr, -scrollY * dpr);
+    ctx.clearRect(scrollX, scrollY, W, H);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (trail.length > 1) { ctx.strokeStyle = '#9aa0b8'; ctx.globalAlpha = .45; ctx.lineWidth = 1; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(...trail[0]); for (const p of trail) ctx.lineTo(...p); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
+    if (drop > 0) { ctx.strokeStyle = '#9aa0b8'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(dropX, scrollY); ctx.lineTo(S.x, S.y); ctx.stroke(); }
+    if (TB.fx && TB.fx.t > 0 && TB.table && TB.table.isConnected) {
+      const r = TB.table.getBoundingClientRect(), a = TB.fx.t, g = (1 - a) * 24;
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.font = `700 ${Math.round(28 + (1 - a) * 18)}px ${MONO}`; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      const lb = `PAGE ${TB.fx.page}`, tw = ctx.measureText(lb).width;
+      ctx.fillStyle = '#000c'; ctx.fillRect(r.left + scrollX, r.top + scrollY - 48, tw + 20, 44);
+      ctx.fillStyle = NEON[0]; ctx.fillText(lb, r.left + scrollX + 10, r.top + scrollY - 10);
+      ctx.strokeStyle = NEON[1]; ctx.lineWidth = 2; ctx.strokeRect(r.left + scrollX - g, r.top + scrollY - g, r.width + 2 * g, r.height + 2 * g);
+      ctx.restore();
+      TB.fx.t -= 1 / 50;
+    }
+    for (const l of LEGS) leg(l);
+    ctx.save(); ctx.translate(S.x, S.y); ctx.rotate(S.h);
+    ctx.fillStyle = '#0b0b0e'; ctx.fillRect(-13, -7, 24, 14);
+    ctx.strokeStyle = '#e8e8ec'; ctx.lineWidth = 1.4; ctx.strokeRect(-13, -7, 24, 14);
+    ctx.strokeStyle = NEON[0]; ctx.strokeRect(-9, -3.5, 10, 7);
+    ctx.fillStyle = NEON[1]; ctx.fillRect(7, -2, 3, 4);
+    ctx.restore();
+    ctx.font = '10px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    const lbl = mode === 'table' ? `crawler · p${TB.page} · ${TB.rows.length} rows · ${TB.phase}` : `crawler @ ${Math.round(S.x)},${Math.round(S.y)}`;
+    ctx.fillStyle = '#000b'; ctx.fillRect(S.x + 16, S.y - 27, ctx.measureText(lbl).width + 6, 14);
+    ctx.fillStyle = NEON[0]; ctx.fillText(lbl, S.x + 19, S.y - 16);
+  }
+
+  let last = performance.now(), raf;
+  function loop(now) { if (!alive) return; const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); draw(); raf = requestAnimationFrame(loop); }
+  raf = requestAnimationFrame(loop);
+
+  function setMode(m) {
+    mode = m; target = null;
+    for (const [id, v] of [['a', 'auto'], ['f', 'follow'], ['t', 'table']]) $(id).setAttribute('aria-pressed', m === v);
+    $('tp').classList.toggle('on', m === 'table');
+    if (m !== 'table') TB.running = false;
+    if (m === 'table' && !TB.cols) { const t = pickTable(); $('ti').textContent = t ? (TB.teach && TB.teach.auto ? `页面上没有表格，已识别出一个重复列表（${bodyRows(t).length} 项），点「开始」。不对就点「教一次」` : TB.teach ? `按教学设置选中（${bodyRows(t).length} 行），点「开始」` : `找到 ${TB.tables.length} 张表格，已选最大的一张（${bodyRows(t).length} 行），点「开始」。选错了就点「教一次」`) : '没找到表格，点「教一次」手动指定'; if (t) flash(t); }
+  }
+  function flash(t) { const o = t.style.outline; t.style.outline = '2px dashed #3de0ff'; setTimeout(() => { t.style.outline = o; }, 1200); }
+  const onMove = e => { mouse = { x: e.clientX, y: e.clientY }; };
+  const onKey = e => { if (e.key !== 'Escape') return; if (teaching) teachEnd('已取消教学'); else stop(); };
+  const onResize = () => { size(); scan(); };
+  function restoreStyles() { for (const [el, s] of touched) { if (s == null) el.removeAttribute('style'); else el.setAttribute('style', s); delete el.dataset.wc; delete el.dataset.wcRow; } touched.length = 0; grabbed = 0; }
+  function clear() {
+    restoreStyles(); trail.length = 0; scan();
+    if (mode === 'table') { TB.running = false; resetCols(); TB.rows = []; TB.keys.clear(); TB.page = 1; TB.phase = 'idle'; TB.way = []; TB.cells = []; TB.doc = TB.base = TB.nextUrl = null; TB.frameMode = false; TB.round = 0; TB.idle = 0; TB.probe = false; note(''); if (TB.frame) { TB.frame.remove(); TB.frame = null; } try { sessionStorage.removeItem(KEY); } catch (e) {} $('ti').textContent = '已清空采集数据'; preview(); }
+  }
+  function stop() { if (teaching) teachEnd(); alive = false; if (TB.frame) TB.frame.remove(); cancelAnimationFrame(raf); cv.remove(); host.remove(); removeEventListener('pointermove', onMove); removeEventListener('keydown', onKey); removeEventListener('resize', onResize); delete Wn.__wcSpider; }
+  $('a').onclick = () => setMode('auto');
+  $('f').onclick = () => setMode('follow');
+  $('t').onclick = () => setMode('table');
+  $('c').onclick = clear;
+  $('x').onclick = stop;
+  $('go').onclick = () => { if (TB.running) return; if (TB.phase === 'done') { TB.round = 0; TB.idle = 0; } TB.running = true; note(''); if (TB.phase === 'idle' && TB.round) { TB.phase = 'scroll'; TB.t = 0; return; } if (TB.phase === 'idle' || TB.phase === 'done' || !TB.way.length) { TB.phase = 'idle'; harvest(); } };
+  $('te').onclick = () => teachStart();
+  $('tf').onclick = () => { try { localStorage.removeItem(TEACHKEY); } catch (e) {} TB.teach = null; TB.table = null; resetCols(); teachLabel(); $('ti').textContent = '已忘记教学设置，改回自动识别'; };
+  function unitLabel() { $('mpu').textContent = $('pm').value === 'scroll' ? '次' : '页'; }
+  $('pm').onchange = () => { unitLabel(); note(''); };
+  const UIKEY = 'wcSpiderUI';
+  function ui(save) {
+    const bx = $('bx');
+    if (save) { try { localStorage.setItem(UIKEY, JSON.stringify({ light: bx.classList.contains('light'), big: bx.classList.contains('big') })); } catch (e) {} return; }
+    try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); bx.classList.toggle('light', !!u.light); bx.classList.toggle('big', !!u.big); } catch (e) {}
+  }
+  ui();
+  $('th').onclick = () => { $('bx').classList.toggle('light'); ui(true); };
+  $('bg').onclick = () => { const bx = $('bx'); bx.style.width = bx.style.height = ''; bx.classList.toggle('big'); ui(true); preview(); };
+  $('ps').onclick = () => { TB.running = false; info('已暂停'); };
+  $('nx').onclick = () => { if (TB.running) return; TB.idx++; TB.table = null; resetCols(); const t = pickTable(); if (t) { flash(t); $('ti').textContent = `已换到第 ${TB.idx % TB.tables.length + 1}/${TB.tables.length} 张表格（${bodyRows(t).length} 行）`; } };
+  $('csv').onclick = () => {
+    if (!TB.rows.length) return info('还没有数据');
+    const a = D.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv()], { type: 'text/csv;charset=utf-8' }));
+    a.download = `table-${location.hostname}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '')}.csv`;
+    D.body.appendChild(a); a.click(); a.remove();
+    info('已导出 CSV');
+  };
+  $('cp').onclick = async () => {
+    if (!TB.rows.length) return info('还没有数据');
+    const tsv = [TB.cols, ...TB.rows].map(r => TB.cols.map((_, j) => String(r[j] == null ? '' : r[j]).replace(/[\t\n]/g, ' ')).join('\t')).join('\n');
+    try { await navigator.clipboard.writeText(tsv); info('已复制，可直接粘贴到 Excel'); } catch (e) { info('复制被浏览器拦截，请用导出CSV'); }
+  };
+  addEventListener('pointermove', onMove, { passive: true });
+  addEventListener('keydown', onKey);
+  addEventListener('resize', onResize);
+
+  try { TB.teach = JSON.parse(localStorage.getItem(TEACHKEY) || 'null'); } catch (e) {}
+  teachLabel();
+  try {
+    const s = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+    if (s && s.rows && s.rows.length) {
+      if (!s.colMap) throw 0; TB.colMap = s.colMap; syncCols(); TB.pathIdx = new Map(s.paths || []); TB.pathName = s.names || []; TB.pathTag = s.tags || []; TB.knownLbl = new Set(s.lbls || []); TB.rows = s.rows; TB.page = s.page; for (const r of s.rows) TB.keys.add(rowKey(r));
+      setMode('table'); preview();
+      TB.frameMode = !!s.fm;
+      if (s.nav) { TB.frameMode = true; TB.page++; info(`接着上次采集（第 ${TB.page} 页）`); setTimeout(() => { if (alive) { TB.running = true; harvest(); } }, 1500); s.nav = false; sessionStorage.setItem(KEY, JSON.stringify(s)); }
+      else info('找到上次的采集数据，点「开始」继续，「清除」丢弃');
+    }
+  } catch (e) {}
+  Wn.__wcSpider = { stop, clear, teachStart, TB, csv, setMode, start: () => $('go').click(), panel: sh };
+}

@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>虚拟滚动表格测试</title>
+<style>body{font:14px sans-serif;margin:0;padding:20px;background:#f3f4f6}.box{height:420px;overflow:auto;background:#fff;border:1px solid #ddd;max-width:800px}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #eee;padding:0 10px;height:36px;text-align:left}thead th{position:sticky;top:0;background:#f9fafb}</style></head>
+<body><h2>虚拟滚动表格（200 行，页面上同时只存在约 15 行）</h2>
+<div class="box" id="box"><table><thead><tr><th>编号</th><th>设备</th><th>状态</th><th>温度</th></tr></thead><tbody id="tb"></tbody></table></div>
+<script>const N=200,RH=37;const box=document.getElementById('box'),tb=document.getElementById('tb');
+function render(){const s=Math.max(0,Math.floor(box.scrollTop/RH)-2),e=Math.min(N,s+16);let h=`<tr style="height:${s*RH}px"><td colspan=4 style="padding:0;border:0"></td></tr>`;
+for(let i=s;i<e;i++)h+=`<tr><td>DEV-${String(i+1).padStart(4,'0')}</td><td>传感器 ${i%9}</td><td>${['在线','离线','告警'][i%3]}</td><td>${(20+i%15).toFixed(1)}℃</td></tr>`;
+h+=`<tr style="height:${(N-e)*RH}px"><td colspan=4 style="padding:0;border:0"></td></tr>`;tb.innerHTML=h}
+render();box.addEventListener('scroll',render);</script></body></html>

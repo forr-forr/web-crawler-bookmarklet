@@ -1,0 +1,142 @@
+// End-to-end tests: serve tests/pages, inject src/spider.js, run table mode, check the collected rows.
+// Usage: npm test            (uses Playwright's Chromium; run `npx playwright install chromium` once)
+//        CHROME_PATH=/path/to/chrome npm test
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { chromium } from 'playwright';
+
+const root = new URL('..', import.meta.url).pathname;
+const pages = join(root, 'tests/pages');
+const spider = join(root, 'src/spider.js');
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+
+const server = createServer(async (req, res) => {
+  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
+  try {
+    const body = await readFile(join(pages, path));
+    res.writeHead(200, { 'content-type': types[extname(path)] || 'application/octet-stream' });
+    res.end(body);
+  } catch { res.writeHead(404); res.end('not found'); }
+}).listen(0);
+const base = `http://127.0.0.1:${server.address().port}`;
+
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] } : {});
+let failed = 0;
+
+async function boot(page, url, setup, arg) {
+  await page.goto(base + url);
+  if (setup) await page.evaluate(setup, arg);
+  await page.addScriptTag({ path: spider });
+  await page.evaluate('webSpider()');
+  await page.waitForTimeout(1200);
+}
+async function run(page, opts = {}) {
+  await page.evaluate(o => {
+    const s = window.__wcSpider; s.setMode('table');
+    const $ = id => s.panel.getElementById(id);
+    if (o.pm) { $('pm').value = o.pm; $('pm').dispatchEvent(new Event('change')); }
+    if (o.max) $('mp').value = String(o.max);
+    if (o.turbo === false) $('tb').checked = false;
+    s.start();
+  }, opts);
+}
+const done = page => page.waitForFunction(() => window.__wcSpider && window.__wcSpider.TB.phase === 'done', null, { timeout: 90000 });
+const result = page => page.evaluate(() => ({ cols: __wcSpider.TB.cols, rows: __wcSpider.TB.rows }));
+const col = (r, name) => r.rows.map(x => x[r.cols.indexOf(name)] ?? '');
+
+async function test(name, fn) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  try {
+    await fn(page);
+    if (errors.length) throw new Error('page errors: ' + errors.join('; '));
+    console.log('  ok   ' + name);
+  } catch (e) {
+    failed++;
+    console.log('  FAIL ' + name + '\n       ' + e.message);
+  } finally { await page.close(); }
+}
+const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); };
+
+console.log('web-crawler tests');
+
+await test('component-library table with split header, fixed column, SPA pager', async p => {
+  await boot(p, '/ruoyi.html'); await run(p); await done(p);
+  const r = await result(p);
+  eq(r.rows.length, 52, 'rows'); eq(r.cols[0], '日志编号', 'first column');
+  eq(col(r, '日志编号').map(Number).sort((a, b) => a - b), Array.from({ length: 52 }, (_, i) => i + 1), 'ids');
+});
+
+await test('link pagination read in background, relative links resolved', async p => {
+  await boot(p, '/sub/lt1.html'); await run(p); await done(p);
+  const r = await result(p);
+  eq(r.rows.length, 8, 'rows');
+  eq(r.cols, ['ID', '用户', '用户_链接', '城市', '操作', '查看', '查看_链接'], 'columns');
+  eq(col(r, '查看_链接')[7], base + '/sub/detail/8', 'resolved link on page 2');
+  eq(p.url(), base + '/sub/lt1.html', 'page did not navigate');
+});
+
+await test('button pagination that reloads the page (resume, then hidden window)', async p => {
+  await p.goto(base + '/reload-test.html'); await p.evaluate(() => sessionStorage.clear());
+  await boot(p, '/reload-test.html'); await run(p);
+  await p.waitForEvent('load'); await p.waitForTimeout(300);
+  await p.addScriptTag({ path: spider }); await p.evaluate('webSpider()');
+  await done(p);
+  eq((await result(p)).rows.length, 40, 'rows');
+});
+
+await test('form-submit pagination via hidden window, no top-level reload', async p => {
+  await boot(p, '/form-test.html'); await run(p); await done(p);
+  eq((await result(p)).rows.length, 40, 'rows'); eq(p.url(), base + '/form-test.html', 'url');
+});
+
+await test('taught card list with unusual next button and decoy table', async p => {
+  const key = 'wcSpiderTeach:' + new URL(base).host + '/cards.html';
+  await boot(p, '/cards.html', k => localStorage.setItem(k, JSON.stringify({ kind: 'repeat', table: '#list', row: 'DIV.goods-card', next: '#fwd', nextText: '后面的 ▶', nextTag: 'span' })), key);
+  await run(p); await done(p);
+  const r = await result(p);
+  eq(r.rows.length, 24, 'rows'); eq(r.rows[23][0], '商品 24', 'last item');
+});
+
+await test('infinite scroll feed detected as list', async p => {
+  await boot(p, '/infinite.html'); await run(p); await done(p);
+  eq((await result(p)).rows.length, 60, 'rows');
+});
+
+await test('virtual-scrolling table read while scrolling', async p => {
+  await boot(p, '/virtual.html'); await run(p, { max: 60 }); await done(p);
+  const r = await result(p);
+  eq(r.rows.length, 200, 'rows'); eq(col(r, '编号')[199], 'DEV-0200', 'last row');
+});
+
+await test('load-more button', async p => {
+  await boot(p, '/loadmore.html'); await run(p); await done(p);
+  eq((await result(p)).rows.length, 40, 'rows');
+});
+
+await test('missing fields, label fields, late columns, merged cells', async p => {
+  const key = 'wcSpiderTeach:' + new URL(base).host + '/misalign.html';
+  await boot(p, '/misalign.html', k => localStorage.setItem(k, JSON.stringify({ kind: 'repeat', table: '#users', row: 'DIV.user', next: '#nx', nextText: '下一页', nextTag: 'button' })), key);
+  await run(p); await done(p);
+  let r = await result(p);
+  eq(col(r, 'name'), ['Alice', '', 'Carol', 'Dave', 'Eve', '', 'Grace', 'Heidi'], 'name column');
+  eq(col(r, 'fav'), ['收藏', '收藏', '', '收藏', '收藏', '', '收藏', ''], 'fav column');
+  eq(col(r, '所在地')[1], '巴吞鲁日', 'label value');
+  eq(col(r, 'vip'), ['', '', '', '', 'VIP', '', 'VIP', ''], 'late column');
+  await p.evaluate(k => { localStorage.setItem(k, JSON.stringify({ kind: 'table', table: '#city', next: '' })); __wcSpider.clear(); __wcSpider.stop(); }, key);
+  await p.addScriptTag({ path: spider }); await p.evaluate('webSpider()'); await p.waitForTimeout(800);
+  await run(p); await done(p);
+  r = await result(p);
+  eq(r.rows, [['江苏', '南京', '949'], ['江苏', '苏州', '1295'], ['江苏', '无锡', '749'], ['浙江', '杭州', '1252'], ['浙江', '宁波', ''], ['上海', '直辖市', '']], 'merged cells');
+});
+
+await test('only current page', async p => {
+  await boot(p, '/ruoyi.html'); await run(p, { pm: 'none' }); await done(p);
+  eq((await result(p)).rows.length, 10, 'rows');
+});
+
+await browser.close(); server.close();
+console.log(failed ? `\n${failed} failed` : '\nall passed');
+process.exit(failed ? 1 : 0);

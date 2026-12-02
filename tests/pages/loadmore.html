@@ -1,0 +1,6 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>加载更多测试</title>
+<style>body{font:14px sans-serif;margin:0;padding:20px}table{border-collapse:collapse;width:700px}th,td{border:1px solid #ddd;padding:6px 10px}button{margin:14px 0;padding:8px 20px}</style></head>
+<body><h2>工单列表（加载更多，共 40 条）</h2><table><thead><tr><th>工单</th><th>标题</th><th>负责人</th></tr></thead><tbody id="tb"></tbody></table>
+<button id="more">加载更多</button>
+<script>let n=0;const tb=document.getElementById('tb');function more(){for(let i=0;i<8&&n<40;i++){n++;tb.insertAdjacentHTML('beforeend',`<tr><td>WO-${n}</td><td>处理问题 ${n}</td><td>${['小王','小李','小张'][n%3]}</td></tr>`)}if(n>=40)document.getElementById('more').remove()}
+more();document.getElementById('more').onclick=()=>setTimeout(more,300);</script></body></html>
