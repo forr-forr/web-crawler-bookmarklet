@@ -231,6 +231,24 @@ function webSpider() {
     c.sort((a, b) => score(a) - score(b));
     return c[0];
   }
+  // Page number written in a URL: ?page=3, ?page_num=3, ?p=3, /index-3.htm, /page/3 ...
+  function urlPage(u) {
+    const m = u.match(/[?&](?:page|page_num|pagenum|pageno|pageindex|pn|p|pg|currentpage)=(\d+)/i) || u.match(/(?:[-_/]page[-_/]?|[-_/])(\d+)(?:\.s?html?|\/)?(?:[?#]|$)/i);
+    return m ? +m[1] : null;
+  }
+  // Some sites' "next" points back at page 1 (or the current page). Then use the numbered link for the following page.
+  function fixNext(u, n, base) {
+    if (!u) return u;
+    const nx = urlPage(u), cur = urlPage(base) || 1;
+    if (nx == null || nx > cur) return u;
+    const root = n.ownerDocument || D, want = String(cur + 1);
+    for (let box = n.parentElement, i = 0; box && i < 4; box = box.parentElement, i++) {
+      const a = [...box.querySelectorAll('a[href]')].find(e => txt(e) === want);
+      if (a) { const v = linkOf(a, base); if (v && urlPage(v) === cur + 1) return v; }
+    }
+    for (const e of root.querySelectorAll('a[href]')) { if (txt(e) !== want) continue; const v = linkOf(e, base); if (v && urlPage(v) === cur + 1) return v; }
+    return u;
+  }
   function linkOf(n, base) {
     const a = n.closest('a[href]') || n.querySelector('a[href]');
     if (!a) return null;
@@ -289,7 +307,7 @@ function webSpider() {
     const a = n.closest('a');
     const reloady = (n.type === 'submit' && n.form) || (a && /^javascript:.*(__doPostBack|submit)/i.test(a.getAttribute('href') || '')) || /__doPostBack|\.submit\(|location\.(reload|href)/.test((n.getAttribute('onclick') || '') + (a ? a.getAttribute('onclick') || '' : ''));
     if (reloady) TB.frameMode = true;
-    TB.nextUrl = TB.frameMode ? null : linkOf(n, TB.base || location.href);
+    TB.nextUrl = TB.frameMode ? null : fixNext(linkOf(n, TB.base || location.href), n, TB.base || location.href);
     TB.frameNext = n;
     TB.next = TB.doc ? liveN : n;
     return true;
