@@ -27,12 +27,18 @@ const blocks = versions.map(v => {
 }).join('\n');
 
 const repo = (pkg.repository && (pkg.repository.url || pkg.repository)) || '#';
-const page = read('site/install.tpl.html')
-  .replaceAll('{{CUR}}', cur.v)
-  .replaceAll('{{CURDATE}}', cur.date)
-  .replaceAll('{{REPO}}', String(repo).replace(/^git\+/, '').replace(/\.git$/, ''))
-  .replace('{{LOG}}', JSON.stringify(log.map(e => [e.v, e.date, e.items])).replace(/</g, '\\u003c'))
-  .replace('{{CODES}}', blocks);
+// Plain split/join on purpose: String.replace would treat "$&", "$'" etc. inside the minified code as special patterns.
+const fill = (text, key, value) => text.split(key).join(value);
+let page = read('site/install.tpl.html');
+page = fill(page, '{{CUR}}', cur.v);
+page = fill(page, '{{CURDATE}}', cur.date);
+page = fill(page, '{{REPO}}', String(repo).replace(/^git\+/, '').replace(/\.git$/, ''));
+page = fill(page, '{{LOG}}', JSON.stringify(log.map(e => [e.v, e.date, e.items])).replace(/</g, '\\u003c'));
+page = fill(page, '{{CODES}}', blocks);
+for (const v of versions) {
+  const m = page.match(new RegExp(`<script type="text/plain" id="code-${v}">([\\s\\S]*?)</script>`));
+  if (!m || m[1] !== read(`versions/${v}.min.js`).trim()) throw new Error(`embedded code for ${v} does not match versions/${v}.min.js`);
+}
 writeFileSync(root + 'dist/index.html', page);
 
 const md = ['# 更新记录', '', ...log.flatMap(e => [`## ${e.v}（${e.date}）`, '', ...e.items.map(i => `- ${i}`), ''])].join('\n');

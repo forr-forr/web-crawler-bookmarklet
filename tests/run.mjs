@@ -137,6 +137,22 @@ await test('only current page', async p => {
   eq((await result(p)).rows.length, 10, 'rows');
 });
 
+await test('every install-page button runs (built dist/index.html)', async p => {
+  const { existsSync } = await import('node:fs');
+  const dist = join(root, 'dist/index.html');
+  if (!existsSync(dist)) throw new Error('dist/index.html missing: run npm run build first');
+  await p.goto('file://' + dist);
+  const links = await p.$$eval('a.bm', els => els.map(e => [e.dataset.ver, e.getAttribute('href')]));
+  if (!links.length) throw new Error('no install buttons found');
+  for (const [ver, href] of links) {
+    if (!href.startsWith('javascript:')) throw new Error(`${ver}: href is not a bookmarklet`);
+    await p.goto(base + '/ruoyi.html');
+    await p.evaluate(decodeURIComponent(href.slice(11)));
+    await p.waitForTimeout(600);
+    if (!(await p.evaluate(() => !!window.__wcSpider))) throw new Error(`${ver}: panel did not open`);
+  }
+});
+
 await browser.close(); server.close();
 console.log(failed ? `\n${failed} failed` : '\nall passed');
 process.exit(failed ? 1 : 0);

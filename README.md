@@ -41,7 +41,7 @@ A bookmarklet that collects tables and lists from web pages — pagination, infi
 ```bash
 npm install
 npm run build      # 生成 dist/index.html、dist/bookmarklet.txt，并存档当前版本到 versions/
-npm test           # 端到端测试（首次运行前执行 npx playwright install chromium）
+npm test           # 先构建，再跑端到端测试（含安装页上每个版本按钮的检查；首次运行前执行 npx playwright install chromium）
 ```
 
 - 源码：`src/spider.js`（整个工具就是一个 `webSpider()` 函数）
