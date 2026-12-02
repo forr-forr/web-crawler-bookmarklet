@@ -29,7 +29,7 @@ function webSpider() {
     '<div id="xv" class="pg"><div class="fxt"><label title="关掉后蜘蛛隐藏，只采数据，速度最快"><input type="checkbox" id="fxa" checked><b>全部特效</b></label><label title="表格很密时调小">大小<select id="szs"><option value="s">小</option><option value="m" selected>中</option><option value="l">大</option></select></label><label title="新：仿真剪影，腿由粗到细；旧：线条加红色关节">样式<select id="sty"><option value="new">新</option><option value="old">旧</option></select></label><label title="自动：浅色网页用深色，深色网页用浅蓝色">颜色<select id="spm"><option value="auto">自动</option><option value="custom">自定义</option></select><input type="color" id="spc" value="#26323f"></label><label title="结网和吐丝的颜色">蛛网<input type="color" id="wbc" value="#000000"></label></div><div id="fxl"><label title="极速模式读完一页时，表格内容飞进蜘蛛"><input type="checkbox" data-fx="eat" checked>吞噬</label><label title="翻页时抬起一条前腿去点按钮"><input type="checkbox" data-fx="tap" checked>抬腿点击</label><label title="脚碰过的行拉一根丝到蜘蛛身上"><input type="checkbox" data-fx="silk" checked>吐丝</label><label title="采完在表格上织网并显示总数"><input type="checkbox" data-fx="web" checked>结网</label><label title="导出/复制时内容飞进按钮"><input type="checkbox" data-fx="spit" checked>吐出</label><label title="出错或遇到验证页时缩成一团变红"><input type="checkbox" data-fx="err" checked>出错</label><label title="翻页时显示 PAGE N"><input type="checkbox" data-fx="page" checked>翻页字</label><label title="脚碰到的行立即标上浅蓝色"><input type="checkbox" data-fx="row" checked>行高亮</label><label title="走过的虚线"><input type="checkbox" data-fx="trail" checked>轨迹</label><label title="蜘蛛旁边的状态小字"><input type="checkbox" data-fx="tag" checked>标签</label><label title="身体下的影子和走路起伏"><input type="checkbox" data-fx="shadow" checked>影子</label><label title="腹部按采集进度填色"><input type="checkbox" data-fx="belly" checked>腹部进度</label><label title="停下时梳理前腿、转身、抬脚"><input type="checkbox" data-fx="idle" checked>小动作</label><label title="下一页按钮很远时吐丝荡过去"><input type="checkbox" data-fx="swing" checked>荡丝</label><label title="空闲时看向鼠标，可拖动蜘蛛"><input type="checkbox" data-fx="mouse" checked>鼠标互动</label><label title="深色网页上眼睛发光"><input type="checkbox" data-fx="glow" checked>眼睛发光</label></div></div>' +
     '<div id="tp"><div id="nt"></div>' +
     '<div class="r"><button id="go" class="p">开始</button><button id="ps">暂停</button><button id="nx" title="换一个表格">换表</button><button id="csv">导出CSV</button><button id="cp">复制</button></div><div class="r"><button id="te" title="手动指定表格和下一页按钮">教一次</button><button id="tf" title="删除这个页面的教学设置">忘记教学</button><span class="s" id="tk"></span></div>' +
-    '<div class="st"><div><b id="kp">0</b><span id="kpl">当前页</span></div><div><b id="kr">0</b><span>已采集（行）</span></div><div><b id="kc">0</b><span>列</span></div></div><div class="pvh">最新 10 条</div><div id="pv"></div><div class="lgh"><span>日志</span></div><div id="lg" role="log" aria-live="polite"></div></div></div><div id="rz" title="拖动调整面板大小">⤡</div></div>';
+    '<div class="st"><div><b id="kp">0</b><span id="kpl">当前页</span></div><div><b id="kr">0</b><span>已采集（行）</span></div><div><b id="kc">0</b><span>列</span></div></div><div class="pvh">最新 5 条</div><div id="pv"></div><div class="lgh"><span>日志</span></div><div id="lg" role="log" aria-live="polite"></div></div></div><div id="rz" title="拖动调整面板大小">⤡</div></div>';
   const hl = D.createElement('div'), hlLab = D.createElement('div');
   hl.style.cssText = 'position:fixed;display:none;pointer-events:none;z-index:2147483645;border:3px solid;border-radius:6px;box-shadow:0 0 0 9999px rgba(15,23,42,.32);transition:left .08s,top .08s,width .08s,height .08s';
   hlLab.style.cssText = 'position:absolute;left:-3px;bottom:100%;margin-bottom:4px;color:#fff;font:600 12px/1.6 ui-monospace,Menlo,Consolas,monospace;padding:2px 9px;border-radius:4px;white-space:nowrap';
@@ -766,7 +766,7 @@ function webSpider() {
     if (!TB.cols) { $('pv').innerHTML = ''; return; }
     tidyCols();
     const e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const last = TB.rows.slice(-10);
+    const last = TB.rows.slice(-5);
     $('pv').innerHTML = '<table><tr>' + TB.cols.map(c => `<th title="${e(c)}">${e(c)}</th>`).join('') + '</tr>' + last.map(r => '<tr>' + TB.cols.map((_, j) => { const v = r[j] == null ? '' : r[j]; return `<td title="${e(v)}">${e(v)}</td>`; }).join('') + '</tr>').join('') + '</table>';
   }
   function save(nav) { try { sessionStorage.setItem(KEY, JSON.stringify({ lbls: [...TB.knownLbl], colMap: TB.colMap, paths: [...TB.pathIdx], names: TB.pathName, tags: TB.pathTag, rows: TB.rows, page: TB.page, nav: !!nav, fm: TB.frameMode, path: location.pathname, tsig: listSig(), pos: TB.pathPos })); } catch (e) {} }
@@ -1567,6 +1567,27 @@ function webSpider() {
   $('xv').onchange = () => { setSize($('szs').value); STY = $('sty').value; autoColor(); WBC = $('wbc').value; $('fxl').classList.toggle('off', !$('fxa').checked); ui(true); if (!FX('silk')) silks.length = 0; };
   $('spd').onchange = () => ui(true);
   const UIKEY = 'wcSpiderUI';
+  // Move the panel: press on an empty spot of the top bar (not on a button) and drag
+  {
+    let pd = null;
+    const bar = $('bx').querySelector('.tabs');
+    bar.style.cursor = 'move';
+    bar.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('button,select,input,label')) return;
+      const r = host.getBoundingClientRect();
+      pd = { dx: e.clientX - r.left, dy: e.clientY - r.top }; bar.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    bar.addEventListener('pointermove', e => {
+      if (!pd) return;
+      const r = host.getBoundingClientRect();
+      const x = Math.min(Math.max(e.clientX - pd.dx, 0), innerWidth - Math.min(r.width, 80)), y = Math.min(Math.max(e.clientY - pd.dy, 0), innerHeight - 40);
+      Object.assign(host.style, { left: x + 'px', top: y + 'px', right: 'auto' });
+    });
+    const end = () => { if (!pd) return; pd = null; try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); u.pos = [parseFloat(host.style.left), parseFloat(host.style.top)]; localStorage.setItem(UIKEY, JSON.stringify(u)); } catch (e) {} };
+    bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
+    bar.addEventListener('dblclick', e => { if (e.target.closest('button')) return; Object.assign(host.style, { left: '', top: '12px', right: '12px' }); try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); delete u.pos; localStorage.setItem(UIKEY, JSON.stringify(u)); } catch (e) {} });
+    try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); if (u.pos && u.pos[0] >= 0 && u.pos[0] < innerWidth - 60 && u.pos[1] >= 0 && u.pos[1] < innerHeight - 30) Object.assign(host.style, { left: u.pos[0] + 'px', top: u.pos[1] + 'px', right: 'auto' }); } catch (e) {}
+  }
   function ui(save) {
     const bx = $('bx');
     if (save) { try { { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); u.light = bx.classList.contains('light'); u.big = bx.classList.contains('big'); u.spd = $('spd').value; u.fx = fxState(); u.sz = $('szs').value; u.sty = $('sty').value; u.spc = $('spc').value; u.spm = $('spm').value; u.wbc = $('wbc').value; localStorage.setItem(UIKEY, JSON.stringify(u)); } } catch (e) {} return; }
@@ -1577,11 +1598,12 @@ function webSpider() {
     const bx = $('bx'), rz = $('rz');
     try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); if (u.w) { bx.style.width = u.w + 'px'; bx.style.height = u.h + 'px'; bx.style.maxHeight = 'none'; } } catch (e) {}
     let st = null;
-    rz.addEventListener('pointerdown', e => { e.preventDefault(); rz.setPointerCapture(e.pointerId); const r = bx.getBoundingClientRect(); st = { x: e.clientX, y: e.clientY, w: r.width, h: r.height }; });
+    rz.addEventListener('pointerdown', e => { e.preventDefault(); rz.setPointerCapture(e.pointerId); const r = bx.getBoundingClientRect(); st = { x: e.clientX, y: e.clientY, w: r.width, h: r.height, l: host.style.right === 'auto' ? parseFloat(host.style.left) : null }; });
     rz.addEventListener('pointermove', e => {
       if (!st) return;
       const w = Math.min(Math.max(st.w + st.x - e.clientX, 300), innerWidth - 24), h = Math.min(Math.max(st.h + e.clientY - st.y, 160), innerHeight - 24);
       bx.style.width = w + 'px'; bx.style.height = h + 'px'; bx.style.maxHeight = 'none';
+      if (st.l != null) host.style.left = Math.max(0, st.l + st.w - w) + 'px';
     });
     const end = () => { if (!st) return; st = null; try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); const r = bx.getBoundingClientRect(); u.w = Math.round(r.width); u.h = Math.round(r.height); localStorage.setItem(UIKEY, JSON.stringify(u)); } catch (e) {} };
     rz.addEventListener('pointerup', end); rz.addEventListener('pointercancel', end);
