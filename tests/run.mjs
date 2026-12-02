@@ -87,6 +87,19 @@ await test('button pagination that reloads the page (resume, then hidden window)
   eq((await result(p)).rows.length, 40, 'rows');
 });
 
+await test('last page reloads itself with a changing column: no duplicates, stops', async p => {
+  await p.goto(base + '/lastpage-reload.html'); await p.evaluate(() => sessionStorage.clear());
+  await boot(p, '/lastpage-reload.html'); await run(p);
+  for (let k = 0; k < 6; k++) {
+    const st = await Promise.race([p.waitForEvent('load', { timeout: 20000 }).then(() => 'load'), done(p).then(() => 'done')]);
+    if (st === 'done') break;
+    await p.waitForTimeout(300); await p.addScriptTag({ path: spider }); await p.evaluate('webSpider()');
+  }
+  await done(p);
+  const r = await result(p);
+  eq(r.rows.length, 40, 'rows'); eq(new Set(col(r, '订单号')).size, 40, 'unique order ids');
+});
+
 await test('form-submit pagination via hidden window, no top-level reload', async p => {
   await boot(p, '/form-test.html'); await run(p); await done(p);
   eq((await result(p)).rows.length, 40, 'rows'); eq(p.url(), base + '/form-test.html', 'url');

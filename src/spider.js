@@ -401,16 +401,38 @@ function webSpider() {
     syncCols();
   }
   function addVals(vals) {
-    growCols(vals);
+    growCols(vals); idCache = null;
     let added = 0;
     for (const v of vals) {
       const row = TB.colMap.map(c => { let x = c.k === 't' ? v.t[c.i] : v.u[c.i]; x = x == null ? '' : x; if (c.strip && x.startsWith(c.strip)) x = x.replace(LBL, ''); return x; });
       if (!row.some(x => x)) continue;
       const k = rowKey(row);
-      if (TB.keys.has(k)) continue;
+      if (TB.keys.has(k) || nearDup(row)) continue;
       TB.keys.add(k); TB.rows.push(row); added++;
     }
     return added;
+  }
+  // Columns that identify a record: filled in almost every row and never repeated (ids, record links).
+  function idCols() {
+    const rs = TB.rows.slice(-500), out = [];
+    if (rs.length < 5) return out;
+    for (let j = 0; j < TB.cols.length; j++) {
+      const vs = rs.map(r => r[j]).filter(Boolean);
+      if (vs.length >= rs.length * .9 && new Set(vs).size === vs.length) out.push(j);
+    }
+    return out;
+  }
+  // Same record re-read with a few changed cells (relative times, view counts, tracking params).
+  let idCache = null;
+  function nearDup(row) {
+    const ids = idCache || (idCache = idCols()), recent = TB.rows.slice(-400);
+    for (const r of recent) {
+      if (ids.length && ids.filter(j => row[j] && row[j] === r[j]).length < Math.ceil(ids.length / 2)) continue;
+      let same = 0, tot = 0;
+      for (let j = 0; j < Math.max(row.length, r.length); j++) { const a = row[j] || '', b = r[j] || ''; if (!a && !b) continue; tot++; if (a === b) same++; }
+      if (tot && same / tot >= (ids.length ? .5 : .9)) return true;
+    }
+    return false;
   }
   function readMore() {
     const t = pickTable();
@@ -484,6 +506,7 @@ function webSpider() {
     const vals = extract(rows);
     if (!TB.cols) initCols(vals, headers(t));
     const added = addVals(vals);
+    if (TB.page > 1 && rows.length && !added && TB.phase !== 'scroll') { info(`第 ${TB.page} 页：${rows.length} 行，全部是已采过的数据`); return finish('翻到的页面没有新数据，判断已经是最后一页'); }
     TB.way = rows.map(el => ({ el, done: false }));
     TB.cells = rows.map(r => rowCells(r).map((c, i) => ({ c, col: TB.hdr[i] || '' }))).flat();
     TB.phase = $('tb').checked ? 'turbo' : 'scan';

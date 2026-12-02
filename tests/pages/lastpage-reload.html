@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最后一页刷新测试页</title>
+<style>
+body{margin:0;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;background:#f3f4f6;color:#1f2937}
+header{background:#1f2937;color:#fff;padding:14px 24px;font-weight:600}
+main{max-width:980px;margin:24px auto;padding:0 16px}
+.note{background:#fff7d6;border:1px solid #f0d97a;padding:10px 14px;border-radius:8px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border:1px solid #e5e7eb;padding:9px 10px;text-align:left}
+th{background:#f9fafb}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:14px}
+button{font:inherit;padding:6px 14px;border:1px solid #cbd5e1;background:#fff;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+#loaded{color:#6b7280;font-size:13px}
+</style>
+</head>
+<body>
+<header>某老式管理系统 · 订单列表（测试数据）</header>
+<main>
+<div class="note">这个页面模拟"点下一页会整页刷新、按钮背后没有链接地址"的老系统：按钮会把页码存起来，然后让整个页面重新加载。共 5 页，每页 8 行，合计 40 行。</div>
+<p id="loaded"></p>
+<table>
+<thead><tr><th>订单号</th><th>客户</th><th>城市</th><th>金额（元）</th><th>状态</th><th>下单时间</th><th>浏览</th></tr></thead>
+<tbody id="tb"></tbody>
+</table>
+<div class="pager">
+<button id="prev" type="button">上一页</button>
+<span id="info"></span>
+<button id="next" type="button">下一页</button>
+</div>
+</main>
+<script>
+{
+const N = 40, PER = 8, PAGES = N / PER;
+const names = ['张伟','王芳','李娜','刘洋','陈静','杨磊','赵敏','黄强'];
+const cities = ['上海','北京','广州','深圳','杭州','成都','南京','武汉'];
+const states = ['已支付','待支付','已发货','已完成'];
+let page = 1;
+try { page = Math.min(PAGES, Math.max(1, +sessionStorage.getItem('lastPageTest') || 1)); } catch (e) {}
+const rows = [];
+for (let i = 1; i <= N; i++) {
+  rows.push([
+    'SO' + String(20261200 + i),
+    names[i % 8],
+    cities[(i * 3) % 8],
+    (i * 37.5 % 900 + 50).toFixed(2),
+    states[i % 4],
+    '2026-12-0' + (1 + i % 2) + ' ' + String(8 + i % 12).padStart(2, '0') + ':' + String((i * 7) % 60).padStart(2, '0')
+  ]);
+}
+const tb = document.getElementById('tb');
+for (const r of rows.slice((page - 1) * PER, page * PER)) {
+  const tr = document.createElement('tr');
+  for (const v of r.concat([(Math.random() * 1000 | 0) + ' 次'])) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }
+  tb.appendChild(tr);
+}
+document.getElementById('info').textContent = '第 ' + page + ' / ' + PAGES + ' 页';
+document.getElementById('loaded').textContent = '本页加载于 ' + new Date().toLocaleTimeString() + '（每次翻页这个时间都会变，说明页面确实刷新了）';
+const go = p => { try { sessionStorage.setItem('lastPageTest', p); } catch (e) {} location.reload(); };
+const prev = document.getElementById('prev'), next = document.getElementById('next');
+prev.disabled = page <= 1;
+prev.onclick = () => go(page - 1);
+next.onclick = () => go(Math.min(PAGES, page + 1));
+}
+</script>
+</body>
+</html>
