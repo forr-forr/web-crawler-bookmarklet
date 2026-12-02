@@ -1335,7 +1335,7 @@ function webSpider() {
     } else if (mode === 'follow') { if (!mouse) return move(dt, 0, 0, 0); tx = mouse.x + scrollX; ty = mouse.y + scrollY; sp = 170; }
     else { if (!target) chooseTarget(); tx = target.x; ty = target.y; }
     const dx = tx - S.x, dy = ty - S.y, d = Math.hypot(dx, dy);
-    if (d < 10) { if (mode === 'auto') target = null; return move(dt, 0, 0, 0); }
+    if (d < 10) { if (mode === 'auto') target = null; if (mode === 'table' && !TB.running) idleTick(dt); return move(dt, 0, 0, 0); }
     const v = sp * Math.min(1, d / 70);
     move(dt, dx / d * v, dy / d * v, 1);
     if (mode === 'auto') {
