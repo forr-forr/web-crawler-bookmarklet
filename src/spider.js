@@ -146,7 +146,7 @@ function webSpider() {
     const rec = n => {
       for (const c of n.childNodes) {
         if (c.nodeType === 3) out += c.data;
-        else if (c.nodeType === 1 && !unseen(c, live)) { out += ' '; rec(c); out += ' '; }
+        else if (c.nodeType === 1 && !unseen(c, live)) { const b = /^(DIV|P|LI|UL|OL|BR|TD|TH|TR|H[1-6]|SECTION|ARTICLE|HEADER|FOOTER|DL|DT|DD|TABLE|BLOCKQUOTE|PRE|HR|FIGURE|FIGCAPTION)$/.test(c.tagName); if (b) out += ' '; rec(c); if (b) out += ' '; }
       }
     };
     rec(el);
@@ -225,7 +225,8 @@ function webSpider() {
         const tls = a.map(c => (c.innerText || '').trim().length), lfs = a.map(c => [...c.querySelectorAll('*')].filter(e => !e.children.length && txt(e)).length);
         if (Math.max(...lfs) > 3 * Math.min(...lfs) + 3 || Math.max(...tls) > 4 * Math.min(...tls) + 30) continue;
         const tl = tls.reduce((x, y) => x + y, 0) / a.length;
-        if (!vis(a[0])) continue;
+        // floated children can collapse a wrapper to 0 height: it is still visible if its contents are
+        if (!a.slice(0, 5).some(c => vis(c) || [...c.children].some(vis))) continue;
         if (tl < 8) {
           // picture wall: items with no text but each holding one big picture
           if (!$('im') || !$('im').checked) continue;
