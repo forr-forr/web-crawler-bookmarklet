@@ -25,7 +25,7 @@ function webSpider() {
     '.tabs button{font-size:13px;padding:5px 8px;font-weight:600}#fp{display:none;gap:7px;border-top:1px solid var(--ln);padding-top:7px}#fp.on{display:grid}</style>' +
     '<div class="w"><div class="b" id="bx"><div class="r tabs"><button id="t" aria-pressed="true">采集</button><button id="fun" aria-pressed="false">娱乐</button><button id="c">清除</button><button id="set" aria-pressed="false">设置</button><button id="fxt" aria-pressed="false">特效</button><span class="sp"></span><button id="th" title="切换深色/浅色">◐</button><button id="bg" title="放大/缩小面板">⤢</button><button id="x" title="关闭 (Esc)">✕</button></div>' +
     '<div id="fp"><div class="r"><button id="a" aria-pressed="false">自由爬行</button><button id="f" aria-pressed="false">跟随鼠标</button></div><div class="s" id="s">crawler 已就位</div><div class="s">娱乐模式只是动画：蜘蛛会给页面元素加上特效，不采集数据。点「清除」可还原页面。</div></div>' +
-    '<div id="sv" class="pg"><div class="kv"><div><div>翻页方式</div><div class="s">自动判断一般就行，不对再手动选</div></div><select id="pm"><option value="auto">自动判断</option><option value="next">点下一页</option><option value="scroll">滚动加载</option><option value="none">只采当前页</option></select></div><div class="kv"><div><div>最多</div><div class="s">采到这么多页（或滚动次数）就停</div></div><span><input id="mp" type="number" min="1" value="50"> <span id="mpu">页</span></span></div><div class="kv"><div><div>间隔</div><div class="s">每次翻页前等一下，网站慢就调大</div></div><span><input id="gp" type="number" min="0" step="0.5" value="0.5"> 秒</span></div><div class="kv"><div><div>速度</div><div class="s">极速：读完整页立刻翻页；快速 / 观赏：逐行爬</div></div><select id="spd"><option value="turbo">极速</option><option value="fast">快速</option><option value="slow">观赏</option></select></div><div class="kv"><div><div>存链接</div><div class="s">有链接的列，额外保存一列完整网址</div></div><input type="checkbox" id="lk" checked style="width:auto"></div></div>' +
+    '<div id="sv" class="pg"><div class="kv"><div><div>翻页方式</div><div class="s">自动判断一般就行，不对再手动选</div></div><select id="pm"><option value="auto">自动判断</option><option value="next">点下一页</option><option value="scroll">滚动加载</option><option value="none">只采当前页</option></select></div><div class="kv"><div><div>最多</div><div class="s">采到这么多页（或滚动次数）就停</div></div><span><input id="mp" type="number" min="1" value="50"> <span id="mpu">页</span></span></div><div class="kv"><div><div>间隔</div><div class="s">每次翻页前等一下，网站慢就调大</div></div><span><input id="gp" type="number" min="0" step="0.5" value="0.5"> 秒</span></div><div class="kv"><div><div>速度</div><div class="s">极速：读完整页立刻翻页；快速 / 观赏：逐行爬</div></div><select id="spd"><option value="turbo">极速</option><option value="fast">快速</option><option value="slow">观赏</option></select></div><div class="kv"><div><div>存链接</div><div class="s">有链接的列，额外保存一列完整网址</div></div><input type="checkbox" id="lk" checked style="width:auto"></div><div class="kv"><div><div>存图片地址</div><div class="s">每行里的图片（如商品图、封面）导出一列完整地址</div></div><input type="checkbox" id="im" checked style="width:auto"></div></div>' +
     '<div id="xv" class="pg"><div class="kv"><div><div><b>全部特效</b></div><div class="s">关掉后蜘蛛隐藏，只采数据，速度最快</div></div><input type="checkbox" id="fxa" checked style="width:auto"></div><div class="kv"><div><div>蜘蛛大小</div><div class="s">表格很密时调小，不容易挡住内容</div></div><select id="szs"><option value="s">小</option><option value="m" selected>中</option><option value="l">大</option></select></div><div id="fxl"><div class="kv"><div><div>吞噬</div><div class="s">极速模式读完一页时，表格内容飞进蜘蛛</div></div><div class="kv"><div><div>蜘蛛颜色</div><div class="s">自动：浅色网页用深色，深色网页用浅蓝色</div></div><span><select id="spm"><option value="auto">自动</option><option value="custom">自定义</option></select> <input type="color" id="spc" value="#26323f"></span></div><div class="kv"><div><div>蛛网颜色</div><div class="s">结网和吐丝的颜色，默认黑色</div></div><input type="color" id="wbc" value="#000000"></div><input type="checkbox" data-fx="eat" checked style="width:auto"></div><div class="kv"><div><div>抬腿点击</div><div class="s">翻页时抬起一条前腿去点按钮</div></div><input type="checkbox" data-fx="tap" checked style="width:auto"></div><div class="kv"><div><div>吐丝标记</div><div class="s">采过的行拉一根丝连到蜘蛛身上</div></div><input type="checkbox" data-fx="silk" checked style="width:auto"></div><div class="kv"><div><div>结网收尾</div><div class="s">采完后在表格上织网，显示总数</div></div><input type="checkbox" data-fx="web" checked style="width:auto"></div><div class="kv"><div><div>吐出导出</div><div class="s">导出 / 复制时内容飞进按钮</div></div><input type="checkbox" data-fx="spit" checked style="width:auto"></div><div class="kv"><div><div>出错反应</div><div class="s">出错或遇到验证页时蜘蛛缩成一团变红</div></div><input type="checkbox" data-fx="err" checked style="width:auto"></div><div class="kv"><div><div>翻页大字</div><div class="s">翻页时在表格上方显示 PAGE N</div></div><input type="checkbox" data-fx="page" checked style="width:auto"></div><div class="kv"><div><div>行高亮</div><div class="s">采过的行标上浅蓝色</div></div><input type="checkbox" data-fx="row" checked style="width:auto"></div><div class="kv"><div><div>爬行轨迹</div><div class="s">蜘蛛走过的虚线</div></div><input type="checkbox" data-fx="trail" checked style="width:auto"></div><div class="kv"><div><div>状态标签</div><div class="s">蜘蛛旁边的状态小字</div></div><input type="checkbox" data-fx="tag" checked style="width:auto"></div></div></div>' +
     '<div id="tp"><div id="nt"></div>' +
     '<div class="r"><button id="go" class="p">开始</button><button id="ps">暂停</button><button id="nx" title="换一个表格">换表</button><button id="csv">导出CSV</button><button id="cp">复制</button></div><div class="r"><button id="te" title="手动指定表格和下一页按钮">教一次</button><button id="tf" title="删除这个页面的教学设置">忘记教学</button><span class="s" id="tk"></span></div>' +
@@ -300,7 +300,31 @@ function webSpider() {
     if (!h || (h[0] === '#' && h[1] !== '/' && h[1] !== '!') || /^(javascript|mailto|tel):/i.test(h)) return '';
     try { return new URL(h, TB.base || location.href).href; } catch (e) { return ''; }
   }
-  const rowData = r => { const cs = rowCells(r); return { t: cs.map(c => full(c, r)), u: cs.map(c => urlOf(c, r)) }; };
+  const rowData = r => { const cs = rowCells(r), t = cs.map(c => full(c, r)), u = cs.map(c => urlOf(c, r)); for (const im of rowImgs(r)) { t.push(im.u); u.push(''); } return { t, u }; };
+  // Image address of an <img> (or a background-image), skipping lazy-load placeholders and tiny icons.
+  const IMGATTR = ['data-src', 'data-original', 'data-lazy-src', 'data-url', 'data-lazy', 'lazy-src'];
+  function imgUrl(el) {
+    let u = '';
+    if (el.tagName === 'IMG') {
+      for (const a of IMGATTR) { const v = el.getAttribute(a); if (v && !/^data:/.test(v)) { u = v; break; } }
+      if (!u) u = el.currentSrc || el.getAttribute('src') || '';
+      if (!u || /^data:/.test(u)) { const ss = el.getAttribute('srcset') || el.getAttribute('data-srcset') || ''; const last = ss.split(',').pop().trim().split(/\s+/)[0]; if (last) u = last; }
+    } else {
+      const m = (el.style.backgroundImage || '').match(/url\(["']?([^"')]+)["']?\)/); if (m) u = m[1];
+    }
+    if (!u || /^data:/.test(u)) return '';
+    try { return new URL(u, TB.base || location.href).href; } catch (e) { return ''; }
+  }
+  function rowImgs(r) {
+    if (!$('im').checked) return [];
+    const live = r.ownerDocument === D, out = [];
+    for (const el of r.querySelectorAll('img,[style*="background-image"]')) {
+      if (live) { const b = el.getBoundingClientRect(); if (b.width && b.height && (b.width < 40 || b.height < 40)) continue; }
+      else { const w = +el.getAttribute('width') || 99, h = +el.getAttribute('height') || 99; if (w < 40 || h < 40) continue; }
+      const u = imgUrl(el); if (u && !out.some(o => o.u === u)) out.push({ el, u });
+    }
+    return out;
+  }
   function gridRows(rows) {
     const out = [], carry = [];
     for (const r of rows) {
@@ -309,7 +333,7 @@ function webSpider() {
       const fill = () => { while (carry[col] && carry[col].n > 0) { t[col] = carry[col].t; u[col] = carry[col].u; carry[col].n--; col++; } };
       for (const c of rowCells(r)) {
         fill();
-        const tv = txt(c), uv = urlOf(c, r), cs = Math.max(1, c.colSpan || 1), rs = Math.max(1, c.rowSpan || 1);
+        const im = !txt(c) && rowImgs(c)[0], tv = im ? im.u : txt(c), uv = urlOf(c, r), cs = Math.max(1, c.colSpan || 1), rs = Math.max(1, c.rowSpan || 1);
         for (let k = 0; k < cs; k++) { t[col + k] = k ? '' : tv; u[col + k] = k ? '' : uv; if (rs > 1) carry[col + k] = { n: rs - 1, t: k ? '' : tv, u: k ? '' : uv }; }
         col += cs;
       }
@@ -360,6 +384,14 @@ function webSpider() {
       t[i] = (t[i] ? t[i] + ' ' : '') + full(leaf, r);
       u[i] = u[i] || urlOf(leaf, r);
     }
+    for (const im of rowImgs(r)) {
+      let p = 'img:' + relPath(im.el, r);
+      seen[p] = (seen[p] || 0) + 1; if (seen[p] > 1) p += '#' + seen[p];
+      let i = TB.pathIdx.get(p);
+      if (i == null) { i = TB.pathIdx.size; TB.pathIdx.set(p, i); TB.pathName[i] = '图片'; TB.pathTag[i] = 'IMG'; TB.pathPos[i] = [0, 0]; }
+      TB.pathPos[i][0] += ord++; TB.pathPos[i][1]++; if (!ordList.includes(i)) ordList.push(i);
+      t[i] = im.u;
+    }
     ordList.forEach((a, x) => { for (const b of ordList.slice(x + 1)) TB.pre[a + '>' + b] = (TB.pre[a + '>' + b] || 0) + 1; });
     return { t, u, o: ordList };
   }
@@ -375,7 +407,7 @@ function webSpider() {
     if (rows[0] && rows[0].tagName === 'TR') return gridRows(rows);
     return rows.map(rowData);
   }
-  const LBL = /^([^：:\d\s][^：:\d]{0,7})[：:]\s*/;
+  const LBL = /^([^：:\d\s][^：:\d]{0,7})[：:](?!\/\/)\s*/;
   function nameCol(i, vals, hs) {
     if (hs[i]) return { name: hs[i], strip: '' };
     const vs = vals.map(v => v.t[i]).filter(Boolean), cnt = {};

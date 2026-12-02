@@ -200,6 +200,19 @@ await test('book cards: titles with a colon are not labels, cut-off titles use t
   if (r.cols.some(c => /^(Zorn|Kite|Owl)$/.test(c))) throw new Error('title prefix became a column: ' + r.cols.join(','));
 });
 
+await test('picture wall: image addresses are kept as a column, small icons skipped', async page => {
+  await boot(page, '/gallery.html');
+  await run(page, { pm: 'none' });
+  await done(page);
+  const r = await result(page);
+  if (r.rows.length !== 8) throw new Error('rows ' + r.rows.length);
+  const ci = r.cols.indexOf('图片');
+  if (ci < 0) throw new Error('no 图片 column: ' + r.cols.join(','));
+  for (let i = 0; i < 8; i++) if (!r.rows.some(x => /\/img\/art\d\.jpg$/.test(x[ci]))) throw new Error('missing picture');
+  if (r.rows.flat().some(v => /mini\d/.test(v || ''))) throw new Error('tiny avatar icon was collected');
+  if (r.rows.flat().some(v => /^data:/.test(v || ''))) throw new Error('placeholder collected');
+});
+
 await test('only current page', async p => {
   await boot(p, '/ruoyi.html'); await run(p, { pm: 'none' }); await done(p);
   eq((await result(p)).rows.length, 10, 'rows');
