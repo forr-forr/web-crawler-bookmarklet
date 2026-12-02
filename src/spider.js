@@ -19,7 +19,7 @@ function webSpider() {
     'input{font:inherit;width:46px;background:var(--in);color:var(--fg);border:1px solid var(--bd);border-radius:5px;padding:2px 5px}label{display:inline-flex;gap:4px;align-items:center}' +
     '#tp{display:none;gap:7px;border-top:1px solid var(--ln);padding-top:7px}#tp.on{display:grid}#lg{font-size:11px;line-height:1.55;height:96px;overflow:auto;background:var(--th);border:1px solid var(--ln);border-radius:6px;padding:4px 7px}#lg div{white-space:pre-wrap;word-break:break-all}#lg i{font-style:normal;color:var(--mu);margin-right:6px}#lg .ok{color:var(--ok)}.lgh{color:var(--mu);font-size:11px;margin-bottom:-4px}.b.big #lg{height:200px}#nt{display:none;background:var(--th);border:1px solid var(--ac);border-radius:6px;padding:5px 8px;color:var(--fg)}#nt.on{display:block}' +
     'table{border-collapse:collapse;font-size:11px;width:100%}td,th{border:1px solid var(--ln);padding:2px 4px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}th{color:var(--ac);background:var(--th);position:sticky;top:0}' +
-    '#pv{overflow:auto;max-height:240px}' +
+    '#pv{overflow:auto;max-height:240px}#fxd{border:1px solid var(--ln);border-radius:6px;padding:4px 8px}#fxd summary{cursor:pointer;color:var(--mu)}#fxl.off{opacity:.4;pointer-events:none}' +
     '.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.st div{background:var(--th);border:1px solid var(--ln);border-radius:8px;padding:7px 6px;text-align:center}.st b{display:block;font-size:24px;line-height:1.15;color:var(--ac);font-variant-numeric:tabular-nums}.st span{font-size:11px;color:var(--mu)}.pvh{color:var(--mu);font-size:11px;margin-bottom:-4px}.w{position:relative}#rz{position:absolute;left:-7px;bottom:-7px;width:22px;height:22px;border-radius:50%;background:#3de0ff;color:#06121a;display:grid;place-items:center;font:700 13px/1 sans-serif;cursor:nesw-resize;box-shadow:0 2px 8px #0006;user-select:none;touch-action:none;z-index:2}#rz:hover{transform:scale(1.15)}' +
     '@keyframes wcp{0%,100%{box-shadow:0 0 0 0 #ffd60a00;background:var(--th)}50%{box-shadow:0 0 0 4px #ffd60a;background:#ffd60a40}}#nt.pulse{animation:wcp .7s ease-in-out 2}#nt.pulse.first{animation-iteration-count:5}' +
     '.tabs button{font-size:13px;padding:5px 14px;font-weight:600}#fp{display:none;gap:7px;border-top:1px solid var(--ln);padding-top:7px}#fp.on{display:grid}</style>' +
@@ -29,6 +29,7 @@ function webSpider() {
     '<div class="r"><label>翻页方式<select id="pm"><option value="auto">自动判断</option><option value="next">点下一页</option><option value="scroll">滚动加载</option><option value="none">只采当前页</option></select></label></div>' +
     '<div class="r"><label>最多<input id="mp" type="number" min="1" value="50"><span id="mpu">页</span></label><label>间隔<input id="gp" type="number" min="0" step="0.5" value="0.5">秒</label><label title="极速：不逐行爬，读完整页立刻翻页（推荐）&#10;快速：逐行爬过每一行，走得快&#10;观赏：逐行爬过每一行，正常速度">速度<select id="spd"><option value="turbo">极速</option><option value="fast">快速</option><option value="slow">观赏</option></select></label><label title="有链接的列，额外保存一列完整网址"><input id="lk" type="checkbox" style="width:auto" checked>存链接</label></div>' +
     '<div class="r"><button id="go" class="p">开始</button><button id="ps">暂停</button><button id="nx" title="换一个表格">换表</button><button id="csv">导出CSV</button><button id="cp">复制</button></div><div class="r"><button id="te" title="手动指定表格和下一页按钮">教一次</button><button id="tf" title="删除这个页面的教学设置">忘记教学</button><span class="s" id="tk"></span></div>' +
+    '<details id="fxd"><summary>特效</summary><div class="r" style="margin-top:6px"><label title="关掉后蜘蛛隐藏，只采数据"><input type="checkbox" id="fxa" checked style="width:auto"><b>全部特效</b></label></div><div class="r" id="fxl"><label><input type="checkbox" data-fx="eat" checked style="width:auto">吞噬</label><label><input type="checkbox" data-fx="tap" checked style="width:auto">抬腿点击</label><label><input type="checkbox" data-fx="silk" checked style="width:auto">吐丝标记</label><label><input type="checkbox" data-fx="web" checked style="width:auto">结网收尾</label><label><input type="checkbox" data-fx="spit" checked style="width:auto">吐出导出</label><label><input type="checkbox" data-fx="err" checked style="width:auto">出错反应</label><label><input type="checkbox" data-fx="page" checked style="width:auto">翻页大字</label><label><input type="checkbox" data-fx="row" checked style="width:auto">行高亮</label><label><input type="checkbox" data-fx="trail" checked style="width:auto">爬行轨迹</label><label><input type="checkbox" data-fx="tag" checked style="width:auto">状态标签</label></div></details>' +
     '<div class="st"><div><b id="kp">0</b><span id="kpl">当前页</span></div><div><b id="kr">0</b><span>已采集（行）</span></div><div><b id="kc">0</b><span>列</span></div></div><div class="pvh">最新 10 条</div><div id="pv"></div><div class="lgh"><span>日志</span></div><div id="lg" role="log" aria-live="polite"></div></div></div><div id="rz" title="拖动调整面板大小">⤡</div></div>';
   const hl = D.createElement('div'), hlLab = D.createElement('div');
   hl.style.cssText = 'position:fixed;display:none;pointer-events:none;z-index:2147483645;border:3px solid;border-radius:6px;box-shadow:0 0 0 9999px rgba(15,23,42,.32);transition:left .08s,top .08s,width .08s,height .08s';
@@ -61,6 +62,8 @@ function webSpider() {
     hlLab.style.left = right ? 'auto' : (inside ? '4px' : '-3px'); hlLab.style.right = right ? (inside ? '4px' : '-3px') : 'auto';
   }
   const $ = id => sh.getElementById(id);
+  const fxOn = () => { const a = $('fxa'); return !a || a.checked; };
+  const FX = k => { if (!fxOn()) return false; const b = sh.querySelector(`[data-fx="${k}"]`); return !b || b.checked; };
 
   let W = 0, H = 0, dpr = 1;
   const size = () => { W = innerWidth; H = innerHeight; dpr = devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr; };
@@ -73,9 +76,10 @@ function webSpider() {
   const dropX = S.x, L1 = 52, L2 = 58, REST = 92, trail = [];
   const LEGS = [-.5, -1.05, -1.95, -2.6, .5, 1.05, 1.95, 2.6].map((a, i) => ({ a, g: ((i % 4) + (i < 4 ? 0 : 1)) % 2, c: NEON[i % 4], fx: 0, fy: 0, from: null, to: null, t: 1, tag: null }));
   const rot = (x, y, h) => [x * Math.cos(h) - y * Math.sin(h), x * Math.sin(h) + y * Math.cos(h)];
-  const ideal = l => { const [ox, oy] = rot(Math.cos(l.a) * REST, Math.sin(l.a) * REST, S.h); return [S.x + ox + S.vx * .2, S.y + oy + S.vy * .2]; };
+  const ideal = l => { const rs = curl ? REST * .45 : REST, [ox, oy] = rot(Math.cos(l.a) * rs, Math.sin(l.a) * rs, S.h); return [S.x + ox + S.vx * .2, S.y + oy + S.vy * .2]; };
   const hip = l => { const [ox, oy] = rot(Math.cos(l.a) * 7, Math.sin(l.a) * 4, S.h); return [S.x + ox, S.y + oy]; };
   const plant = () => { for (const l of LEGS) { [l.fx, l.fy] = ideal(l); l.t = 1; l.tag = null; } };
+  let curl = 0;
   plant();
   const mine = n => n && (n === host || n === cv || host.contains(n));
   const vis = el => { if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0'; };
@@ -225,6 +229,33 @@ function webSpider() {
     const c = [...doc.querySelectorAll('table')].filter(t => !t.closest(FIXED) && bodyRows(t).length).sort((a, b) => (same(b) - same(a)) || bodyRows(b).length - bodyRows(a).length);
     return c[0] || null;
   }
+  // Signs that this is already the last page, so the spider doesn't need to press "next" again.
+  const TOTRE = /(?:共|总共|合计|总计|total(?:\s+of)?)\s*[:：]?\s*([\d,]+)(?![\d,])(?!\s*(?:页|pages?\b))/i;
+  function outsideText(box, skip) {
+    const w = (box.ownerDocument || D).createTreeWalker(box, NodeFilter.SHOW_TEXT); let out = '', t;
+    while ((t = w.nextNode()) && out.length < 3000) if (!skip || !skip.contains(t)) out += t.data + ' ';
+    return out;
+  }
+  function lastHint(n) {
+    const t = TB.table;
+    for (let box = n.parentElement, i = 0; box && i < 4; box = box.parentElement, i++) {
+      const nums = [...box.querySelectorAll('a,button,li,span,div')].filter(e => /^\d{1,5}$/.test(txt(e)) && ![...e.children].some(c => txt(c) === txt(e)));
+      if (nums.length < 2) continue;
+      const act = nums.find(e => e.getAttribute('aria-current') || /(^|[\s_-])(active|current|selected|on)([\s_-]|$)/i.test(((e.className && e.className.baseVal == null ? e.className : '') + ' ' + ((e.parentElement && typeof e.parentElement.className === 'string') ? e.parentElement.className : ''))));
+      if (!act) continue;
+      const max = Math.max(...nums.map(e => +txt(e)));
+      if (+txt(act) >= max) return `已经是最后一页（第 ${txt(act)} 页），不用再翻`;
+      break;
+    }
+    const boxes = [];
+    for (let b = n.parentElement, i = 0; b && i < 4; b = b.parentElement, i++) boxes.push([b, null]);
+    if (t && t.isConnected) for (let b = t.parentElement, i = 0; b && i < 3; b = b.parentElement, i++) boxes.push([b, t]);
+    for (const [b, skip] of boxes) {
+      const m = TOTRE.exec(outsideText(b, skip));
+      if (m) { const tot = +m[1].replace(/,/g, ''); if (tot > 0 && TB.rows.length >= tot) return `页面显示共 ${tot} 条，已全部采到`; if (tot > 0) break; }
+    }
+    return '';
+  }
   function decideNext() {
     const pm = $('pm').value;
     if (pm === 'none') { finish('只采当前页，已完成'); return false; }
@@ -232,8 +263,10 @@ function webSpider() {
     if (TB.page >= (+$('mp').value || 1)) { finish(`已到页数上限 ${TB.page} 页`); return false; }
     const liveN = findNext(), n = TB.doc ? findNext(TB.doc) : liveN;
     if (!n && pm === 'auto' && !TB.doc && TB.page === 1) { TB.probe = true; TB.round = 0; return 'scroll'; }
-    if (!n) { finish(pm === 'next' ? '没找到"下一页"按钮，可以试试「滚动加载」或「教一次」' : `没有下一页了，共 ${TB.page} 页`); return false; }
+    if (!n) { finish(pm === 'next' ? '没找到"下一页"按钮，可以试试「滚动加载」或「教一次」' : `没有下一页了，共 ${TB.page} 页`, pm === 'next'); return false; }
     if (isDis(n)) { finish(`没有下一页了，共 ${TB.page} 页`); return false; }
+    const lh = lastHint(n);
+    if (lh) { finish(lh); return false; }
     if (LOADMORE.test(txt(n)) && !TB.doc && TB.teach?.kind !== 'table') { $('pm').value = 'scroll'; unitLabel(); note('发现「加载更多」：改用滚动方式采集（需要时会自动点它），这样虚拟列表也不会漏'); TB.round = 0; return 'scroll'; }
     const a = n.closest('a');
     const reloady = (n.type === 'submit' && n.form) || (a && /^javascript:.*(__doPostBack|submit)/i.test(a.getAttribute('href') || '')) || /__doPostBack|\.submit\(|location\.(reload|href)/.test((n.getAttribute('onclick') || '') + (a ? a.getAttribute('onclick') || '' : ''));
@@ -251,11 +284,11 @@ function webSpider() {
       if (!alive) return;
       const doc = new DOMParser().parseFromString(html, 'text/html');
       const nt = docTable(doc);
-      if (!nt) return finish(`第 ${TB.page + 1} 页里没找到表格`);
+      if (!nt) return finish(`第 ${TB.page + 1} 页里没找到表格`, 1);
       swapIn(nt, doc);
       TB.doc = doc; TB.base = url; TB.page++;
       if (TB.running) harvest(); else TB.phase = 'idle';
-    }).catch(e => finish('后台读取失败：' + e.message + '，可改用整页翻页后再点书签续采'));
+    }).catch(e => finish('后台读取失败：' + e.message + '，可改用整页翻页后再点书签续采', 1));
   }
   function urlOf(c, r) {
     let a = c.matches('a[href]') ? c : c.querySelector('a[href]');
@@ -524,8 +557,9 @@ function webSpider() {
     TB.phase = 'scroll'; TB.t = Math.max(0, +$('gp').value || 0);
   }
   function harvest() {
+    silks.length = 0;
     const t = pickTable();
-    if (!t) return finish('没找到表格');
+    if (!t) return finish('没找到表格', 1);
     const rows = bodyRows(t);
     const vals = extract(rows);
     if (!TB.cols) initCols(vals, headers(t));
@@ -533,7 +567,7 @@ function webSpider() {
     const added = addVals(vals);
     TB.way = rows.map(el => ({ el, done: false }));
     TB.cells = rows.map(r => rowCells(r).map((c, i) => ({ c, col: TB.hdr[i] || '' }))).flat();
-    TB.phase = $('spd').value === 'turbo' ? 'turbo' : 'scan';
+    TB.phase = $('spd').value === 'turbo' || !fxOn() ? 'turbo' : 'scan';
     save();
     info(`第 ${TB.page} 页：${rows.length} 行，新增 ${added} 行`);
     preview();
@@ -591,13 +625,13 @@ function webSpider() {
       await until(() => { const d = fdoc(); return d && (d !== d0 || sigDoc(d) !== sig) && docTable(d) && !busyIn(d); }, 20000);
       await new Promise(r => setTimeout(r, 250));
       const d = fdoc(), nt = docTable(d);
-      if (!nt) return finish(`第 ${TB.page + 1} 页里没找到表格`);
+      if (!nt) return finish(`第 ${TB.page + 1} 页里没找到表格`, 1);
       swapIn(nt, d);
       TB.doc = d; TB.page++;
       if (TB.running) harvest(); else TB.phase = 'idle';
     } catch (e) {
       if (e.message === 'stopped') return;
-      finish(e.message === 'blocked' || !fdoc() ? '这个网站禁止被嵌入隐藏窗口，只能每翻一页点一次书签' : '隐藏窗口翻页超时，停在第 ' + TB.page + ' 页');
+      finish(e.message === 'blocked' || !fdoc() ? '这个网站禁止被嵌入隐藏窗口，只能每翻一页点一次书签' : '隐藏窗口翻页超时，停在第 ' + TB.page + ' 页', 1);
     }
   }
   const busyIn = d => [...d.querySelectorAll('.el-loading-mask,.ant-spin-spinning,.ivu-spin-fix,.n-spin--spinning')].some(e => e.style.display !== 'none');
@@ -696,19 +730,31 @@ function webSpider() {
     if (tb) flash(tb);
   }
   function teachLabel() { $('tk').textContent = TB.teach ? (TB.teach.auto ? '● 没有表格，已按重复列表识别' : '● 已用教学设置') : ''; }
-  function finish(m) {
-    tidyCols(); preview(); TB.running = false; TB.phase = 'done'; target = null; save(); info('✓ ' + m); }
+  function challenge() {
+    try {
+      const t = (D.title + ' ' + (D.body ? D.body.innerText.slice(0, 2000) : ''));
+      return /just a moment|checking your browser|verify you are (a )?human|attention required|请稍候|安全验证|人机验证|滑动验证|captcha/i.test(t) || !!D.querySelector('iframe[src*="challenge"],iframe[src*="captcha"],iframe[src*="turnstile"],#challenge-form,.cf-challenge');
+    } catch (e) { return false; }
+  }
+  function finish(m, bad) {
+    if (bad && challenge()) m = '遇到了验证页面（人机验证 / 安全检查），请先手动完成验证，再点「开始」继续 · ' + m;
+    tidyCols(); preview(); TB.running = false; TB.phase = 'done'; target = null; save(); info((bad ? '⚠ ' : '✓ ') + m);
+    if (bad) { if (FX('err')) TB.err = { t: 0 }; }
+    else if (FX('web') && TB.rows.length) { silks.length = 0; webFx = { t: 0, n: TB.rows.length }; }
+  }
   function markRow(el) {
     if (!el.isConnected || el.dataset.wcRow) return;
     touched.push([el, el.getAttribute('style')]);
     el.dataset.wcRow = '1'; el.dataset.wc = '1';
+    if (FX('silk')) { silks.push(el); if (silks.length > 80) silks.shift(); }
+    if (!FX('row')) return;
     el.style.boxShadow = 'inset 3px 0 0 #3de0ff'; el.style.background = 'rgba(61,224,255,.10)'; el.style.transition = 'background .3s';
   }
   function afterScan() {
     const d = decideNext();
     if (!d) return;
     if (d === 'scroll') { TB.phase = 'scroll'; TB.t = 0; return; }
-    if (TB.next && TB.next.isConnected) TB.phase = 'toNext'; else { TB.phase = 'wait'; TB.t = Math.max(0, +$('gp').value || 0); }
+    if (TB.next && TB.next.isConnected && fxOn()) TB.phase = 'toNext'; else { TB.phase = 'wait'; TB.t = Math.max(0, +$('gp').value || 0); }
   }
   function press() {
     if (TB.nextUrl) return pressBg();
@@ -732,7 +778,7 @@ function webSpider() {
           TB.page++; if (alive && TB.running) harvest(); else TB.phase = 'idle';
         }
       } else { last = null; stable = 0; }
-      if (now - t0 > 15000 && TB.phase === 'loading') { clearInterval(iv); n.style.outline = ''; finish(`翻页后 15 秒内表格数据没有变化，停在第 ${TB.page} 页`); }
+      if (now - t0 > 15000 && TB.phase === 'loading') { clearInterval(iv); n.style.outline = ''; finish(`翻页后 15 秒内表格数据没有变化，停在第 ${TB.page} 页`, 1); }
     }, 200);
   }
   const TAPR = 78, TAPDUR = .5, TAPDOWN = .4;
@@ -746,7 +792,7 @@ function webSpider() {
     }
     const b = btnXY(TB.next); tp.bx = b.x; tp.by = b.y;
     let df = Math.atan2(b.y - S.y, b.x - S.x) - S.h; df = Math.atan2(Math.sin(df), Math.cos(df)); S.h += df * Math.min(1, dt * 6);
-    if (!tp.leg) {
+    if (!tp.leg && !tp.off) {
       // the front leg closest to the button does the clicking
       let best = null, bd = 1e9;
       for (const l of LEGS) { if (Math.abs(l.a) > 1.2) continue; const [ix, iy] = ideal(l), dd = Math.hypot(ix - b.x, iy - b.y); if (dd < bd) { bd = dd; best = l; } }
@@ -756,7 +802,20 @@ function webSpider() {
     if (was < TAPDOWN && tp.t >= TAPDOWN) tp.ring = 1;
     if (tp.ring > 0) tp.ring = Math.max(0, tp.ring - dt * 2.2);
   }
-  const parts = []; let gulp = 0;
+  const parts = [], silks = []; let gulp = 0, webFx = null, spitUntil = 0;
+  function spit(btn) {
+    if (!FX('spit') || !TB.rows.length) return;
+    const r = btn.getBoundingClientRect(), to = { x: r.left + r.width / 2 + scrollX, y: r.top + r.height / 2 + scrollY };
+    const pool = TB.rows.slice(-60).flat().filter(Boolean);
+    for (let i = 0; i < Math.min(90, pool.length); i++) {
+      const t = String(pool[Math.random() * pool.length | 0]);
+      parts.push({ out: 1, sx: S.x, sy: S.y, to, s: t.length > 12 ? t.slice(0, 11) + '…' : t, d: i * .008 + Math.random() * .15, t: 0, c: NEON[i % 4], w: (Math.random() - .5) * 140 });
+    }
+    // draw above the panel while the labels fly in, then go back under it
+    D.documentElement.append(cv); spitUntil = performance.now() + 1500;
+    try { btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)', boxShadow: '0 0 0 4px #3de0ff' }, { transform: 'scale(1)' }], { duration: 450, delay: 650 }); } catch (e) {}
+    gulp = .4;
+  }
   function devour() {
     // every visible cell's text flies into the spider
     let n = 0;
@@ -772,15 +831,74 @@ function webSpider() {
   }
   function partsTick(dt) {
     gulp = Math.max(0, gulp - dt * 1.5);
-    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; if (p.t - p.d >= .7) { parts.splice(i, 1); gulp = Math.min(.45, gulp + .025); } }
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; if (p.t - p.d >= .7) { parts.splice(i, 1); if (!p.out) gulp = Math.min(.45, gulp + .025); } }
+    if (spitUntil && performance.now() > spitUntil) { spitUntil = 0; host.before(cv); }
+    if (webFx) { webFx.t += dt; if (webFx.t > 5.5) webFx = null; }
+    if (TB.err) TB.err.t += dt;
+  }
+  function silkDraw() {
+    if (!silks.length) return;
+    ctx.save(); ctx.lineWidth = .8; ctx.strokeStyle = 'rgba(225,230,245,.55)';
+    for (const el of silks) {
+      if (!el.isConnected) continue;
+      const r = el.getBoundingClientRect(); if (r.bottom < -50 || r.top > H + 50) continue;
+      const ax = Math.max(r.left + 10, 4) + scrollX, ay = r.top + r.height / 2 + scrollY, mx = (ax + S.x) / 2, my = (ay + S.y) / 2 + 18;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, S.x, S.y); ctx.stroke();
+      ctx.fillStyle = 'rgba(225,230,245,.8)'; ctx.beginPath(); ctx.arc(ax, ay, 1.8, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function webBox() {
+    let l = 60, t = 60, rr = W - 60, b = H - 60;
+    if (TB.table && TB.table.isConnected) { const r = TB.table.getBoundingClientRect(); l = Math.max(r.left, 10); t = Math.max(r.top, 10); rr = Math.min(r.right, W - 10); b = Math.min(r.bottom, H - 10); }
+    if (rr - l < 160 || b - t < 120) { l = W / 2 - 220; rr = W / 2 + 220; t = H / 2 - 150; b = H / 2 + 150; }
+    return { l: l + scrollX, t: t + scrollY, r: rr + scrollX, b: b + scrollY };
+  }
+  function webDraw() {
+    if (!webFx) return;
+    const bx = webBox(), cx = (bx.l + bx.r) / 2, cy = (bx.t + bx.b) / 2, T = webFx.t, N = 16;
+    const a = T > 4.7 ? Math.max(0, 1 - (T - 4.7) / .8) : 1;
+    const spokes = [];
+    for (let i = 0; i < N; i++) {
+      const ang = i / N * Math.PI * 2 + .1, dx = Math.cos(ang), dy = Math.sin(ang);
+      const s = Math.min(dx ? ((dx > 0 ? bx.r : bx.l) - cx) / dx : 1e9, dy ? ((dy > 0 ? bx.b : bx.t) - cy) / dy : 1e9);
+      spokes.push([dx * s, dy * s]);
+    }
+    ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = 'rgba(230,235,250,.85)'; ctx.lineWidth = 1;
+    const sp = Math.min(1, T / .6);
+    for (let i = 0; i < N; i++) { const k = Math.min(1, Math.max(0, sp * N - i * .5) / (N * .5)) || (sp >= 1 ? 1 : 0); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + spokes[i][0] * k, cy + spokes[i][1] * k); ctx.stroke(); }
+    // spiral rings, built outward in
+    const R = 9, ring = Math.max(0, Math.min(1, (T - .5) / 1.1)) * R * N;
+    ctx.beginPath(); let started = false;
+    for (let j = 0; j < ring; j++) {
+      const lv = Math.floor(j / N), i = j % N, f = 1 - (lv + i / N) / (R + 1.5);
+      const x = cx + spokes[i][0] * f, y = cy + spokes[i][1] * f;
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    if (T > 1.4) {
+      const k = Math.min(1, (T - 1.4) / .3), lb = `共 ${webFx.n} 行`;
+      ctx.globalAlpha = a * k; ctx.font = `700 ${Math.round(26 + 8 * k)}px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const tw = ctx.measureText(lb).width + 36;
+      ctx.fillStyle = '#0b0b0ef0'; ctx.fillRect(cx - tw / 2, cy - 30, tw, 60); ctx.strokeStyle = NEON[0]; ctx.lineWidth = 2; ctx.strokeRect(cx - tw / 2, cy - 30, tw, 60);
+      ctx.fillStyle = NEON[0]; ctx.fillText(lb, cx, cy + 1);
+    }
+    ctx.restore();
   }
   function partsDraw() {
     if (!parts.length) return;
     ctx.font = '600 11px ' + MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const p of parts) {
-      const u = Math.min(1, Math.max(0, (p.t - p.d) / .7)), e = u * u * u, side = Math.sin(Math.PI * u) * p.w;
-      const dx = S.x - p.x, dy = S.y - p.y, dl = Math.hypot(dx, dy) || 1;
-      const x = p.x + dx * e - dy / dl * side, y = p.y + dy * e + dx / dl * side, k = 1 - .75 * e;
+      const u = Math.min(1, Math.max(0, (p.t - p.d) / .7));
+      let x, y, k;
+      if (p.out) {
+        if (p.t < p.d) continue;
+        const e = 1 - (1 - u) * (1 - u) * (1 - u), side = Math.sin(Math.PI * u) * p.w, dx = p.to.x - p.sx, dy = p.to.y - p.sy, dl = Math.hypot(dx, dy) || 1;
+        x = p.sx + dx * e - dy / dl * side; y = p.sy + dy * e + dx / dl * side; k = .3 + .9 * Math.sin(Math.PI * Math.min(1, u * 1.1));
+      } else {
+        const e = u * u * u, side = Math.sin(Math.PI * u) * p.w, dx = S.x - p.x, dy = S.y - p.y, dl = Math.hypot(dx, dy) || 1;
+        x = p.x + dx * e - dy / dl * side; y = p.y + dy * e + dx / dl * side; k = 1 - .75 * e;
+      }
       ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.globalAlpha = .35 + .65 * (1 - u * u);
       const tw = ctx.measureText(p.s).width + 8;
       ctx.fillStyle = '#0b0b0ee6'; ctx.fillRect(-tw / 2, -8, tw, 16); ctx.strokeStyle = p.c; ctx.lineWidth = 1; ctx.strokeRect(-tw / 2, -8, tw, 16);
@@ -804,12 +922,12 @@ function webSpider() {
     target = null;
     if (!TB.running) return;
     if (TB.phase === 'turbo') {
-      devour();
+      if (FX('eat')) devour();
       for (const w of TB.way) markRow(w.el);
       TB.way = [];
       const d = decideNext();
       if (!d) return;
-      if (d === 'scroll') { TB.phase = 'scroll'; TB.t = 0; } else if (TB.next && TB.next.isConnected) TB.phase = 'toNext'; else { TB.phase = 'wait'; TB.t = Math.max(0, +$('gp').value || 0); }
+      if (d === 'scroll') { TB.phase = 'scroll'; TB.t = 0; } else if (TB.next && TB.next.isConnected && fxOn()) TB.phase = 'toNext'; else { TB.phase = 'wait'; TB.t = Math.max(0, +$('gp').value || 0); }
     }
     if (TB.phase === 'scroll') {
       const rs = TB.table && TB.table.isConnected ? bodyRows(TB.table) : [];
@@ -838,7 +956,7 @@ function webSpider() {
       if (d < 30) { dx = 0; dy = -1; } else { dx /= d; dy /= d; }
       target = { x: p.x + dx * TAPR, y: p.y + dy * TAPR };
       if (Math.hypot(target.x - S.x, target.y - S.y) < 16 || d < TAPR + 4) {
-        TB.tap = { ox: S.x - p.x, oy: S.y - p.y, t: 0, leg: null, ring: 0 };
+        TB.tap = { ox: S.x - p.x, oy: S.y - p.y, t: 0, leg: null, ring: 0, off: !FX('tap') };
         TB.phase = 'wait'; TB.t = Math.max(TAPDOWN, +$('gp').value || 0);
       }
     } else if (TB.phase === 'wait') {
@@ -909,7 +1027,7 @@ function webSpider() {
     if (best) return best;
     return wordAt(x, y) || { x, y };
   }
-  const FX = [
+  const STYLES = [
     { outline: '1.5px solid #3de0ff', outlineOffset: '1px' },
     { outline: '1.5px solid #ff4fa3', outlineOffset: '1px' },
     { background: '#ff4fa3', color: '#140610' },
@@ -924,7 +1042,7 @@ function webSpider() {
     if (f === 5 && (rs.length > 1 || !rs[0] || rs[0].width > 260)) f = Math.random() * 5 | 0;
     touched.push([el, el.getAttribute('style')]);
     el.dataset.wc = '1';
-    Object.assign(el.style, FX[f]);
+    Object.assign(el.style, STYLES[f]);
     grabbed++;
     setTimeout(scan, 200);
   }
@@ -953,12 +1071,13 @@ function webSpider() {
   }
 
   function step(dt) {
-    partsTick(dt);
+    partsTick(dt); curl = TB.err && FX('err') ? 1 : 0;
     if (performance.now() - lastScan > 500) scan();
     if (drop > 0) { drop -= dt * .9; S.y += (scrollY + H * .3 - S.y) * Math.min(1, dt * 4); S.h = Math.PI / 2; plant(); return; }
     let tx, ty, sp = 120;
     if (mode === 'table') {
       tableTick(dt); tapTick(dt);
+      if (!target && webFx && webFx.t < 4.5) { const b = webBox(); target = { x: (b.l + b.r) / 2, y: (b.t + b.b) / 2 - 50 }; }
       if (!target) return move(dt, 0, 0, 0);
       tx = target.x; ty = target.y; sp = $('spd').value === 'slow' ? 230 : 520;
     } else if (mode === 'follow') { if (!mouse) return move(dt, 0, 0, 0); tx = mouse.x + scrollX; ty = mouse.y + scrollY; sp = 170; }
@@ -1027,8 +1146,11 @@ function webSpider() {
     ctx.setTransform(dpr, 0, 0, dpr, -scrollX * dpr, -scrollY * dpr);
     ctx.clearRect(scrollX, scrollY, W, H);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    if (trail.length > 1) { ctx.strokeStyle = '#9aa0b8'; ctx.globalAlpha = .45; ctx.lineWidth = 1; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(...trail[0]); for (const p of trail) ctx.lineTo(...p); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
+    if (mode === 'table' && !fxOn()) return;
+    webDraw();
+    if (trail.length > 1 && FX('trail')) { ctx.strokeStyle = '#9aa0b8'; ctx.globalAlpha = .45; ctx.lineWidth = 1; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(...trail[0]); for (const p of trail) ctx.lineTo(...p); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
     if (drop > 0) { ctx.strokeStyle = '#9aa0b8'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(dropX, scrollY); ctx.lineTo(S.x, S.y); ctx.stroke(); }
+    if (TB.fx && TB.fx.t > 0 && !FX('page')) TB.fx.t = 0;
     if (TB.fx && TB.fx.t > 0 && TB.table && TB.table.isConnected) {
       const r = TB.table.getBoundingClientRect(), a = TB.fx.t, g = (1 - a) * 24;
       ctx.save(); ctx.globalAlpha = a;
@@ -1040,15 +1162,24 @@ function webSpider() {
       ctx.restore();
       TB.fx.t -= 1 / 50;
     }
+    silkDraw();
+    const er = TB.err && FX('err') ? TB.err : null, shake = er ? Math.sin(er.t * 40) * 1.6 : 0;
     for (const l of LEGS) leg(l);
     partsDraw();
-    ctx.save(); ctx.translate(S.x, S.y); ctx.rotate(S.h); if (gulp) ctx.scale(1 + gulp, 1 + gulp);
-    ctx.fillStyle = '#0b0b0e'; ctx.fillRect(-13, -7, 24, 14);
-    ctx.strokeStyle = '#e8e8ec'; ctx.lineWidth = 1.4; ctx.strokeRect(-13, -7, 24, 14);
+    ctx.save(); ctx.translate(S.x + shake, S.y); ctx.rotate(S.h); if (gulp) ctx.scale(1 + gulp, 1 + gulp); if (er) ctx.scale(.85, .85);
+    ctx.fillStyle = er ? `rgba(255,${40 + 40 * Math.sin(er.t * 6)},70,1)` : '#0b0b0e'; ctx.fillRect(-13, -7, 24, 14);
+    ctx.strokeStyle = er ? '#ff9aa8' : '#e8e8ec'; ctx.lineWidth = 1.4; ctx.strokeRect(-13, -7, 24, 14);
     ctx.strokeStyle = NEON[0]; ctx.strokeRect(-9, -3.5, 10, 7);
     ctx.fillStyle = NEON[1]; ctx.fillRect(7, -2, 3, 4);
     ctx.restore();
     ctx.font = '10px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    if (er) {
+      ctx.font = '700 12px ' + MONO; const m = '⚠ 需要你处理一下', tw = ctx.measureText(m).width + 12;
+      ctx.globalAlpha = .75 + .25 * Math.sin(er.t * 6); ctx.fillStyle = '#ff3b5c'; ctx.fillRect(S.x - tw / 2, S.y - 50, tw, 20);
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(m, S.x, S.y - 36); ctx.globalAlpha = 1; ctx.textAlign = 'left';
+      ctx.font = '10px ' + MONO;
+    }
+    if (!FX('tag')) return;
     const lbl = mode === 'table' ? `crawler · p${TB.page} · ${TB.rows.length} rows · ${TB.phase}` : `crawler @ ${Math.round(S.x)},${Math.round(S.y)}`;
     ctx.fillStyle = '#000b'; ctx.fillRect(S.x + 16, S.y - 27, ctx.measureText(lbl).width + 6, 14);
     ctx.fillStyle = NEON[0]; ctx.fillText(lbl, S.x + 19, S.y - 16);
@@ -1072,6 +1203,7 @@ function webSpider() {
   const onResize = () => { size(); scan(); };
   function restoreStyles() { for (const [el, s] of touched) { if (s == null) el.removeAttribute('style'); else el.setAttribute('style', s); delete el.dataset.wc; delete el.dataset.wcRow; } touched.length = 0; grabbed = 0; }
   function clear() {
+    TB.err = null; webFx = null; silks.length = 0; parts.length = 0;
     restoreStyles(); trail.length = 0; scan();
     if (mode === 'table') { TB.running = false; resetCols(); TB.rows = []; TB.keys = new Map(); TB.page = 1; TB.phase = 'idle'; TB.way = []; TB.cells = []; TB.doc = TB.base = TB.nextUrl = null; TB.frameMode = false; TB.round = 0; TB.idle = 0; TB.probe = false; note(''); if (TB.frame) { TB.frame.remove(); TB.frame = null; } try { sessionStorage.removeItem(KEY); } catch (e) {} $('lg').textContent = ''; say('已清空采集数据'); preview(); }
   }
@@ -1082,16 +1214,19 @@ function webSpider() {
   $('fun').onclick = () => { if (mode === 'table') setMode('auto'); };
   $('c').onclick = clear;
   $('x').onclick = stop;
-  $('go').onclick = () => { if (TB.running) return; if (TB.phase === 'done') { TB.round = 0; TB.idle = 0; } TB.running = true; note(''); if (TB.phase === 'idle' && TB.round) { TB.phase = 'scroll'; TB.t = 0; return; } if (TB.phase === 'idle' || TB.phase === 'done' || !TB.way.length) { TB.phase = 'idle'; harvest(); } };
+  $('go').onclick = () => { if (TB.running) return; TB.err = null; webFx = null; silks.length = 0; if (TB.phase === 'done') { TB.round = 0; TB.idle = 0; } TB.running = true; note(''); if (TB.phase === 'idle' && TB.round) { TB.phase = 'scroll'; TB.t = 0; return; } if (TB.phase === 'idle' || TB.phase === 'done' || !TB.way.length) { TB.phase = 'idle'; harvest(); } };
   $('te').onclick = () => teachStart();
   $('tf').onclick = () => { try { localStorage.removeItem(TEACHKEY); } catch (e) {} TB.teach = null; TB.table = null; resetCols(); teachLabel(); say('已忘记教学设置，改回自动识别'); };
   function unitLabel() { $('mpu').textContent = $('pm').value === 'scroll' ? '次' : '页'; }
   $('pm').onchange = () => { unitLabel(); note(''); stats(); };
+  function fxState() { const o = { all: $('fxa').checked }; for (const b of sh.querySelectorAll('[data-fx]')) o[b.dataset.fx] = b.checked; return o; }
+  $('fxd').onchange = () => { $('fxl').classList.toggle('off', !$('fxa').checked); ui(true); if (!FX('silk')) silks.length = 0; };
+  $('spd').onchange = () => ui(true);
   const UIKEY = 'wcSpiderUI';
   function ui(save) {
     const bx = $('bx');
-    if (save) { try { { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); u.light = bx.classList.contains('light'); u.big = bx.classList.contains('big'); u.spd = $('spd').value; localStorage.setItem(UIKEY, JSON.stringify(u)); } } catch (e) {} return; }
-    try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); bx.classList.toggle('light', !!u.light); bx.classList.toggle('big', !!u.big); if (u.spd && /^(turbo|fast|slow)$/.test(u.spd)) $('spd').value = u.spd; } catch (e) {}
+    if (save) { try { { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); u.light = bx.classList.contains('light'); u.big = bx.classList.contains('big'); u.spd = $('spd').value; u.fx = fxState(); localStorage.setItem(UIKEY, JSON.stringify(u)); } } catch (e) {} return; }
+    try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); bx.classList.toggle('light', !!u.light); bx.classList.toggle('big', !!u.big); if (u.spd && /^(turbo|fast|slow)$/.test(u.spd)) $('spd').value = u.spd; if (u.fx) { $('fxa').checked = u.fx.all !== false; for (const b of sh.querySelectorAll('[data-fx]')) b.checked = u.fx[b.dataset.fx] !== false; } $('fxl').classList.toggle('off', !$('fxa').checked); } catch (e) {}
   }
   ui();
   (() => {
@@ -1117,12 +1252,13 @@ function webSpider() {
     a.href = URL.createObjectURL(new Blob([csv()], { type: 'text/csv;charset=utf-8' }));
     a.download = `table-${location.hostname}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '')}.csv`;
     D.body.appendChild(a); a.click(); a.remove();
+    spit($('csv'));
     info('已导出 CSV');
   };
   $('cp').onclick = async () => {
     if (!TB.rows.length) return info('还没有数据');
     const tsv = [TB.cols, ...TB.rows].map(r => TB.cols.map((_, j) => String(r[j] == null ? '' : r[j]).replace(/[\t\n]/g, ' ')).join('\t')).join('\n');
-    try { await navigator.clipboard.writeText(tsv); info('已复制，可直接粘贴到 Excel'); } catch (e) { info('复制被浏览器拦截，请用导出CSV'); }
+    try { await navigator.clipboard.writeText(tsv); spit($('cp')); info('已复制，可直接粘贴到 Excel'); } catch (e) { info('复制被浏览器拦截，请用导出CSV'); }
   };
   addEventListener('pointermove', onMove, { passive: true });
   addEventListener('keydown', onKey);
