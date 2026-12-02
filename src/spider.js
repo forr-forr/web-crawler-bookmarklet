@@ -126,6 +126,32 @@ function webSpider() {
   const sigOf = e => e.tagName + '.' + [...e.classList].filter(goodCls).sort().join('.');
   // A row made only of <th> cells is a header row, even when the page has no <thead>.
   const isHeadRow = r => r.tagName === 'TR' && r.cells.length > 1 && [...r.cells].every(c => c.tagName === 'TH');
+  const SRSEL = '.screen-reader-text,.sr-only,.visually-hidden,.visuallyhidden,.hidden,[hidden],.row-actions,.toggle-row,.cdk-visually-hidden';
+  // Is this element something a person actually sees? (hidden data, screen-reader text, off-screen hover actions are not)
+  function unseen(e, live) {
+    if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|TEXTAREA)$/.test(e.tagName) || e.matches(SRSEL)) return true;
+    if (!live) return /display\s*:\s*none/i.test(e.getAttribute('style') || '');
+    const st = getComputedStyle(e);
+    if (st.display === 'none' || st.visibility === 'hidden') return true;
+    if (st.position === 'absolute' || st.position === 'relative' || st.position === 'fixed') {
+      const b = e.getBoundingClientRect();
+      if (b.right < -50 || (b.width <= 1 && b.height <= 1)) return true;
+    }
+    return false;
+  }
+  // Text as shown on screen: like textContent but without the unseen parts above.
+  function seenTxt(el) {
+    if (!el.firstElementChild) return txt(el);
+    const live = el.ownerDocument === D; let out = '';
+    const rec = n => {
+      for (const c of n.childNodes) {
+        if (c.nodeType === 3) out += c.data;
+        else if (c.nodeType === 1 && !unseen(c, live)) { out += ' '; rec(c); out += ' '; }
+      }
+    };
+    rec(el);
+    return out.replace(/\s+/g, ' ').trim();
+  }
   const rowCells = r => {
     if (r.tagName === 'TR') return [...r.cells];
     const c = r.querySelectorAll('[role=gridcell],[role=cell]');
@@ -134,7 +160,7 @@ function webSpider() {
     const walk = el => {
       for (const ch of el.children) {
         if (out.length >= 40) return;
-        if (/^(SCRIPT|STYLE|SVG|NOSCRIPT|TEMPLATE|META|LINK|I)$/i.test(ch.tagName)) continue;
+        if (/^(SCRIPT|STYLE|SVG|NOSCRIPT|TEMPLATE|META|LINK|I|TEXTAREA)$/i.test(ch.tagName) || ch.matches(SRSEL)) continue;
         if (live) { const st = getComputedStyle(ch); if (st.display === 'none' || st.visibility === 'hidden') continue; if (st.display === 'contents') { walk(ch); continue; } }
         const own = [...ch.childNodes].some(n => n.nodeType === 3 && n.data.trim());
         if (own && txt(ch)) out.push(ch); else walk(ch);
@@ -346,8 +372,9 @@ function webSpider() {
     }).catch(e => finish('后台读取失败：' + e.message + '，可改用整页翻页后再点书签续采', 1));
   }
   function urlOf(c, r) {
-    let a = c.matches('a[href]') ? c : c.querySelector('a[href]');
-    if (!a) { const p = c.closest('a[href]'); if (p && r.contains(p)) a = p; }
+    const okA = e => !/\/cdn-cgi\/l\/email-protection/.test(e.getAttribute('href') || '') && !e.closest(SRSEL);
+    let a = c.matches('a[href]') && okA(c) ? c : [...c.querySelectorAll('a[href]')].find(okA);
+    if (!a) { const p = c.closest('a[href]'); if (p && r.contains(p) && okA(p)) a = p; }
     if (!a) return '';
     const h = a.getAttribute('href');
     if (!h || (h[0] === '#' && h[1] !== '/' && h[1] !== '!') || /^(javascript|mailto|tel):/i.test(h)) return '';
@@ -386,7 +413,7 @@ function webSpider() {
       const fill = () => { while (carry[col] && carry[col].n > 0) { t[col] = carry[col].t; u[col] = carry[col].u; carry[col].n--; col++; } };
       for (const c of rowCells(r)) {
         fill();
-        const im = !txt(c) && rowImgs(c)[0], tv = im ? im.u : txt(c), uv = urlOf(c, r), cs = Math.max(1, c.colSpan || 1), rs = Math.max(1, c.rowSpan || 1);
+        const sv = seenTxt(c), im = !sv && rowImgs(c)[0], tv = im ? im.u : sv, uv = urlOf(c, r), cs = Math.max(1, c.colSpan || 1), rs = Math.max(1, c.rowSpan || 1);
         for (let k = 0; k < cs; k++) { t[col + k] = k ? '' : tv; u[col + k] = k ? '' : uv; if (rs > 1) carry[col + k] = { n: rs - 1, t: k ? '' : tv, u: k ? '' : uv }; }
         col += cs;
       }
@@ -413,7 +440,7 @@ function webSpider() {
   }
   // "Alice in Wonderland (Alice's ..." -> full text from title="" when the shown text is cut off
   function full(el, r) {
-    const s = txt(el);
+    const s = seenTxt(el);
     if (!/(\.\.\.|…)$/.test(s)) return s;
     const head = s.replace(/\s*(\.\.\.|…)$/, '');
     for (let e = el; e && e !== r.parentElement; e = e.parentElement) {
