@@ -12,22 +12,46 @@ function webSpider() {
   sh.innerHTML = '<style>' +
     '.b{--bg:#0b0b0ef2;--fg:#e8e8ec;--mu:#9aa0b8;--bd:#3a3a44;--bt:#1b1b22;--bh:#262630;--ln:#26262e;--th:#101016;--ac:#3de0ff;--aci:#06121a;--ok:#4dff9a;--in:#15151b;--sh:#0008}' +
     '.b.light{--bg:#fffffff7;--fg:#1d1d24;--mu:#5d6270;--bd:#cdd1da;--bt:#f3f4f7;--bh:#e7e9ee;--ln:#e3e5ea;--th:#eaf6fb;--ac:#0a7fb0;--aci:#fff;--ok:#0b8a4b;--in:#fff;--sh:#0003}' +
-    '.b{font:12px/1.45 ' + MONO + ';background:var(--bg);color:var(--fg);border:1px solid var(--ac);border-radius:10px;padding:8px 10px;display:grid;gap:7px;width:340px;min-width:300px;max-width:96vw;max-height:80vh;overflow:auto;resize:both;box-shadow:0 6px 30px var(--sh);box-sizing:border-box}' +
+    '.b{font:12px/1.45 ' + MONO + ';background:var(--bg);color:var(--fg);border:1px solid var(--ac);border-radius:10px;padding:8px 10px;display:grid;gap:7px;width:400px;min-width:300px;max-width:96vw;max-height:80vh;overflow:auto;box-shadow:0 6px 30px var(--sh);box-sizing:border-box}' +
     '.b.big{width:640px;max-height:90vh;font-size:13px}.b.big #pv{max-height:none;min-height:220px}.b.big td,.b.big th{max-width:220px;font-size:12px}' +
     '.r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sp{flex:1}button,select{font:inherit;background:var(--bt);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:4px 8px;cursor:pointer}button:hover{background:var(--bh)}' +
     'button[aria-pressed=true]{background:var(--ac);color:var(--aci);border-color:var(--ac)}button.p{border-color:var(--ok);color:var(--ok)}.s{color:var(--mu)}' +
     'input{font:inherit;width:46px;background:var(--in);color:var(--fg);border:1px solid var(--bd);border-radius:5px;padding:2px 5px}label{display:inline-flex;gap:4px;align-items:center}' +
-    '#tp{display:none;gap:7px;border-top:1px solid var(--ln);padding-top:7px}#tp.on{display:grid}#ti{color:var(--ok)}#nt{display:none;background:var(--th);border:1px solid var(--ac);border-radius:6px;padding:5px 8px;color:var(--fg)}#nt.on{display:block}' +
+    '#tp{display:none;gap:7px;border-top:1px solid var(--ln);padding-top:7px}#tp.on{display:grid}#lg{font-size:11px;line-height:1.55;height:96px;overflow:auto;background:var(--th);border:1px solid var(--ln);border-radius:6px;padding:4px 7px}#lg div{white-space:pre-wrap;word-break:break-all}#lg i{font-style:normal;color:var(--mu);margin-right:6px}#lg .ok{color:var(--ok)}.lgh{color:var(--mu);font-size:11px;margin-bottom:-4px}.b.big #lg{height:200px}#nt{display:none;background:var(--th);border:1px solid var(--ac);border-radius:6px;padding:5px 8px;color:var(--fg)}#nt.on{display:block}' +
     'table{border-collapse:collapse;font-size:11px;width:100%}td,th{border:1px solid var(--ln);padding:2px 4px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}th{color:var(--ac);background:var(--th);position:sticky;top:0}' +
-    '#pv{overflow:auto;max-height:170px}</style>' +
-    '<div class="b" id="bx"><div class="r"><button id="a" aria-pressed="true">自动</button><button id="f" aria-pressed="false">跟随</button><button id="t" aria-pressed="false">表格</button><button id="c">清除</button><span class="sp"></span><button id="th" title="切换深色/浅色">◐</button><button id="bg" title="放大/缩小面板">⤢</button><button id="x" title="关闭 (Esc)">✕</button></div>' +
-    '<div class="s" id="s">crawler 已就位</div>' +
-    '<div id="tp"><div id="ti">点「开始」采集当前页面最大的表格</div><div id="nt"></div>' +
+    '#pv{overflow:auto;max-height:170px}' +
+    '.w{position:relative}#rz{position:absolute;left:-7px;bottom:-7px;width:22px;height:22px;border-radius:50%;background:#3de0ff;color:#06121a;display:grid;place-items:center;font:700 13px/1 sans-serif;cursor:nesw-resize;box-shadow:0 2px 8px #0006;user-select:none;touch-action:none;z-index:2}#rz:hover{transform:scale(1.15)}' +
+    '@keyframes wcp{0%,100%{box-shadow:0 0 0 0 #ffd60a00;background:var(--th)}50%{box-shadow:0 0 0 4px #ffd60a;background:#ffd60a40}}#nt.pulse{animation:wcp .7s ease-in-out 2}#nt.pulse.first{animation-iteration-count:5}' +
+    '.tabs button{font-size:13px;padding:5px 14px;font-weight:600}#fp{display:none;gap:7px;border-top:1px solid var(--ln);padding-top:7px}#fp.on{display:grid}</style>' +
+    '<div class="w"><div class="b" id="bx"><div class="r tabs"><button id="t" aria-pressed="true">采集</button><button id="fun" aria-pressed="false">娱乐</button><button id="c">清除</button><span class="sp"></span><button id="th" title="切换深色/浅色">◐</button><button id="bg" title="放大/缩小面板">⤢</button><button id="x" title="关闭 (Esc)">✕</button></div>' +
+    '<div id="fp"><div class="r"><button id="a" aria-pressed="false">自由爬行</button><button id="f" aria-pressed="false">跟随鼠标</button></div><div class="s" id="s">crawler 已就位</div><div class="s">娱乐模式只是动画：蜘蛛会给页面元素加上特效，不采集数据。点「清除」可还原页面。</div></div>' +
+    '<div id="tp"><div id="nt"></div>' +
     '<div class="r"><label>翻页方式<select id="pm"><option value="auto">自动判断</option><option value="next">点下一页</option><option value="scroll">滚动加载</option><option value="none">只采当前页</option></select></label></div>' +
     '<div class="r"><label>最多<input id="mp" type="number" min="1" value="50"><span id="mpu">页</span></label><label>间隔<input id="gp" type="number" min="0" step="0.5" value="0.5">秒</label><label><input id="fs" type="checkbox" style="width:auto">快速</label><label title="不等动画，读完立刻翻页"><input id="tb" type="checkbox" style="width:auto" checked>极速</label><label title="有链接的列，额外保存一列完整网址"><input id="lk" type="checkbox" style="width:auto" checked>存链接</label></div>' +
     '<div class="r"><button id="go" class="p">开始</button><button id="ps">暂停</button><button id="nx" title="换一个表格">换表</button><button id="csv">导出CSV</button><button id="cp">复制</button></div><div class="r"><button id="te" title="手动指定表格和下一页按钮">教一次</button><button id="tf" title="删除这个页面的教学设置">忘记教学</button><span class="s" id="tk"></span></div>' +
-    '<div id="pv"></div></div></div>';
-  D.documentElement.append(cv, host);
+    '<div id="pv"></div><div class="lgh"><span>日志</span></div><div id="lg" role="log" aria-live="polite"></div></div></div><div id="rz" title="拖动调整面板大小">⤡</div></div>';
+  const hl = D.createElement('div'), hlLab = D.createElement('div');
+  hl.style.cssText = 'position:fixed;display:none;pointer-events:none;z-index:2147483645;border:3px solid;border-radius:6px;box-shadow:0 0 0 9999px rgba(15,23,42,.32);transition:left .08s,top .08s,width .08s,height .08s';
+  hlLab.style.cssText = 'position:absolute;left:-3px;bottom:100%;margin-bottom:4px;color:#fff;font:600 12px/1.6 ui-monospace,Menlo,Consolas,monospace;padding:2px 9px;border-radius:4px;white-space:nowrap';
+  hl.append(hlLab);
+  D.documentElement.append(cv, hl, host);
+  let hlEl = null, hlTimer = 0;
+  function spot(el, color, text, ms) {
+    clearTimeout(hlTimer); hlEl = el;
+    if (!el) { hl.style.display = 'none'; return; }
+    hl.style.borderColor = color; hlLab.style.background = color; hlLab.textContent = text;
+    hl.style.display = 'block'; placeSpot();
+    if (ms) hlTimer = setTimeout(() => spot(null), ms);
+  }
+  function placeSpot() {
+    if (!hlEl) return;
+    if (!hlEl.isConnected) return spot(null);
+    const r = hlEl.getBoundingClientRect();
+    Object.assign(hl.style, { left: r.left - 5 + 'px', top: r.top - 5 + 'px', width: r.width + 10 + 'px', height: r.height + 10 + 'px' });
+    const inside = r.top < 34, right = r.left + 200 > innerWidth;
+    hlLab.style.bottom = inside ? 'auto' : '100%'; hlLab.style.top = inside ? '4px' : 'auto';
+    hlLab.style.left = right ? 'auto' : (inside ? '4px' : '-3px'); hlLab.style.right = right ? (inside ? '4px' : '-3px') : 'auto';
+  }
   const $ = id => sh.getElementById(id);
 
   let W = 0, H = 0, dpr = 1;
@@ -392,6 +416,20 @@ function webSpider() {
     return D.scrollingElement || D.documentElement;
   }
   const noMore = () => { const sc = scroller(), root = sc === D.scrollingElement || sc === D.documentElement ? D.body : sc; return /(没有更多|已经到底|到底了|已加载全部|没有更多数据|no more|end of (the )?(list|results)|you.ve reached the end)/i.test((root.innerText || '').slice(-3000)); };
+  function say(m) {
+    const lg = $('lg'), d = D.createElement('div'), t = new Date(), z = n => String(n).padStart(2, '0');
+    const i = D.createElement('i'); i.textContent = `${z(t.getHours())}:${z(t.getMinutes())}:${z(t.getSeconds())}`;
+    d.append(i, String(m)); if (/^✓/.test(m)) d.className = 'ok';
+    const atEnd = lg.scrollTop + lg.clientHeight >= lg.scrollHeight - 8;
+    lg.append(d); while (lg.children.length > 300) lg.firstChild.remove();
+    if (atEnd) lg.scrollTop = lg.scrollHeight;
+  }
+  function pulse() {
+    const n = $('nt'); n.classList.remove('pulse', 'first'); void n.offsetWidth;
+    let first = false; try { first = !localStorage.getItem('wcSpiderSeenTip'); localStorage.setItem('wcSpiderSeenTip', '1'); } catch (e) {}
+    n.classList.add('pulse'); if (first) n.classList.add('first');
+    $('bx').scrollTop = 0;
+  }
   function note(m) { const n = $('nt'); n.textContent = m; n.classList.toggle('on', !!m); }
   async function scrollStep() {
     TB.phase = 'loading';
@@ -440,7 +478,7 @@ function webSpider() {
     info(`第 ${TB.page} 页：${rows.length} 行，新增 ${added} 行`);
     preview();
   }
-  function info(m) { $('ti').textContent = `${m} · 共 ${TB.rows.length} 行 × ${TB.cols ? TB.cols.length : 0} 列`; }
+  function info(m) { say(`${m} · 共 ${TB.rows.length} 行 × ${TB.cols ? TB.cols.length : 0} 列`); }
   function preview() {
     if (!TB.cols) { $('pv').innerHTML = ''; return; }
     tidyCols();
@@ -529,30 +567,29 @@ function webSpider() {
     return null;
   }
   const clickable = el => el.closest('a,button,[role=button],li,input[type=submit],input[type=button]') || el;
-  let hoverEl = null, hoverOld = '';
-  function hoverOn(el) {
-    if (hoverEl) hoverEl.style.outline = hoverOld;
-    hoverEl = el; if (!el) return;
-    hoverOld = el.style.outline; el.style.outline = '2px dashed ' + (teaching.step === 1 ? '#3de0ff' : '#ff4fa3');
+  function hoverOn(el, text) {
+    if (!el) return spot(null);
+    spot(el, teaching && teaching.step === 2 ? '#e8336d' : '#0a84ff', text || (teaching && teaching.step === 2 ? '下一页按钮' : ''));
   }
+  const countOf = r => r.kind === 'repeat' ? [...r.el.children].filter(c => sigOf(c) === r.row).length : bodyRows(r.el).length;
   function teachStart() {
     if (TB.running || teaching) return;
     if (mode !== 'table') setMode('table');
     teaching = { step: 1 };
-    $('ti').textContent = '教学 1/2：点一下表格（或列表）里的任意一格。Esc 取消';
+    note('教学 1/2：点一下表格（或列表）里的任意一格。Esc 取消'); pulse();
     addEventListener('mouseover', tOver, true); addEventListener('pointerdown', tBlock, true); addEventListener('mousedown', tBlock, true); addEventListener('mouseup', tBlock, true); addEventListener('click', tClick, true);
   }
   function teachEnd(msg) {
     hoverOn(null); teaching = null;
     removeEventListener('mouseover', tOver, true); removeEventListener('pointerdown', tBlock, true); removeEventListener('mousedown', tBlock, true); removeEventListener('mouseup', tBlock, true); removeEventListener('click', tClick, true);
-    if (msg) $('ti').textContent = msg;
+    note(''); if (msg) say(msg);
     teachLabel();
   }
   const evMine = e => e.composedPath().includes(host);
   function tBlock(e) { if (teaching && !evMine(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }
   function tOver(e) {
     if (!teaching || evMine(e)) return;
-    if (teaching.step === 1) { const r = tableFromClick(e.target); hoverOn(r ? r.el : null); }
+    if (teaching.step === 1) { const r = tableFromClick(e.target); hoverOn(r ? r.el : null, r ? (r.kind === 'repeat' ? `列表 · ${countOf(r)} 项 · 点击选中` : `表格 · ${countOf(r)} 行 · 点击选中`) : ''); }
     else hoverOn(clickable(e.target));
   }
   function tClick(e) {
@@ -560,13 +597,12 @@ function webSpider() {
     e.preventDefault(); e.stopImmediatePropagation();
     if (teaching.step === 1) {
       const r = tableFromClick(e.target);
-      if (!r) { $('ti').textContent = '这里没认出表格或重复的列表，换个地方点'; return; }
+      if (!r) { note('这里没认出表格或重复的列表，换个地方点'); return; }
       teaching.kind = r.kind; teaching.table = cssPath(r.el); teaching.row = r.row || null;
       const n = r.kind === 'repeat' ? [...r.el.children].filter(c => sigOf(c) === r.row).length : bodyRows(r.el).length;
       teaching.step = 2; hoverOn(null);
-      $('ti').innerHTML = '';
-      $('ti').append(`教学 2/2：认出 ${n} 行。现在点"下一页"按钮（翻页不会真的发生）。没有下一页就点 → `);
-      const b = D.createElement('button'); b.textContent = '没有下一页'; b.onclick = () => finishTeach(null); $('ti').append(b);
+      const nt = $('nt'); nt.textContent = `教学 2/2：认出 ${n} 行。现在点"下一页"按钮（翻页不会真的发生）。没有下一页就点 → `; nt.classList.add('on');
+      const b = D.createElement('button'); b.textContent = '没有下一页'; b.onclick = () => finishTeach(null); nt.append(b); pulse();
       return;
     }
     finishTeach(clickable(e.target));
@@ -854,47 +890,62 @@ function webSpider() {
   }
 
   let last = performance.now(), raf;
-  function loop(now) { if (!alive) return; const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); draw(); raf = requestAnimationFrame(loop); }
+  function loop(now) { if (!alive) return; const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); draw(); placeSpot(); raf = requestAnimationFrame(loop); }
   raf = requestAnimationFrame(loop);
 
   function setMode(m) {
     mode = m; target = null;
     for (const [id, v] of [['a', 'auto'], ['f', 'follow'], ['t', 'table']]) $(id).setAttribute('aria-pressed', m === v);
-    $('tp').classList.toggle('on', m === 'table');
+    $('fun').setAttribute('aria-pressed', m !== 'table');
+    $('tp').classList.toggle('on', m === 'table'); $('fp').classList.toggle('on', m !== 'table');
     if (m !== 'table') TB.running = false;
-    if (m === 'table' && !TB.cols) { const t = pickTable(); $('ti').textContent = t ? (TB.teach && TB.teach.auto ? `页面上没有表格，已识别出一个重复列表（${bodyRows(t).length} 项），点「开始」。不对就点「教一次」` : TB.teach ? `按教学设置选中（${bodyRows(t).length} 行），点「开始」` : `找到 ${TB.tables.length} 张表格，已选最大的一张（${bodyRows(t).length} 行），点「开始」。选错了就点「教一次」`) : '没找到表格，点「教一次」手动指定'; if (t) flash(t); }
+    if (m === 'table' && !TB.cols) { const t = pickTable(); say(t ? (TB.teach && TB.teach.auto ? `页面上没有表格，已识别出一个重复列表（${bodyRows(t).length} 项），点「开始」。不对就点「教一次」` : TB.teach ? `按教学设置选中（${bodyRows(t).length} 行），点「开始」` : `找到 ${TB.tables.length} 张表格，已选最大的一张（${bodyRows(t).length} 行），点「开始」。选错了就点「教一次」`) : '没找到表格，点「教一次」手动指定'); if (t) flash(t); }
   }
-  function flash(t) { const o = t.style.outline; t.style.outline = '2px dashed #3de0ff'; setTimeout(() => { t.style.outline = o; }, 1200); }
+  function flash(t) { const n = bodyRows(t).length; spot(t, '#0a84ff', (TB.teach && TB.teach.kind === 'repeat' ? `已选中列表 · ${n} 项` : `已选中表格 · ${n} 行`), 1600); }
   const onMove = e => { mouse = { x: e.clientX, y: e.clientY }; };
   const onKey = e => { if (e.key !== 'Escape') return; if (teaching) teachEnd('已取消教学'); else stop(); };
   const onResize = () => { size(); scan(); };
   function restoreStyles() { for (const [el, s] of touched) { if (s == null) el.removeAttribute('style'); else el.setAttribute('style', s); delete el.dataset.wc; delete el.dataset.wcRow; } touched.length = 0; grabbed = 0; }
   function clear() {
     restoreStyles(); trail.length = 0; scan();
-    if (mode === 'table') { TB.running = false; resetCols(); TB.rows = []; TB.keys.clear(); TB.page = 1; TB.phase = 'idle'; TB.way = []; TB.cells = []; TB.doc = TB.base = TB.nextUrl = null; TB.frameMode = false; TB.round = 0; TB.idle = 0; TB.probe = false; note(''); if (TB.frame) { TB.frame.remove(); TB.frame = null; } try { sessionStorage.removeItem(KEY); } catch (e) {} $('ti').textContent = '已清空采集数据'; preview(); }
+    if (mode === 'table') { TB.running = false; resetCols(); TB.rows = []; TB.keys.clear(); TB.page = 1; TB.phase = 'idle'; TB.way = []; TB.cells = []; TB.doc = TB.base = TB.nextUrl = null; TB.frameMode = false; TB.round = 0; TB.idle = 0; TB.probe = false; note(''); if (TB.frame) { TB.frame.remove(); TB.frame = null; } try { sessionStorage.removeItem(KEY); } catch (e) {} $('lg').textContent = ''; say('已清空采集数据'); preview(); }
   }
-  function stop() { if (teaching) teachEnd(); alive = false; if (TB.frame) TB.frame.remove(); cancelAnimationFrame(raf); cv.remove(); host.remove(); removeEventListener('pointermove', onMove); removeEventListener('keydown', onKey); removeEventListener('resize', onResize); delete Wn.__wcSpider; }
+  function stop() { if (teaching) teachEnd(); alive = false; if (TB.frame) TB.frame.remove(); cancelAnimationFrame(raf); cv.remove(); hl.remove(); host.remove(); removeEventListener('pointermove', onMove); removeEventListener('keydown', onKey); removeEventListener('resize', onResize); delete Wn.__wcSpider; }
   $('a').onclick = () => setMode('auto');
   $('f').onclick = () => setMode('follow');
   $('t').onclick = () => setMode('table');
+  $('fun').onclick = () => { if (mode === 'table') setMode('auto'); };
   $('c').onclick = clear;
   $('x').onclick = stop;
   $('go').onclick = () => { if (TB.running) return; if (TB.phase === 'done') { TB.round = 0; TB.idle = 0; } TB.running = true; note(''); if (TB.phase === 'idle' && TB.round) { TB.phase = 'scroll'; TB.t = 0; return; } if (TB.phase === 'idle' || TB.phase === 'done' || !TB.way.length) { TB.phase = 'idle'; harvest(); } };
   $('te').onclick = () => teachStart();
-  $('tf').onclick = () => { try { localStorage.removeItem(TEACHKEY); } catch (e) {} TB.teach = null; TB.table = null; resetCols(); teachLabel(); $('ti').textContent = '已忘记教学设置，改回自动识别'; };
+  $('tf').onclick = () => { try { localStorage.removeItem(TEACHKEY); } catch (e) {} TB.teach = null; TB.table = null; resetCols(); teachLabel(); say('已忘记教学设置，改回自动识别'); };
   function unitLabel() { $('mpu').textContent = $('pm').value === 'scroll' ? '次' : '页'; }
   $('pm').onchange = () => { unitLabel(); note(''); };
   const UIKEY = 'wcSpiderUI';
   function ui(save) {
     const bx = $('bx');
-    if (save) { try { localStorage.setItem(UIKEY, JSON.stringify({ light: bx.classList.contains('light'), big: bx.classList.contains('big') })); } catch (e) {} return; }
+    if (save) { try { { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); u.light = bx.classList.contains('light'); u.big = bx.classList.contains('big'); localStorage.setItem(UIKEY, JSON.stringify(u)); } } catch (e) {} return; }
     try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); bx.classList.toggle('light', !!u.light); bx.classList.toggle('big', !!u.big); } catch (e) {}
   }
   ui();
+  (() => {
+    const bx = $('bx'), rz = $('rz');
+    try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); if (u.w) { bx.style.width = u.w + 'px'; bx.style.height = u.h + 'px'; bx.style.maxHeight = 'none'; } } catch (e) {}
+    let st = null;
+    rz.addEventListener('pointerdown', e => { e.preventDefault(); rz.setPointerCapture(e.pointerId); const r = bx.getBoundingClientRect(); st = { x: e.clientX, y: e.clientY, w: r.width, h: r.height }; });
+    rz.addEventListener('pointermove', e => {
+      if (!st) return;
+      const w = Math.min(Math.max(st.w + st.x - e.clientX, 300), innerWidth - 24), h = Math.min(Math.max(st.h + e.clientY - st.y, 160), innerHeight - 24);
+      bx.style.width = w + 'px'; bx.style.height = h + 'px'; bx.style.maxHeight = 'none';
+    });
+    const end = () => { if (!st) return; st = null; try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); const r = bx.getBoundingClientRect(); u.w = Math.round(r.width); u.h = Math.round(r.height); localStorage.setItem(UIKEY, JSON.stringify(u)); } catch (e) {} };
+    rz.addEventListener('pointerup', end); rz.addEventListener('pointercancel', end);
+  })();
   $('th').onclick = () => { $('bx').classList.toggle('light'); ui(true); };
-  $('bg').onclick = () => { const bx = $('bx'); bx.style.width = bx.style.height = ''; bx.classList.toggle('big'); ui(true); preview(); };
+  $('bg').onclick = () => { const bx = $('bx'); bx.style.width = bx.style.height = bx.style.maxHeight = ''; try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); delete u.w; delete u.h; localStorage.setItem(UIKEY, JSON.stringify(u)); } catch (e) {} bx.classList.toggle('big'); ui(true); preview(); };
   $('ps').onclick = () => { TB.running = false; info('已暂停'); };
-  $('nx').onclick = () => { if (TB.running) return; TB.idx++; TB.table = null; resetCols(); const t = pickTable(); if (t) { flash(t); $('ti').textContent = `已换到第 ${TB.idx % TB.tables.length + 1}/${TB.tables.length} 张表格（${bodyRows(t).length} 行）`; } };
+  $('nx').onclick = () => { if (TB.running) return; TB.idx++; TB.table = null; resetCols(); const t = pickTable(); if (t) { flash(t); say(`已换到第 ${TB.idx % TB.tables.length + 1}/${TB.tables.length} 张表格（${bodyRows(t).length} 行）`); } };
   $('csv').onclick = () => {
     if (!TB.rows.length) return info('还没有数据');
     const a = D.createElement('a');
@@ -924,5 +975,6 @@ function webSpider() {
       else info('找到上次的采集数据，点「开始」继续，「清除」丢弃');
     }
   } catch (e) {}
+  if (mode !== 'table') setMode('table');
   Wn.__wcSpider = { stop, clear, teachStart, TB, csv, setMode, start: () => $('go').click(), panel: sh };
 }
