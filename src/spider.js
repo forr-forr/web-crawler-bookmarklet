@@ -1326,7 +1326,9 @@ function webSpider() {
       if (l.t < 1) { l.t = Math.min(1, l.t + dt / st); if (l.t >= 1) { l.fx = l.to.x; l.fy = l.to.y; hit(l.to, l); } continue; }
       const [ix, iy] = ideal(l), dd = Math.hypot(l.fx - ix, l.fy - iy), [hx, hy] = hip(l), reach = Math.hypot(l.fx - hx, l.fy - hy);
       if (reach > (L1 + L2) * 1.25) { const p = pick(ix, iy); l.fx = p.x; l.fy = p.y; l.t = 1; hit(p, l); continue; }
-      if ((dd > 38 * SC && !bz[1 - l.g]) || reach > L1 + L2 - 2) { l.from = { x: l.fx, y: l.fy }; l.to = pick(ix, iy); l.t = 0; l.tag = null; bz[l.g] = 1; }
+      // re-step only if the body has moved since this foot was placed (otherwise a foot snapped to a nearby element keeps re-stepping in place)
+      const moved = l.ix == null || Math.hypot(ix - l.ix, iy - l.iy) > 10 * SC;
+      if (moved && ((dd > 38 * SC && !bz[1 - l.g]) || reach > L1 + L2 - 2)) { l.from = { x: l.fx, y: l.fy }; l.to = pick(ix, iy); l.ix = ix; l.iy = iy; l.t = 0; l.tag = null; bz[l.g] = 1; }
     }
   }
 
