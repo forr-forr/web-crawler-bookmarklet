@@ -26,7 +26,7 @@ function webSpider() {
     '<div class="w"><div class="b" id="bx"><div class="r tabs"><button id="t" aria-pressed="true">采集</button><button id="fun" aria-pressed="false">娱乐</button><button id="c">清除</button><button id="set" aria-pressed="false">设置</button><button id="fxt" aria-pressed="false">特效</button><span class="sp"></span><button id="th" title="切换深色/浅色">◐</button><button id="bg" title="放大/缩小面板">⤢</button><button id="x" title="关闭 (Esc)">✕</button></div>' +
     '<div id="fp"><div class="r"><button id="a" aria-pressed="false">自由爬行</button><button id="f" aria-pressed="false">跟随鼠标</button></div><div class="s" id="s">crawler 已就位</div><div class="s">娱乐模式只是动画：蜘蛛会给页面元素加上特效，不采集数据。点「清除」可还原页面。</div></div>' +
     '<div id="sv" class="pg"><div class="kv"><div><div>翻页方式</div><div class="s">自动判断一般就行，不对再手动选</div></div><select id="pm"><option value="auto">自动判断</option><option value="next">点下一页</option><option value="scroll">滚动加载</option><option value="none">只采当前页</option></select></div><div class="kv"><div><div>最多</div><div class="s">采到这么多页（或滚动次数）就停</div></div><span><input id="mp" type="number" min="1" value="50"> <span id="mpu">页</span></span></div><div class="kv"><div><div>间隔</div><div class="s">每次翻页前等一下，网站慢就调大</div></div><span><input id="gp" type="number" min="0" step="0.5" value="0.5"> 秒</span></div><div class="kv"><div><div>速度</div><div class="s">极速：读完整页立刻翻页；快速 / 观赏：逐行爬</div></div><select id="spd"><option value="turbo">极速</option><option value="fast">快速</option><option value="slow">观赏</option></select></div><div class="kv"><div><div>存链接</div><div class="s">有链接的列，额外保存一列完整网址</div></div><input type="checkbox" id="lk" checked style="width:auto"></div><div class="kv"><div><div>存图片地址</div><div class="s">每行里的图片（如商品图、封面）导出一列完整地址</div></div><input type="checkbox" id="im" checked style="width:auto"></div></div>' +
-    '<div id="xv" class="pg"><div class="kv"><div><div><b>全部特效</b></div><div class="s">关掉后蜘蛛隐藏，只采数据，速度最快</div></div><input type="checkbox" id="fxa" checked style="width:auto"></div><div class="kv"><div><div>蜘蛛大小</div><div class="s">表格很密时调小，不容易挡住内容</div></div><select id="szs"><option value="s">小</option><option value="m" selected>中</option><option value="l">大</option></select></div><div id="fxl"><div class="kv"><div><div>吞噬</div><div class="s">极速模式读完一页时，表格内容飞进蜘蛛</div></div><div class="kv"><div><div>蜘蛛颜色</div><div class="s">自动：浅色网页用深色，深色网页用浅蓝色</div></div><span><select id="spm"><option value="auto">自动</option><option value="custom">自定义</option></select> <input type="color" id="spc" value="#26323f"></span></div><div class="kv"><div><div>蛛网颜色</div><div class="s">结网和吐丝的颜色，默认黑色</div></div><input type="color" id="wbc" value="#000000"></div><input type="checkbox" data-fx="eat" checked style="width:auto"></div><div class="kv"><div><div>抬腿点击</div><div class="s">翻页时抬起一条前腿去点按钮</div></div><input type="checkbox" data-fx="tap" checked style="width:auto"></div><div class="kv"><div><div>吐丝标记</div><div class="s">采过的行拉一根丝连到蜘蛛身上</div></div><input type="checkbox" data-fx="silk" checked style="width:auto"></div><div class="kv"><div><div>结网收尾</div><div class="s">采完后在表格上织网，显示总数</div></div><input type="checkbox" data-fx="web" checked style="width:auto"></div><div class="kv"><div><div>吐出导出</div><div class="s">导出 / 复制时内容飞进按钮</div></div><input type="checkbox" data-fx="spit" checked style="width:auto"></div><div class="kv"><div><div>出错反应</div><div class="s">出错或遇到验证页时蜘蛛缩成一团变红</div></div><input type="checkbox" data-fx="err" checked style="width:auto"></div><div class="kv"><div><div>翻页大字</div><div class="s">翻页时在表格上方显示 PAGE N</div></div><input type="checkbox" data-fx="page" checked style="width:auto"></div><div class="kv"><div><div>行高亮</div><div class="s">采过的行标上浅蓝色</div></div><input type="checkbox" data-fx="row" checked style="width:auto"></div><div class="kv"><div><div>爬行轨迹</div><div class="s">蜘蛛走过的虚线</div></div><input type="checkbox" data-fx="trail" checked style="width:auto"></div><div class="kv"><div><div>状态标签</div><div class="s">蜘蛛旁边的状态小字</div></div><input type="checkbox" data-fx="tag" checked style="width:auto"></div></div></div>' +
+    '<div id="xv" class="pg"><div class="kv"><div><div><b>全部特效</b></div><div class="s">关掉后蜘蛛隐藏，只采数据，速度最快</div></div><input type="checkbox" id="fxa" checked style="width:auto"></div><div class="kv"><div><div>蜘蛛大小</div><div class="s">表格很密时调小，不容易挡住内容</div></div><select id="szs"><option value="s">小</option><option value="m" selected>中</option><option value="l">大</option></select></div><div id="fxl"><div class="kv"><div><div>吞噬</div><div class="s">极速模式读完一页时，表格内容飞进蜘蛛</div></div><div class="kv"><div><div>蜘蛛样式</div><div class="s">新：仿真剪影，腿由粗到细；旧：线条加红色关节</div></div><select id="sty"><option value="new">新</option><option value="old">旧</option></select></div><div class="kv"><div><div>蜘蛛颜色</div><div class="s">自动：浅色网页用深色，深色网页用浅蓝色</div></div><span><select id="spm"><option value="auto">自动</option><option value="custom">自定义</option></select> <input type="color" id="spc" value="#26323f"></span></div><div class="kv"><div><div>蛛网颜色</div><div class="s">结网和吐丝的颜色，默认黑色</div></div><input type="color" id="wbc" value="#000000"></div><input type="checkbox" data-fx="eat" checked style="width:auto"></div><div class="kv"><div><div>抬腿点击</div><div class="s">翻页时抬起一条前腿去点按钮</div></div><input type="checkbox" data-fx="tap" checked style="width:auto"></div><div class="kv"><div><div>吐丝标记</div><div class="s">采过的行拉一根丝连到蜘蛛身上</div></div><input type="checkbox" data-fx="silk" checked style="width:auto"></div><div class="kv"><div><div>结网收尾</div><div class="s">采完后在表格上织网，显示总数</div></div><input type="checkbox" data-fx="web" checked style="width:auto"></div><div class="kv"><div><div>吐出导出</div><div class="s">导出 / 复制时内容飞进按钮</div></div><input type="checkbox" data-fx="spit" checked style="width:auto"></div><div class="kv"><div><div>出错反应</div><div class="s">出错或遇到验证页时蜘蛛缩成一团变红</div></div><input type="checkbox" data-fx="err" checked style="width:auto"></div><div class="kv"><div><div>翻页大字</div><div class="s">翻页时在表格上方显示 PAGE N</div></div><input type="checkbox" data-fx="page" checked style="width:auto"></div><div class="kv"><div><div>行高亮</div><div class="s">采过的行标上浅蓝色</div></div><input type="checkbox" data-fx="row" checked style="width:auto"></div><div class="kv"><div><div>爬行轨迹</div><div class="s">蜘蛛走过的虚线</div></div><input type="checkbox" data-fx="trail" checked style="width:auto"></div><div class="kv"><div><div>状态标签</div><div class="s">蜘蛛旁边的状态小字</div></div><input type="checkbox" data-fx="tag" checked style="width:auto"></div></div></div>' +
     '<div id="tp"><div id="nt"></div>' +
     '<div class="r"><button id="go" class="p">开始</button><button id="ps">暂停</button><button id="nx" title="换一个表格">换表</button><button id="csv">导出CSV</button><button id="cp">复制</button></div><div class="r"><button id="te" title="手动指定表格和下一页按钮">教一次</button><button id="tf" title="删除这个页面的教学设置">忘记教学</button><span class="s" id="tk"></span></div>' +
     '<div class="st"><div><b id="kp">0</b><span id="kpl">当前页</span></div><div><b id="kr">0</b><span>已采集（行）</span></div><div><b id="kc">0</b><span>列</span></div></div><div class="pvh">最新 10 条</div><div id="pv"></div><div class="lgh"><span>日志</span></div><div id="lg" role="log" aria-live="polite"></div></div></div><div id="rz" title="拖动调整面板大小">⤡</div></div>';
@@ -92,12 +92,12 @@ function webSpider() {
   const S = { x: scrollX + W * 0.5, y: scrollY - 40, vx: 0, vy: 0, h: Math.PI / 2 };
   let drop = 1;
   const dropX = S.x, trail = [];
-  let SC = 1, L1 = 56, L2 = 64, REST = 96, SPC = '#26323f', WBC = '#000000', BODY = '#15212d', JOINT = '#ff4d6d', autoAt = 0;
+  let SC = 1, L1 = 56, L2 = 64, REST = 96, SPC = '#26323f', WBC = '#000000', BODY = '#15212d', JOINT = '#ff4d6d', autoAt = 0, STY = 'new';
   const setSize = v => { SC = { s: .6, m: 1, l: 1.4 }[v] || 1; L1 = 56 * SC; L2 = 64 * SC; REST = 96 * SC; };
   const LEGS = [-.5, -1.05, -1.95, -2.6, .5, 1.05, 1.95, 2.6].map((a, i) => ({ a, g: ((i % 4) + (i < 4 ? 0 : 1)) % 2, c: NEON[i % 4], fx: 0, fy: 0, from: null, to: null, t: 1, tag: null }));
   const rot = (x, y, h) => [x * Math.cos(h) - y * Math.sin(h), x * Math.sin(h) + y * Math.cos(h)];
   const ideal = l => { const rs = curl ? REST * .45 : REST, [ox, oy] = rot(Math.cos(l.a) * rs, Math.sin(l.a) * rs, S.h); return [S.x + ox + S.vx * .2, S.y + oy + S.vy * .2]; };
-  const hip = l => { const [ox, oy] = rot(Math.cos(l.a) * 11 * SC, Math.sin(l.a) * 4 * SC, S.h); return [S.x + ox, S.y + oy]; };
+  const hip = l => { const [ox, oy] = STY === 'new' ? rot((4 + Math.cos(l.a) * 5) * SC, Math.sin(l.a) * 6 * SC, S.h) : rot(Math.cos(l.a) * 11 * SC, Math.sin(l.a) * 4 * SC, S.h); return [S.x + ox, S.y + oy]; };
   const plant = () => { for (const l of LEGS) { [l.fx, l.fy] = ideal(l); l.t = 1; l.tag = null; } };
   let curl = 0;
   plant();
@@ -1344,12 +1344,22 @@ function webSpider() {
     const k1 = [hx + Math.cos(base + a) * L1, hy + Math.sin(base + a) * L1], k2 = [hx + Math.cos(base - a) * L1, hy + Math.sin(base - a) * L1];
     const kn = Math.hypot(k1[0] - S.x, k1[1] - S.y) > Math.hypot(k2[0] - S.x, k2[1] - S.y) ? k1 : k2; kn[1] -= lift * 10;
     const ex = hx + Math.cos(base) * dc, ey = hy + Math.sin(base) * dc;
+    if (STY === 'new') {
+      // thick at the root, thin at the tip: femur, tibia, then a short tip
+      const k = Math.max(.7, SC), mx = kn[0] + (ex - kn[0]) * .62, my = kn[1] + (ey - kn[1]) * .62;
+      ctx.strokeStyle = tp ? l.c : SPC; ctx.lineCap = 'round';
+      for (const [a, b, c, d, w] of [[hx, hy, kn[0], kn[1], 3.4], [kn[0], kn[1], mx, my, 2.4], [mx, my, ex, ey, 1.4]]) { ctx.lineWidth = (tp ? w + 1.2 : w) * k; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
+      ctx.lineCap = 'butt';
+    } else {
     ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kn[0], kn[1]); ctx.lineTo(ex, ey);
     ctx.strokeStyle = tp ? l.c : SPC; ctx.lineWidth = (tp ? 3.6 : 1.7) * Math.max(.7, SC); ctx.stroke();
+    }
     if (tp && tp.ring > 0) { const k = 1 - tp.ring; ctx.strokeStyle = l.c; ctx.globalAlpha = tp.ring; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(tp.bx, tp.by, 6 + k * 26, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
     const jr = 2.6 * Math.max(.7, SC);
+    if (STY !== 'new') {
     ctx.fillStyle = JOINT; ctx.beginPath(); ctx.arc(kn[0], kn[1], jr, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.arc(ex, ey, lift ? jr * .7 : jr, 0, 7); ctx.fill();
+    }
     if (l.tag) {
       const ang = Math.atan2(kn[1] - hy, kn[0] - hx), mx = (hx + kn[0]) / 2, my = (hy + kn[1]) / 2;
       ctx.save(); ctx.translate(mx, my); ctx.rotate(Math.abs(ang) > Math.PI / 2 ? ang + Math.PI : ang);
@@ -1382,10 +1392,22 @@ function webSpider() {
     for (const l of LEGS) leg(l);
     partsDraw();
     ctx.save(); ctx.translate(S.x + shake, S.y); ctx.rotate(S.h); ctx.scale(SC * (1 + gulp), SC * (1 + gulp)); if (er) ctx.scale(.85, .85);
+    if (STY === 'new') {
+      // silhouette seen from above: head+chest in front (+x), bigger abdomen behind, red hourglass, two eyes
+      ctx.scale(1.25, 1.25);
+      ctx.fillStyle = er ? `rgba(255,${40 + 40 * Math.sin(er.t * 6)},70,1)` : SPC;
+      ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(10, 7); ctx.lineTo(1, 8.5); ctx.lineTo(-5, 5); ctx.lineTo(-5, -5); ctx.lineTo(1, -8.5); ctx.lineTo(10, -7); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-3, 0); ctx.bezierCurveTo(-4, 16, -26, 17, -38, 0); ctx.bezierCurveTo(-26, -17, -4, -16, -3, 0); ctx.fill();
+      ctx.fillStyle = er ? '#fff' : '#ff2d4f';
+      ctx.beginPath(); ctx.moveTo(-12, -4.5); ctx.lineTo(-12, 4.5); ctx.lineTo(-19, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(-27, 4.5); ctx.lineTo(-27, -4.5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = BODY; ctx.beginPath(); ctx.arc(11, -2.6, 1.2, 0, 7); ctx.arc(11, 2.6, 1.2, 0, 7); ctx.fill();
+    } else {
     ctx.fillStyle = er ? `rgba(255,${40 + 40 * Math.sin(er.t * 6)},70,1)` : BODY; ctx.fillRect(-19, -4.5, 36, 9);
     ctx.strokeStyle = er ? '#ff9aa8' : SPC; ctx.lineWidth = 1.5; ctx.strokeRect(-19, -4.5, 36, 9);
     ctx.fillStyle = er ? '#fff' : SPC; ctx.globalAlpha = .55; ctx.fillRect(-14, -1, 22, 2); ctx.globalAlpha = 1;
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(14, 0, 2.2, 0, 7); ctx.fill();
+    }
     ctx.restore();
     ctx.font = '10px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     if (er) {
@@ -1459,13 +1481,13 @@ function webSpider() {
   $('pm').onchange = () => { unitLabel(); note(''); stats(); };
   function fxState() { const o = { all: $('fxa').checked }; for (const b of sh.querySelectorAll('[data-fx]')) o[b.dataset.fx] = b.checked; return o; }
   $('xv').oninput = e => { if (e.target.id === 'spc') $('spm').value = 'custom'; autoColor(); WBC = $('wbc').value; };
-  $('xv').onchange = () => { setSize($('szs').value); autoColor(); WBC = $('wbc').value; $('fxl').classList.toggle('off', !$('fxa').checked); ui(true); if (!FX('silk')) silks.length = 0; };
+  $('xv').onchange = () => { setSize($('szs').value); STY = $('sty').value; autoColor(); WBC = $('wbc').value; $('fxl').classList.toggle('off', !$('fxa').checked); ui(true); if (!FX('silk')) silks.length = 0; };
   $('spd').onchange = () => ui(true);
   const UIKEY = 'wcSpiderUI';
   function ui(save) {
     const bx = $('bx');
-    if (save) { try { { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); u.light = bx.classList.contains('light'); u.big = bx.classList.contains('big'); u.spd = $('spd').value; u.fx = fxState(); u.sz = $('szs').value; u.spc = $('spc').value; u.spm = $('spm').value; u.wbc = $('wbc').value; localStorage.setItem(UIKEY, JSON.stringify(u)); } } catch (e) {} return; }
-    try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); bx.classList.toggle('light', !!u.light); bx.classList.toggle('big', !!u.big); if (u.spd && /^(turbo|fast|slow)$/.test(u.spd)) $('spd').value = u.spd; if (u.fx) { $('fxa').checked = u.fx.all !== false; for (const b of sh.querySelectorAll('[data-fx]')) b.checked = u.fx[b.dataset.fx] !== false; } $('fxl').classList.toggle('off', !$('fxa').checked); if (/^[sml]$/.test(u.sz || '')) $('szs').value = u.sz; setSize($('szs').value); if (/^#[0-9a-f]{6}$/i.test(u.spc || '')) { $('spc').value = u.spc; } if (u.spm === 'auto' || u.spm === 'custom') $('spm').value = u.spm; if (/^#[0-9a-f]{6}$/i.test(u.wbc || '')) $('wbc').value = u.wbc; WBC = $('wbc').value; } catch (e) {}
+    if (save) { try { { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); u.light = bx.classList.contains('light'); u.big = bx.classList.contains('big'); u.spd = $('spd').value; u.fx = fxState(); u.sz = $('szs').value; u.sty = $('sty').value; u.spc = $('spc').value; u.spm = $('spm').value; u.wbc = $('wbc').value; localStorage.setItem(UIKEY, JSON.stringify(u)); } } catch (e) {} return; }
+    try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); bx.classList.toggle('light', !!u.light); bx.classList.toggle('big', !!u.big); if (u.spd && /^(turbo|fast|slow)$/.test(u.spd)) $('spd').value = u.spd; if (u.fx) { $('fxa').checked = u.fx.all !== false; for (const b of sh.querySelectorAll('[data-fx]')) b.checked = u.fx[b.dataset.fx] !== false; } $('fxl').classList.toggle('off', !$('fxa').checked); if (/^[sml]$/.test(u.sz || '')) $('szs').value = u.sz; setSize($('szs').value); if (u.sty === 'old' || u.sty === 'new') $('sty').value = u.sty; STY = $('sty').value; if (/^#[0-9a-f]{6}$/i.test(u.spc || '')) { $('spc').value = u.spc; } if (u.spm === 'auto' || u.spm === 'custom') $('spm').value = u.spm; if (/^#[0-9a-f]{6}$/i.test(u.wbc || '')) $('wbc').value = u.wbc; WBC = $('wbc').value; } catch (e) {}
   }
   ui();
   (() => {
