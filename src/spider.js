@@ -82,7 +82,7 @@ function webSpider() {
   function bodyRows(t) {
     if (t.tagName === 'TABLE') {
       const out = [];
-      for (const b of t.tBodies) for (const r of b.rows) { const c = rowCells(r); if (c.length && !(c.length === 1 && c[0].colSpan > 1) && (t.ownerDocument !== D || r.getBoundingClientRect().height > 2)) out.push(r); }
+      for (const b of t.tBodies) for (const r of b.rows) { const c = rowCells(r); if (c.length && !(c.length === 1 && c[0].colSpan > 1) && !isHeadRow(r) && (t.ownerDocument !== D || r.getBoundingClientRect().height > 2)) out.push(r); }
       return out;
     }
     if (TB.teach && TB.teach.kind === 'repeat') return [...t.children].filter(c => sigOf(c) === TB.teach.row);
@@ -91,6 +91,8 @@ function webSpider() {
   const isHash = c => (c.match(/\d/g) || []).length >= 3 || (c.length >= 12 && /\d/.test(c) && !/[-_]/.test(c)) || /^(css|sc|jsx|emotion)-/.test(c);
   const goodCls = c => !/^(is-|active|current|hover|focus|selected|odd|even)/.test(c) && !isHash(c);
   const sigOf = e => e.tagName + '.' + [...e.classList].filter(goodCls).sort().join('.');
+  // A row made only of <th> cells is a header row, even when the page has no <thead>.
+  const isHeadRow = r => r.tagName === 'TR' && r.cells.length > 1 && [...r.cells].every(c => c.tagName === 'TH');
   const rowCells = r => {
     if (r.tagName === 'TR') return [...r.cells];
     const c = r.querySelectorAll('[role=gridcell],[role=cell]');
@@ -125,7 +127,8 @@ function webSpider() {
     if (TB.teach && TB.teach.kind === 'repeat') return [];
     const root = t.closest(ROOTS) || t;
     let ths = [];
-    if (t.tagName === 'TABLE' && t.tHead && t.tHead.rows.length) ths = [...t.tHead.rows[t.tHead.rows.length - 1].cells];
+    if (t.tagName === 'TABLE' && !(t.tHead && t.tHead.rows.length)) { const hr = [...t.rows].filter(isHeadRow); if (hr.length) ths = [...hr[hr.length - 1].cells]; }
+    if (!ths.length && t.tagName === 'TABLE' && t.tHead && t.tHead.rows.length) ths = [...t.tHead.rows[t.tHead.rows.length - 1].cells];
     if (!ths.length) {
       for (const th of root.querySelectorAll('thead')) { if (th.closest(FIXED) || !th.rows.length) continue; ths = [...th.rows[th.rows.length - 1].cells]; break; }
     }

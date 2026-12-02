@@ -171,6 +171,12 @@ await test('long feed: jump to last loaded item, then load more', async p => {
   if (Date.now() - t0 > 30000) throw new Error('too slow: ' + (Date.now() - t0) + 'ms');
 });
 
+await test('table without <thead>: header row of <th> is used as column names, not data', async p => {
+  await boot(p, '/forms1.html'); await run(p); await done(p);
+  const r = await result(p);
+  eq(r.rows.length, 32, 'rows'); eq(r.cols, ['Team Name', 'Year', 'Wins', 'Losses', 'OT Losses', 'Win %'], 'columns');
+});
+
 await test('only current page', async p => {
   await boot(p, '/ruoyi.html'); await run(p, { pm: 'none' }); await done(p);
   eq((await result(p)).rows.length, 10, 'rows');
