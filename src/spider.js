@@ -633,9 +633,15 @@ function webSpider() {
     return addVals(extract(rows));
   }
   // <div><button>Load More</button></div>: the wrapper has the same text, but only the inner button reacts to a click
+  // click anything: elements without click() (e.g. SVG) get a synthetic click event
+  function tap(el) {
+    if (typeof el.click === 'function') return el.click();
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: Wn }));
+  }
   function inner(e) {
     while (e && !/^(A|BUTTON|INPUT)$/.test(e.tagName)) {
-      const k = [...e.children].find(c => txt(c) === txt(e) || /^(A|BUTTON)$/.test(c.tagName) && txt(c));
+      // only step into ordinary page elements (an <svg> icon has no click())
+      const k = [...e.children].find(c => typeof c.click === 'function' && !/^(SVG|I|IMG|USE|PATH)$/i.test(c.tagName) && (txt(c) && txt(c) === txt(e) || /^(A|BUTTON)$/.test(c.tagName)));
       if (!k) break; e = k;
     }
     return e;
@@ -709,7 +715,7 @@ function webSpider() {
       if (!alive) return;
       readMore();
       if ((TB.rows.length > before || sc.scrollHeight > h0) && !grewAt) grewAt = performance.now();
-      if (!grewAt && !clicked && performance.now() - t0 > (jump ? 500 : 900)) { const lm = findLoadMore(); if (lm) { clicked = true; lm.click(); } }
+      if (!grewAt && !clicked && performance.now() - t0 > (jump ? 500 : 900)) { const lm = findLoadMore(); if (lm) { clicked = true; tap(lm); } }
       if (grewAt && performance.now() - grewAt > 300 && !busy()) break;
     }
     readMore();
@@ -799,7 +805,7 @@ function webSpider() {
       if (!n || isDis(n)) return finish(`没有下一页了，共 ${TB.page} 页`);
       const sig = sigDoc(d0);
       info(`隐藏窗口翻到第 ${TB.page + 1} 页…`);
-      n.click();
+      tap(n);
       await until(() => { const d = fdoc(); return d && (d !== d0 || sigDoc(d) !== sig) && docTable(d) && !busyIn(d); }, 20000);
       await new Promise(r => setTimeout(r, 250));
       const d = fdoc(), nt = docTable(d);
@@ -947,7 +953,7 @@ function webSpider() {
     save(true);
     const n = TB.next;
     n.style.outline = '2px solid #ff4fa3';
-    n.click();
+    tap(n);
     let last = null, stable = 0;
     const iv = setInterval(() => {
       if (!alive) return clearInterval(iv);

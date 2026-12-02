@@ -231,6 +231,16 @@ await test('a highlighted "...54" in the pager does not end the crawl early', as
   if (r.rows.length !== 40) throw new Error('rows ' + r.rows.length);
 });
 
+await test('next button that is only an SVG icon is clicked (no "click is not a function")', async page => {
+  const errs = []; page.on('pageerror', e => errs.push(e.message));
+  await boot(page, '/svg-next.html');
+  await run(page);
+  await done(page);
+  const r = await result(page);
+  if (errs.length) throw new Error(errs.join('; '));
+  if (r.rows.length !== 24) throw new Error('rows ' + r.rows.length);
+});
+
 await test('only current page', async p => {
   await boot(p, '/ruoyi.html'); await run(p, { pm: 'none' }); await done(p);
   eq((await result(p)).rows.length, 10, 'rows');
