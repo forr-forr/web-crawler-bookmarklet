@@ -95,7 +95,8 @@ function webSpider() {
   function bodyRows(t) {
     if (t.tagName === 'TABLE') {
       const out = [];
-      for (const b of t.tBodies) for (const r of b.rows) { const c = rowCells(r); if (c.length && !(c.length === 1 && c[0].colSpan > 1) && !isHeadRow(r) && (t.ownerDocument !== D || r.getBoundingClientRect().height > 2)) out.push(r); }
+      const td = !!t.querySelector('td');
+      for (const b of t.tBodies) for (const r of b.rows) { const c = rowCells(r); if (c.length && !(c.length === 1 && c[0].colSpan > 1) && !(td && isHeadRow(r)) && (t.ownerDocument !== D || r.getBoundingClientRect().height > 2)) out.push(r); }
       return out;
     }
     if (TB.teach && TB.teach.kind === 'repeat') return [...t.children].filter(c => sigOf(c) === TB.teach.row);
@@ -115,7 +116,7 @@ function webSpider() {
       for (const ch of el.children) {
         if (out.length >= 40) return;
         if (/^(SCRIPT|STYLE|SVG|NOSCRIPT|TEMPLATE|META|LINK|I)$/i.test(ch.tagName)) continue;
-        if (live && ch.offsetParent === null && getComputedStyle(ch).position !== 'fixed') continue;
+        if (live) { const st = getComputedStyle(ch); if (st.display === 'none' || st.visibility === 'hidden') continue; if (st.display === 'contents') { walk(ch); continue; } }
         const own = [...ch.childNodes].some(n => n.nodeType === 3 && n.data.trim());
         if (own && txt(ch)) out.push(ch); else walk(ch);
       }
@@ -140,7 +141,7 @@ function webSpider() {
     if (TB.teach && TB.teach.kind === 'repeat') return [];
     const root = t.closest(ROOTS) || t;
     let ths = [];
-    if (t.tagName === 'TABLE' && !(t.tHead && t.tHead.rows.length)) { const hr = [...t.rows].filter(isHeadRow); if (hr.length) ths = [...hr[hr.length - 1].cells]; }
+    if (t.tagName === 'TABLE' && !(t.tHead && t.tHead.rows.length) && t.querySelector('td')) { const hr = [...t.rows].filter(isHeadRow); if (hr.length) ths = [...hr[hr.length - 1].cells]; }
     if (!ths.length && t.tagName === 'TABLE' && t.tHead && t.tHead.rows.length) ths = [...t.tHead.rows[t.tHead.rows.length - 1].cells];
     if (!ths.length) {
       for (const th of root.querySelectorAll('thead')) { if (th.closest(FIXED) || !th.rows.length) continue; ths = [...th.rows[th.rows.length - 1].cells]; break; }
@@ -487,7 +488,11 @@ function webSpider() {
     const t = pickTable();
     if (!t || !TB.cols) return 0;
     const rows = bodyRows(t);
-    for (const r of rows) markRow(r);
+    if (fxOn()) {
+      // the legs touch these rows (see hit); keep only rows near the screen to stay fast
+      const near = rows.filter(r => { const b = r.getBoundingClientRect(); return b.bottom > -H * .5 && b.top < H * 1.5; });
+      TB.cells = near.map(r => rowCells(r).map((c, i) => ({ c, r, col: TB.hdr[i] || '' }))).flat();
+    } else for (const r of rows) markRow(r);
     return addVals(extract(rows));
   }
   const LOADMORE = /^(加载更多|查看更多|显示更多|更多|load more|show more|more)$/i;
@@ -515,6 +520,20 @@ function webSpider() {
     $('bx').scrollTop = 0;
   }
   function note(m) { const n = $('nt'); n.textContent = m; n.classList.toggle('on', !!m); }
+  // Scroll smoothly so the spider can walk down with the page.
+  function glide(sc, win, dist) {
+    return new Promise(res => {
+      const y0 = win ? scrollY : sc.scrollTop, dur = Math.max(350, Math.min(dist / .6, Math.max(1800, dist / 1.4))), t0 = performance.now(); let lr = t0;
+      const f = now => {
+        if (!alive) return res();
+        const u = Math.min(1, (now - t0) / dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, y = y0 + dist * e;
+        if (win) scrollTo({ top: y, behavior: 'instant' }); else sc.scrollTop = y;
+        if (now - lr > 250) { lr = now; readMore(); }
+        if (u < 1) requestAnimationFrame(f); else res();
+      };
+      requestAnimationFrame(f);
+    });
+  }
   async function scrollStep() {
     TB.phase = 'loading';
     TB.round = (TB.round || 0) + 1;
@@ -526,7 +545,8 @@ function webSpider() {
     const gap = lastRow ? lastRow.getBoundingClientRect().bottom - vbot : 0;
     const jump = gap > 60;
     const step = jump ? gap + 20 : Math.max(200, vh * .85);
-    if (win) scrollBy({ top: step, behavior: 'instant' }); else sc.scrollTop += step;
+    if (fxOn()) await glide(sc, win, step); else if (win) scrollBy({ top: step, behavior: 'instant' }); else sc.scrollTop += step;
+    if (!alive) return;
     if (jump) say(`跳到已加载的最后一条（下方还有 ${Math.round(gap)}px 已加载内容）`);
     const t0 = performance.now(); let grewAt = 0, clicked = false;
     while (performance.now() - t0 < (jump ? 900 : wasBottom ? 2000 : 3500)) {
@@ -567,7 +587,7 @@ function webSpider() {
     if (TB.page > 1 && rows.length && TB.phase !== 'scroll' && pageRepeat(vals)) { info(`第 ${TB.page} 页：${rows.length} 行，与已采数据基本相同`); return finish('翻到的页面和已采过的数据基本相同，判断已经是最后一页'); }
     const added = addVals(vals);
     TB.way = rows.map(el => ({ el, done: false }));
-    TB.cells = rows.map(r => rowCells(r).map((c, i) => ({ c, col: TB.hdr[i] || '' }))).flat();
+    TB.cells = rows.map(r => rowCells(r).map((c, i) => ({ c, r, col: TB.hdr[i] || '' }))).flat();
     TB.phase = $('spd').value === 'turbo' || !fxOn() ? 'turbo' : 'scan';
     save();
     info(`第 ${TB.page} 页：${rows.length} 行，新增 ${added} 行`);
@@ -921,21 +941,24 @@ function webSpider() {
     el.__wcTries = 0;
     return { x: Math.min(Math.max(r.left + r.width * fx, 40), W - 40) + scrollX, y: r.top + r.height / 2 + scrollY };
   }
+  const scrolling = () => TB.running && (TB.phase === 'scroll' || TB.phase === 'loading') && ($('pm').value === 'scroll' || TB.probe);
+  let lastSY = 0;
   function tableTick(dt) {
     target = null;
     if (!TB.running) return;
     if (TB.phase === 'turbo') {
-      if (FX('eat')) devour();
-      for (const w of TB.way) markRow(w.el);
+      const scr = $('pm').value === 'scroll' && fxOn();
+      if (FX('eat') && !scr) devour();
+      if (!scr) for (const w of TB.way) markRow(w.el);
       TB.way = [];
       const d = decideNext();
       if (!d) return;
       if (d === 'scroll') { TB.phase = 'scroll'; TB.t = 0; } else if (TB.next && TB.next.isConnected && fxOn()) TB.phase = 'toNext'; else { TB.phase = 'wait'; TB.t = Math.max(0, +$('gp').value || 0); }
     }
-    if (TB.phase === 'scroll') {
-      const rs = TB.table && TB.table.isConnected ? bodyRows(TB.table) : [];
-      const last = rs[rs.length - 1];
-      if (last) { const r = last.getBoundingClientRect(); target = { x: Math.min(Math.max(r.left + Math.min(r.width * .3, 360), 40), W - 40) + scrollX, y: Math.min(Math.max(r.top + r.height / 2, 60), H - 60) + scrollY }; }
+    if (scrolling()) {
+      const tr = TB.table && TB.table.isConnected ? TB.table.getBoundingClientRect() : null;
+      target = { x: (tr ? Math.min(Math.max(tr.left + Math.min(tr.width * .3, 360), 40), W - 40) : W / 2) + scrollX, y: scrollY + H * .5 };
+      if (TB.phase !== 'scroll') return;
       TB.t -= dt;
       if (TB.t <= 0) scrollStep();
       return;
@@ -1052,7 +1075,7 @@ function webSpider() {
   function hit(t, l) {
     steps++;
     let s = '';
-    if (t.cell) { s = txt(t.cell.c); l.tag = (t.cell.col || 'CELL').slice(0, 8); if (!t.cell.c.dataset.wc) { touched.push([t.cell.c, t.cell.c.getAttribute('style')]); t.cell.c.dataset.wc = '1'; t.cell.c.style.outline = '1px solid ' + l.c; t.cell.c.style.outlineOffset = '-2px'; } }
+    if (t.cell) { if (t.cell.r) markRow(t.cell.r); s = txt(t.cell.c); l.tag = (t.cell.col || 'CELL').slice(0, 8); if (!t.cell.c.dataset.wc) { touched.push([t.cell.c, t.cell.c.getAttribute('style')]); t.cell.c.dataset.wc = '1'; t.cell.c.style.outline = '1px solid ' + l.c; t.cell.c.style.outlineOffset = '-2px'; } }
     else if (t.el) { style(t.el); s = txt(t.el); l.tag = /isbn/i.test(s) ? 'ISBN' : /^[\d\s\-–.:/]+$/.test(s) && /\d/.test(s) ? 'NUM' : t.el.tagName === 'A' ? 'LINK' : t.el.tagName; }
     else if (t.word) {
       const w = t.word; s = w.text; l.tag = /\d/.test(s) ? 'NUM' : Math.random() < .2 ? 'TEXT' : null;
@@ -1075,6 +1098,8 @@ function webSpider() {
 
   function step(dt) {
     partsTick(dt); curl = TB.err && FX('err') ? 1 : 0;
+    if (mode === 'table' && scrolling() && drop <= 0) S.y += scrollY - lastSY;
+    lastSY = scrollY;
     if (performance.now() - lastScan > 500) scan();
     if (drop > 0) { drop -= dt * .9; S.y += (scrollY + H * .3 - S.y) * Math.min(1, dt * 4); S.h = Math.PI / 2; plant(); return; }
     let tx, ty, sp = 120;
@@ -1113,6 +1138,7 @@ function webSpider() {
       if (l === tl0) continue;
       if (l.t < 1) { l.t = Math.min(1, l.t + dt / st); if (l.t >= 1) { l.fx = l.to.x; l.fy = l.to.y; hit(l.to, l); } continue; }
       const [ix, iy] = ideal(l), dd = Math.hypot(l.fx - ix, l.fy - iy), [hx, hy] = hip(l), reach = Math.hypot(l.fx - hx, l.fy - hy);
+      if (reach > (L1 + L2) * 1.25) { const p = pick(ix, iy); l.fx = p.x; l.fy = p.y; l.t = 1; hit(p, l); continue; }
       if ((dd > 38 * SC && !bz[1 - l.g]) || reach > L1 + L2 - 2) { l.from = { x: l.fx, y: l.fy }; l.to = pick(ix, iy); l.t = 0; l.tag = null; bz[l.g] = 1; }
     }
   }
@@ -1279,7 +1305,7 @@ function webSpider() {
   teachLabel();
   try {
     const s = JSON.parse(sessionStorage.getItem(KEY) || 'null');
-    if (s && s.rows && s.rows.length) {
+    if (s && s.rows && s.rows.length && (!s.path || s.path === location.pathname || s.nav)) {
       if (!s.colMap) throw 0; TB.colMap = s.colMap; syncCols(); TB.pathIdx = new Map(s.paths || []); TB.pathName = s.names || []; TB.pathTag = s.tags || []; TB.knownLbl = new Set(s.lbls || []); TB.rows = s.rows; TB.page = s.page; TB.keys = keyCounts(s.rows);
       setMode('table'); preview();
       TB.frameMode = !!s.fm;
