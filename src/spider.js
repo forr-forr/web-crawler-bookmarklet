@@ -19,17 +19,16 @@ function webSpider() {
     'input{font:inherit;width:46px;background:var(--in);color:var(--fg);border:1px solid var(--bd);border-radius:5px;padding:2px 5px}label{display:inline-flex;gap:4px;align-items:center}' +
     '#tp{display:none;gap:7px;border-top:1px solid var(--ln);padding-top:7px}#tp.on{display:grid}#lg{font-size:11px;line-height:1.55;height:96px;overflow:auto;background:var(--th);border:1px solid var(--ln);border-radius:6px;padding:4px 7px}#lg div{white-space:pre-wrap;word-break:break-all}#lg i{font-style:normal;color:var(--mu);margin-right:6px}#lg .ok{color:var(--ok)}.lgh{color:var(--mu);font-size:11px;margin-bottom:-4px}.b.big #lg{height:200px}#nt{display:none;background:var(--th);border:1px solid var(--ac);border-radius:6px;padding:5px 8px;color:var(--fg)}#nt.on{display:block}' +
     'table{border-collapse:collapse;font-size:11px;width:100%}td,th{border:1px solid var(--ln);padding:2px 4px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}th{color:var(--ac);background:var(--th);position:sticky;top:0}' +
-    '#pv{overflow:auto;max-height:240px}#fxd{border:1px solid var(--ln);border-radius:6px;padding:4px 8px}#fxd summary{cursor:pointer;color:var(--mu)}#fxl.off{opacity:.4;pointer-events:none}' +
+    '#pv{overflow:auto;max-height:240px}.pg{display:none;border-top:1px solid var(--ln)}.pg.on{display:block}.kv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 2px;border-bottom:1px solid var(--ln)}.kv .s{font-size:11px}.kv input[type=number]{width:56px}#fxl.off{opacity:.4;pointer-events:none}input[type=color]{width:44px;height:26px;padding:1px 2px;cursor:pointer}' +
     '.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.st div{background:var(--th);border:1px solid var(--ln);border-radius:8px;padding:7px 6px;text-align:center}.st b{display:block;font-size:24px;line-height:1.15;color:var(--ac);font-variant-numeric:tabular-nums}.st span{font-size:11px;color:var(--mu)}.pvh{color:var(--mu);font-size:11px;margin-bottom:-4px}.w{position:relative}#rz{position:absolute;left:-7px;bottom:-7px;width:22px;height:22px;border-radius:50%;background:#3de0ff;color:#06121a;display:grid;place-items:center;font:700 13px/1 sans-serif;cursor:nesw-resize;box-shadow:0 2px 8px #0006;user-select:none;touch-action:none;z-index:2}#rz:hover{transform:scale(1.15)}' +
     '@keyframes wcp{0%,100%{box-shadow:0 0 0 0 #ffd60a00;background:var(--th)}50%{box-shadow:0 0 0 4px #ffd60a;background:#ffd60a40}}#nt.pulse{animation:wcp .7s ease-in-out 2}#nt.pulse.first{animation-iteration-count:5}' +
-    '.tabs button{font-size:13px;padding:5px 14px;font-weight:600}#fp{display:none;gap:7px;border-top:1px solid var(--ln);padding-top:7px}#fp.on{display:grid}</style>' +
-    '<div class="w"><div class="b" id="bx"><div class="r tabs"><button id="t" aria-pressed="true">采集</button><button id="fun" aria-pressed="false">娱乐</button><button id="c">清除</button><span class="sp"></span><button id="th" title="切换深色/浅色">◐</button><button id="bg" title="放大/缩小面板">⤢</button><button id="x" title="关闭 (Esc)">✕</button></div>' +
+    '.tabs button{font-size:13px;padding:5px 8px;font-weight:600}#fp{display:none;gap:7px;border-top:1px solid var(--ln);padding-top:7px}#fp.on{display:grid}</style>' +
+    '<div class="w"><div class="b" id="bx"><div class="r tabs"><button id="t" aria-pressed="true">采集</button><button id="fun" aria-pressed="false">娱乐</button><button id="c">清除</button><button id="set" aria-pressed="false">设置</button><button id="fxt" aria-pressed="false">特效</button><span class="sp"></span><button id="th" title="切换深色/浅色">◐</button><button id="bg" title="放大/缩小面板">⤢</button><button id="x" title="关闭 (Esc)">✕</button></div>' +
     '<div id="fp"><div class="r"><button id="a" aria-pressed="false">自由爬行</button><button id="f" aria-pressed="false">跟随鼠标</button></div><div class="s" id="s">crawler 已就位</div><div class="s">娱乐模式只是动画：蜘蛛会给页面元素加上特效，不采集数据。点「清除」可还原页面。</div></div>' +
+    '<div id="sv" class="pg"><div class="kv"><div><div>翻页方式</div><div class="s">自动判断一般就行，不对再手动选</div></div><select id="pm"><option value="auto">自动判断</option><option value="next">点下一页</option><option value="scroll">滚动加载</option><option value="none">只采当前页</option></select></div><div class="kv"><div><div>最多</div><div class="s">采到这么多页（或滚动次数）就停</div></div><span><input id="mp" type="number" min="1" value="50"> <span id="mpu">页</span></span></div><div class="kv"><div><div>间隔</div><div class="s">每次翻页前等一下，网站慢就调大</div></div><span><input id="gp" type="number" min="0" step="0.5" value="0.5"> 秒</span></div><div class="kv"><div><div>速度</div><div class="s">极速：读完整页立刻翻页；快速 / 观赏：逐行爬</div></div><select id="spd"><option value="turbo">极速</option><option value="fast">快速</option><option value="slow">观赏</option></select></div><div class="kv"><div><div>存链接</div><div class="s">有链接的列，额外保存一列完整网址</div></div><input type="checkbox" id="lk" checked style="width:auto"></div></div>' +
+    '<div id="xv" class="pg"><div class="kv"><div><div><b>全部特效</b></div><div class="s">关掉后蜘蛛隐藏，只采数据，速度最快</div></div><input type="checkbox" id="fxa" checked style="width:auto"></div><div class="kv"><div><div>蜘蛛大小</div><div class="s">表格很密时调小，不容易挡住内容</div></div><select id="szs"><option value="s">小</option><option value="m" selected>中</option><option value="l">大</option></select></div><div id="fxl"><div class="kv"><div><div>吞噬</div><div class="s">极速模式读完一页时，表格内容飞进蜘蛛</div></div><div class="kv"><div><div>蜘蛛颜色</div><div class="s">默认深色；深色网页可以换成浅色</div></div><input type="color" id="spc" value="#1d1d24"></div><div class="kv"><div><div>蛛网颜色</div><div class="s">结网和吐丝的颜色，默认黑色</div></div><input type="color" id="wbc" value="#000000"></div><input type="checkbox" data-fx="eat" checked style="width:auto"></div><div class="kv"><div><div>抬腿点击</div><div class="s">翻页时抬起一条前腿去点按钮</div></div><input type="checkbox" data-fx="tap" checked style="width:auto"></div><div class="kv"><div><div>吐丝标记</div><div class="s">采过的行拉一根丝连到蜘蛛身上</div></div><input type="checkbox" data-fx="silk" checked style="width:auto"></div><div class="kv"><div><div>结网收尾</div><div class="s">采完后在表格上织网，显示总数</div></div><input type="checkbox" data-fx="web" checked style="width:auto"></div><div class="kv"><div><div>吐出导出</div><div class="s">导出 / 复制时内容飞进按钮</div></div><input type="checkbox" data-fx="spit" checked style="width:auto"></div><div class="kv"><div><div>出错反应</div><div class="s">出错或遇到验证页时蜘蛛缩成一团变红</div></div><input type="checkbox" data-fx="err" checked style="width:auto"></div><div class="kv"><div><div>翻页大字</div><div class="s">翻页时在表格上方显示 PAGE N</div></div><input type="checkbox" data-fx="page" checked style="width:auto"></div><div class="kv"><div><div>行高亮</div><div class="s">采过的行标上浅蓝色</div></div><input type="checkbox" data-fx="row" checked style="width:auto"></div><div class="kv"><div><div>爬行轨迹</div><div class="s">蜘蛛走过的虚线</div></div><input type="checkbox" data-fx="trail" checked style="width:auto"></div><div class="kv"><div><div>状态标签</div><div class="s">蜘蛛旁边的状态小字</div></div><input type="checkbox" data-fx="tag" checked style="width:auto"></div></div></div>' +
     '<div id="tp"><div id="nt"></div>' +
-    '<div class="r"><label>翻页方式<select id="pm"><option value="auto">自动判断</option><option value="next">点下一页</option><option value="scroll">滚动加载</option><option value="none">只采当前页</option></select></label></div>' +
-    '<div class="r"><label>最多<input id="mp" type="number" min="1" value="50"><span id="mpu">页</span></label><label>间隔<input id="gp" type="number" min="0" step="0.5" value="0.5">秒</label><label title="极速：不逐行爬，读完整页立刻翻页（推荐）&#10;快速：逐行爬过每一行，走得快&#10;观赏：逐行爬过每一行，正常速度">速度<select id="spd"><option value="turbo">极速</option><option value="fast">快速</option><option value="slow">观赏</option></select></label><label title="有链接的列，额外保存一列完整网址"><input id="lk" type="checkbox" style="width:auto" checked>存链接</label></div>' +
     '<div class="r"><button id="go" class="p">开始</button><button id="ps">暂停</button><button id="nx" title="换一个表格">换表</button><button id="csv">导出CSV</button><button id="cp">复制</button></div><div class="r"><button id="te" title="手动指定表格和下一页按钮">教一次</button><button id="tf" title="删除这个页面的教学设置">忘记教学</button><span class="s" id="tk"></span></div>' +
-    '<details id="fxd"><summary>特效</summary><div class="r" style="margin-top:6px"><label title="关掉后蜘蛛隐藏，只采数据"><input type="checkbox" id="fxa" checked style="width:auto"><b>全部特效</b></label></div><div class="r"><label>蜘蛛大小<select id="szs"><option value="s">小</option><option value="m" selected>中</option><option value="l">大</option></select></label></div><div class="r" id="fxl"><label><input type="checkbox" data-fx="eat" checked style="width:auto">吞噬</label><label><input type="checkbox" data-fx="tap" checked style="width:auto">抬腿点击</label><label><input type="checkbox" data-fx="silk" checked style="width:auto">吐丝标记</label><label><input type="checkbox" data-fx="web" checked style="width:auto">结网收尾</label><label><input type="checkbox" data-fx="spit" checked style="width:auto">吐出导出</label><label><input type="checkbox" data-fx="err" checked style="width:auto">出错反应</label><label><input type="checkbox" data-fx="page" checked style="width:auto">翻页大字</label><label><input type="checkbox" data-fx="row" checked style="width:auto">行高亮</label><label><input type="checkbox" data-fx="trail" checked style="width:auto">爬行轨迹</label><label><input type="checkbox" data-fx="tag" checked style="width:auto">状态标签</label></div></details>' +
     '<div class="st"><div><b id="kp">0</b><span id="kpl">当前页</span></div><div><b id="kr">0</b><span>已采集（行）</span></div><div><b id="kc">0</b><span>列</span></div></div><div class="pvh">最新 10 条</div><div id="pv"></div><div class="lgh"><span>日志</span></div><div id="lg" role="log" aria-live="polite"></div></div></div><div id="rz" title="拖动调整面板大小">⤡</div></div>';
   const hl = D.createElement('div'), hlLab = D.createElement('div');
   hl.style.cssText = 'position:fixed;display:none;pointer-events:none;z-index:2147483645;border:3px solid;border-radius:6px;box-shadow:0 0 0 9999px rgba(15,23,42,.32);transition:left .08s,top .08s,width .08s,height .08s';
@@ -74,7 +73,7 @@ function webSpider() {
   const S = { x: scrollX + W * 0.5, y: scrollY - 40, vx: 0, vy: 0, h: Math.PI / 2 };
   let drop = 1;
   const dropX = S.x, trail = [];
-  let SC = 1, L1 = 52, L2 = 58, REST = 92;
+  let SC = 1, L1 = 52, L2 = 58, REST = 92, SPC = '#1d1d24', WBC = '#000000';
   const setSize = v => { SC = { s: .6, m: 1, l: 1.4 }[v] || 1; L1 = 52 * SC; L2 = 58 * SC; REST = 92 * SC; };
   const LEGS = [-.5, -1.05, -1.95, -2.6, .5, 1.05, 1.95, 2.6].map((a, i) => ({ a, g: ((i % 4) + (i < 4 ? 0 : 1)) % 2, c: NEON[i % 4], fx: 0, fy: 0, from: null, to: null, t: 1, tag: null }));
   const rot = (x, y, h) => [x * Math.cos(h) - y * Math.sin(h), x * Math.sin(h) + y * Math.cos(h)];
@@ -742,7 +741,7 @@ function webSpider() {
     if (bad && challenge()) m = '遇到了验证页面（人机验证 / 安全检查），请先手动完成验证，再点「开始」继续 · ' + m;
     tidyCols(); preview(); TB.running = false; TB.phase = 'done'; target = null; save(); info((bad ? '⚠ ' : '✓ ') + m);
     if (bad) { if (FX('err')) TB.err = { t: 0 }; }
-    else if (FX('web') && TB.rows.length) { silks.length = 0; webFx = { t: 0, n: TB.rows.length }; }
+    else if (FX('web') && TB.rows.length) { silks.length = 0; webFx = { t: 0, n: TB.rows.length, c: TB.cols ? TB.cols.length : 0, p: $('pm').value === 'scroll' ? 0 : TB.page }; }
   }
   function markRow(el) {
     if (!el.isConnected || el.dataset.wcRow) return;
@@ -835,38 +834,39 @@ function webSpider() {
     gulp = Math.max(0, gulp - dt * 1.5);
     for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; if (p.t - p.d >= .7) { parts.splice(i, 1); if (!p.out) gulp = Math.min(.45, gulp + .025); } }
     if (spitUntil && performance.now() > spitUntil) { spitUntil = 0; host.before(cv); }
-    if (webFx) { webFx.t += dt; if (webFx.t > 5.5) webFx = null; }
+    if (webFx) webFx.t += dt;
     if (TB.err) TB.err.t += dt;
   }
   function silkDraw() {
     if (!silks.length) return;
-    ctx.save(); ctx.lineWidth = .8; ctx.strokeStyle = 'rgba(225,230,245,.55)';
+    ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = WBC; ctx.globalAlpha = .6;
     for (const el of silks) {
       if (!el.isConnected) continue;
       const r = el.getBoundingClientRect(); if (r.bottom < -50 || r.top > H + 50) continue;
       const ax = Math.max(r.left + 10, 4) + scrollX, ay = r.top + r.height / 2 + scrollY, mx = (ax + S.x) / 2, my = (ay + S.y) / 2 + 18;
       ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, S.x, S.y); ctx.stroke();
-      ctx.fillStyle = 'rgba(225,230,245,.8)'; ctx.beginPath(); ctx.arc(ax, ay, 1.8, 0, 7); ctx.fill();
+      ctx.fillStyle = WBC; ctx.beginPath(); ctx.arc(ax, ay, 2, 0, 7); ctx.fill();
     }
     ctx.restore();
   }
   function webBox() {
     let l = 60, t = 60, rr = W - 60, b = H - 60;
     if (TB.table && TB.table.isConnected) { const r = TB.table.getBoundingClientRect(); l = Math.max(r.left, 10); t = Math.max(r.top, 10); rr = Math.min(r.right, W - 10); b = Math.min(r.bottom, H - 10); }
+    const pr = $('bx').getBoundingClientRect(); if (pr.left > l + 260 && pr.left < rr && pr.bottom > t) rr = pr.left - 10;
     if (rr - l < 160 || b - t < 120) { l = W / 2 - 220; rr = W / 2 + 220; t = H / 2 - 150; b = H / 2 + 150; }
     return { l: l + scrollX, t: t + scrollY, r: rr + scrollX, b: b + scrollY };
   }
   function webDraw() {
     if (!webFx) return;
     const bx = webBox(), cx = (bx.l + bx.r) / 2, cy = (bx.t + bx.b) / 2, T = webFx.t, N = 16;
-    const a = T > 4.7 ? Math.max(0, 1 - (T - 4.7) / .8) : 1;
+    const a = T > 2.2 ? .6 : 1;
     const spokes = [];
     for (let i = 0; i < N; i++) {
       const ang = i / N * Math.PI * 2 + .1, dx = Math.cos(ang), dy = Math.sin(ang);
       const s = Math.min(dx ? ((dx > 0 ? bx.r : bx.l) - cx) / dx : 1e9, dy ? ((dy > 0 ? bx.b : bx.t) - cy) / dy : 1e9);
       spokes.push([dx * s, dy * s]);
     }
-    ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = 'rgba(230,235,250,.85)'; ctx.lineWidth = 1;
+    ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = WBC; ctx.lineWidth = 1.3;
     const sp = Math.min(1, T / .6);
     for (let i = 0; i < N; i++) { const k = Math.min(1, Math.max(0, sp * N - i * .5) / (N * .5)) || (sp >= 1 ? 1 : 0); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + spokes[i][0] * k, cy + spokes[i][1] * k); ctx.stroke(); }
     // spiral rings, built outward in
@@ -879,11 +879,12 @@ function webSpider() {
     }
     ctx.stroke();
     if (T > 1.4) {
-      const k = Math.min(1, (T - 1.4) / .3), lb = `共 ${webFx.n} 行`;
-      ctx.globalAlpha = a * k; ctx.font = `700 ${Math.round(26 + 8 * k)}px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const k = Math.min(1, (T - 1.4) / .3), lb = `共 ${webFx.n} 行`, sub = `${webFx.c} 列` + (webFx.p ? ` · ${webFx.p} 页` : '');
+      ctx.globalAlpha = k; ctx.font = `700 ${Math.round(26 + 8 * k)}px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const tw = ctx.measureText(lb).width + 36;
-      ctx.fillStyle = '#0b0b0ef0'; ctx.fillRect(cx - tw / 2, cy - 30, tw, 60); ctx.strokeStyle = NEON[0]; ctx.lineWidth = 2; ctx.strokeRect(cx - tw / 2, cy - 30, tw, 60);
-      ctx.fillStyle = NEON[0]; ctx.fillText(lb, cx, cy + 1);
+      ctx.fillStyle = '#0b0b0ef0'; ctx.fillRect(cx - tw / 2, cy - 34, tw, 68); ctx.strokeStyle = NEON[0]; ctx.lineWidth = 2; ctx.strokeRect(cx - tw / 2, cy - 34, tw, 68);
+      ctx.fillStyle = NEON[0]; ctx.fillText(lb, cx, cy - 7);
+      ctx.font = `600 12px ${MONO}`; ctx.fillStyle = '#c8cce0'; ctx.fillText(sub, cx, cy + 17);
     }
     ctx.restore();
   }
@@ -1079,7 +1080,7 @@ function webSpider() {
     let tx, ty, sp = 120;
     if (mode === 'table') {
       tableTick(dt); tapTick(dt);
-      if (!target && webFx && webFx.t < 4.5) { const b = webBox(); target = { x: (b.l + b.r) / 2, y: (b.t + b.b) / 2 - 50 }; }
+      if (!target && webFx) { const b = webBox(), cx = (b.l + b.r) / 2, cy = (b.t + b.b) / 2, off = REST + 60; target = { x: cx, y: cy - off > scrollY + 30 ? cy - off : Math.min(cy + off, scrollY + H - 30) }; }
       if (!target) return move(dt, 0, 0, 0);
       tx = target.x; ty = target.y; sp = $('spd').value === 'slow' ? 230 : 520;
     } else if (mode === 'follow') { if (!mouse) return move(dt, 0, 0, 0); tx = mouse.x + scrollX; ty = mouse.y + scrollY; sp = 170; }
@@ -1130,10 +1131,10 @@ function webSpider() {
     const k1 = [hx + Math.cos(base + a) * L1, hy + Math.sin(base + a) * L1], k2 = [hx + Math.cos(base - a) * L1, hy + Math.sin(base - a) * L1];
     const kn = Math.hypot(k1[0] - S.x, k1[1] - S.y) > Math.hypot(k2[0] - S.x, k2[1] - S.y) ? k1 : k2; kn[1] -= lift * 10;
     const ex = hx + Math.cos(base) * dc, ey = hy + Math.sin(base) * dc;
-    ctx.strokeStyle = tp ? l.c : 'rgba(235,235,245,.9)'; ctx.lineWidth = tp ? 3.6 : 1.3;
-    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kn[0], kn[1]); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kn[0], kn[1]); ctx.lineTo(ex, ey);
+    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = (tp ? 6 : 4.4) * Math.max(.7, SC); ctx.stroke();
+    ctx.strokeStyle = tp ? l.c : SPC; ctx.lineWidth = (tp ? 4 : 2.6) * Math.max(.7, SC); ctx.stroke();
     if (tp && tp.ring > 0) { const k = 1 - tp.ring; ctx.strokeStyle = l.c; ctx.globalAlpha = tp.ring; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(tp.bx, tp.by, 6 + k * 26, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
-    ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = .6; ctx.stroke();
     ctx.fillStyle = l.c; ctx.beginPath(); ctx.arc(kn[0], kn[1], 3, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.arc(ex, ey, lift ? 2 : 3.2, 0, 7); ctx.fill();
     if (!lift) { ctx.strokeStyle = l.c; ctx.globalAlpha = .5; ctx.beginPath(); ctx.arc(ex, ey, 6, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
@@ -1169,7 +1170,7 @@ function webSpider() {
     for (const l of LEGS) leg(l);
     partsDraw();
     ctx.save(); ctx.translate(S.x + shake, S.y); ctx.rotate(S.h); ctx.scale(SC * (1 + gulp), SC * (1 + gulp)); if (er) ctx.scale(.85, .85);
-    ctx.fillStyle = er ? `rgba(255,${40 + 40 * Math.sin(er.t * 6)},70,1)` : '#0b0b0e'; ctx.fillRect(-13, -7, 24, 14);
+    ctx.fillStyle = er ? `rgba(255,${40 + 40 * Math.sin(er.t * 6)},70,1)` : SPC; ctx.fillRect(-13, -7, 24, 14);
     ctx.strokeStyle = er ? '#ff9aa8' : '#e8e8ec'; ctx.lineWidth = 1.4; ctx.strokeRect(-13, -7, 24, 14);
     ctx.strokeStyle = NEON[0]; ctx.strokeRect(-9, -3.5, 10, 7);
     ctx.fillStyle = NEON[1]; ctx.fillRect(7, -2, 3, 4);
@@ -1191,7 +1192,12 @@ function webSpider() {
   function loop(now) { if (!alive) return; const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); draw(); placeSpot(); raf = requestAnimationFrame(loop); }
   raf = requestAnimationFrame(loop);
 
+  function setView(v) {
+    for (const [id, pid] of [['set', 'sv'], ['fxt', 'xv']]) { $(id).setAttribute('aria-pressed', v === id); $(pid).classList.toggle('on', v === id); }
+    if (v) { $('tp').classList.remove('on'); $('fp').classList.remove('on'); $('t').setAttribute('aria-pressed', false); $('fun').setAttribute('aria-pressed', false); }
+  }
   function setMode(m) {
+    setView(null);
     mode = m; target = null;
     for (const [id, v] of [['a', 'auto'], ['f', 'follow'], ['t', 'table']]) $(id).setAttribute('aria-pressed', m === v);
     $('fun').setAttribute('aria-pressed', m !== 'table');
@@ -1213,7 +1219,9 @@ function webSpider() {
   $('a').onclick = () => setMode('auto');
   $('f').onclick = () => setMode('follow');
   $('t').onclick = () => setMode('table');
-  $('fun').onclick = () => { if (mode === 'table') setMode('auto'); };
+  $('fun').onclick = () => setMode(mode === 'table' ? 'auto' : mode);
+  $('set').onclick = () => setView('set');
+  $('fxt').onclick = () => setView('fxt');
   $('c').onclick = clear;
   $('x').onclick = stop;
   $('go').onclick = () => { if (TB.running) return; TB.err = null; webFx = null; silks.length = 0; if (TB.phase === 'done') { TB.round = 0; TB.idle = 0; } TB.running = true; note(''); if (TB.phase === 'idle' && TB.round) { TB.phase = 'scroll'; TB.t = 0; return; } if (TB.phase === 'idle' || TB.phase === 'done' || !TB.way.length) { TB.phase = 'idle'; harvest(); } };
@@ -1222,13 +1230,14 @@ function webSpider() {
   function unitLabel() { $('mpu').textContent = $('pm').value === 'scroll' ? '次' : '页'; }
   $('pm').onchange = () => { unitLabel(); note(''); stats(); };
   function fxState() { const o = { all: $('fxa').checked }; for (const b of sh.querySelectorAll('[data-fx]')) o[b.dataset.fx] = b.checked; return o; }
-  $('fxd').onchange = () => { setSize($('szs').value); $('fxl').classList.toggle('off', !$('fxa').checked); ui(true); if (!FX('silk')) silks.length = 0; };
+  $('xv').oninput = () => { SPC = $('spc').value; WBC = $('wbc').value; };
+  $('xv').onchange = () => { setSize($('szs').value); SPC = $('spc').value; WBC = $('wbc').value; $('fxl').classList.toggle('off', !$('fxa').checked); ui(true); if (!FX('silk')) silks.length = 0; };
   $('spd').onchange = () => ui(true);
   const UIKEY = 'wcSpiderUI';
   function ui(save) {
     const bx = $('bx');
-    if (save) { try { { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); u.light = bx.classList.contains('light'); u.big = bx.classList.contains('big'); u.spd = $('spd').value; u.fx = fxState(); u.sz = $('szs').value; localStorage.setItem(UIKEY, JSON.stringify(u)); } } catch (e) {} return; }
-    try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); bx.classList.toggle('light', !!u.light); bx.classList.toggle('big', !!u.big); if (u.spd && /^(turbo|fast|slow)$/.test(u.spd)) $('spd').value = u.spd; if (u.fx) { $('fxa').checked = u.fx.all !== false; for (const b of sh.querySelectorAll('[data-fx]')) b.checked = u.fx[b.dataset.fx] !== false; } $('fxl').classList.toggle('off', !$('fxa').checked); if (/^[sml]$/.test(u.sz || '')) $('szs').value = u.sz; setSize($('szs').value); } catch (e) {}
+    if (save) { try { { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); u.light = bx.classList.contains('light'); u.big = bx.classList.contains('big'); u.spd = $('spd').value; u.fx = fxState(); u.sz = $('szs').value; u.spc = $('spc').value; u.wbc = $('wbc').value; localStorage.setItem(UIKEY, JSON.stringify(u)); } } catch (e) {} return; }
+    try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); bx.classList.toggle('light', !!u.light); bx.classList.toggle('big', !!u.big); if (u.spd && /^(turbo|fast|slow)$/.test(u.spd)) $('spd').value = u.spd; if (u.fx) { $('fxa').checked = u.fx.all !== false; for (const b of sh.querySelectorAll('[data-fx]')) b.checked = u.fx[b.dataset.fx] !== false; } $('fxl').classList.toggle('off', !$('fxa').checked); if (/^[sml]$/.test(u.sz || '')) $('szs').value = u.sz; setSize($('szs').value); if (/^#[0-9a-f]{6}$/i.test(u.spc || '')) $('spc').value = u.spc; if (/^#[0-9a-f]{6}$/i.test(u.wbc || '')) $('wbc').value = u.wbc; SPC = $('spc').value; WBC = $('wbc').value; } catch (e) {}
   }
   ui();
   (() => {
