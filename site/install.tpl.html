@@ -154,7 +154,12 @@ document.addEventListener('click', async e => {
   addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
   addEventListener('pointerleave', () => { mx = my = -1e4; });
   const col = () => { const cs = getComputedStyle(document.body); return { ink: cs.color, bg: cs.backgroundColor }; };
-  const LEGS = [[-10, .9, 1.15], [-4, .45, .95], [3, .05, .85], [10, -.35, .7]]; // hip y, knee lift, foot drop
+  const LEGS = [
+    [-6, [[55, 24], [82, 30], [96, 28]]],
+    [-2, [[22, 22], [58, 26], [76, 22]]],
+    [2, [[-12, 22], [-48, 24], [-74, 22]]],
+    [6, [[-38, 24], [-70, 30], [-92, 28]]]
+  ]; // root y, [angle, length] per segment // hip y, knee lift, foot drop
   function frame(now) {
     const dt = Math.min(.04, (now - last) / 1000); last = now; t += dt;
     const sx = AX + Math.sin(ang) * len, sy = Math.cos(ang) * len;
@@ -169,29 +174,40 @@ document.addEventListener('click', async e => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     // thread
     ctx.strokeStyle = ink; ctx.globalAlpha = .45; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(AX, 0); ctx.lineTo(sx - Math.sin(ang) * 18, sy - Math.cos(ang) * 18); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(AX, 0); ctx.lineTo(sx - Math.sin(ang) * 11, sy - Math.cos(ang) * 11); ctx.lineWidth = 1.2; ctx.stroke();
     ctx.globalAlpha = 1;
     ctx.save(); ctx.translate(sx, sy); ctx.rotate(-ang);
-    // legs: spread wide while falling, tuck a little while climbing, idle twitch
-    const spread = Math.max(-.35, Math.min(.5, vlen / 500));
+    // legs: 4 per side from the front body, 3 segments each, thick at the root and thin at the tip
+    // angles in degrees from horizontal (outward), positive = up; front pairs reach up, back pairs reach down
+    const spread = Math.max(-.4, Math.min(.6, vlen / 450));
     for (let i = 0; i < 4; i++) for (const sd of [-1, 1]) {
-      const [hy, lift, drop] = LEGS[i], tw = Math.sin(t * 2.3 + i * 1.7 + (sd > 0 ? 0 : 2)) * .07;
-      const a1 = lift + spread * .6 + tw, a2 = drop - spread * .5 - tw * .6, L1 = 34 - i * 2, L2 = 42 - i * 3;
-      const hx = sd * 5, kx = hx + sd * Math.cos(a1) * L1, ky = hy - Math.sin(a1) * L1;
-      const fx = kx + sd * Math.cos(a2) * L2 * .8, fy = ky + Math.sin(a2) * L2;
-      ctx.strokeStyle = ink; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
-      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
-      ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(kx, ky, 2.3, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(fx, fy, 2.1, 0, 7); ctx.fill();
+      const [hy, segs] = LEGS[i];
+      let x = sd * 6, y = hy;
+      for (let k = 0; k < 3; k++) {
+        const [deg, L] = segs[k], tw = Math.sin(t * 2.1 + i * 1.3 + k * .7 + (sd > 0 ? 0 : 2.4)) * (k + 1) * 1.6;
+        const a = (deg * (1 - spread * .35 * (k === 0 ? 1 : .5)) + tw) * Math.PI / 180;
+        const nx = x + sd * Math.cos(a) * L, ny = y - Math.sin(a) * L;
+        ctx.strokeStyle = ink; ctx.lineCap = 'round'; ctx.lineWidth = [3.4, 2.5, 1.5][k];
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(nx, ny); ctx.stroke();
+        x = nx; y = ny;
+      }
     }
-    // body: slender, head pointing down
-    ctx.fillStyle = bg; ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
-    ctx.fillRect(-6, -20, 12, 40); ctx.strokeRect(-6, -20, 12, 40);
-    ctx.globalAlpha = .55; ctx.fillStyle = ink; ctx.fillRect(-1, -15, 2, 25); ctx.globalAlpha = 1;
-    ctx.fillStyle = '#3de0ff'; ctx.beginPath(); ctx.arc(0, 15, 2.6, 0, 7); ctx.fill();
+    // front body (head + chest)
+    ctx.fillStyle = ink;
+    ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(7, -6); ctx.lineTo(8.5, 2); ctx.lineTo(5, 9); ctx.lineTo(-5, 9); ctx.lineTo(-8.5, 2); ctx.lineTo(-7, -6); ctx.closePath(); ctx.fill();
+    // back body (abdomen), slightly pointed at the end
+    ctx.beginPath(); ctx.moveTo(0, 7);
+    ctx.bezierCurveTo(16, 8, 17, 30, 0, 44); ctx.bezierCurveTo(-17, 30, -16, 8, 0, 7); ctx.fill();
+    // red hourglass mark
+    ctx.fillStyle = '#ff2d4f';
+    ctx.beginPath(); ctx.moveTo(-4.5, 17); ctx.lineTo(4.5, 17); ctx.lineTo(0, 24); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, 25); ctx.lineTo(4.5, 32); ctx.lineTo(-4.5, 32); ctx.closePath(); ctx.fill();
+    // eyes
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(-2.4, -6, 1.1, 0, 7); ctx.arc(2.4, -6, 1.1, 0, 7); ctx.fill();
     ctx.restore();
     // tag
     ctx.font = '600 10px "JetBrains Mono",ui-monospace,monospace'; const tag = 'crawler · {{CUR}}', tw2 = ctx.measureText(tag).width + 10;
-    const lx = Math.min(W - tw2 - 2, Math.max(2, sx - tw2 / 2)), ly = sy + 62;
+    const lx = Math.min(W - tw2 - 2, Math.max(2, sx - tw2 / 2)), ly = sy + 96;
     ctx.globalAlpha = Math.min(1, len / 120); ctx.fillStyle = ink; ctx.fillRect(lx, ly, tw2, 16);
     ctx.fillStyle = bg; ctx.textBaseline = 'middle'; ctx.fillText(tag, lx + 5, ly + 8.5); ctx.globalAlpha = 1;
     requestAnimationFrame(frame);
