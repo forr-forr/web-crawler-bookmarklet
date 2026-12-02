@@ -701,19 +701,26 @@ function webSpider() {
   function press() {
     if (TB.nextUrl) return pressBg();
     if (TB.frameMode) return pressFrame();
-    const sig = signature(), t0 = performance.now();
+    // Wait for the rows themselves to change (not just the page number), then for them to settle.
+    const rowsSig = () => { const t = TB.table && TB.table.isConnected ? TB.table : pickTable(); if (!t) return ''; const rs = bodyRows(t); return rs.length ? rs.length + '|' + txt(rs[0]) + '|' + txt(rs[rs.length - 1]) : ''; };
+    const sig = rowsSig(), t0 = performance.now();
     TB.phase = 'loading';
     save(true);
     const n = TB.next;
     n.style.outline = '2px solid #ff4fa3';
     n.click();
+    let last = null, stable = 0;
     const iv = setInterval(() => {
       if (!alive) return clearInterval(iv);
-      const now = performance.now();
-      if (!busy() && signature() !== sig && now - t0 > 300) {
-        clearInterval(iv); n.style.outline = '';
-        TB.page++; setTimeout(() => { if (alive && TB.running) harvest(); else TB.phase = 'idle'; }, 250);
-      } else if (now - t0 > 12000) { clearInterval(iv); n.style.outline = ''; finish(`翻页后表格没变化，停在第 ${TB.page} 页`); }
+      const now = performance.now(), cur = rowsSig();
+      if (cur && cur !== sig && !busy() && now - t0 > 300) {
+        stable = cur === last ? stable + 1 : 0; last = cur;
+        if (stable >= 2) {
+          clearInterval(iv); n.style.outline = '';
+          TB.page++; if (alive && TB.running) harvest(); else TB.phase = 'idle';
+        }
+      } else { last = null; stable = 0; }
+      if (now - t0 > 15000 && TB.phase === 'loading') { clearInterval(iv); n.style.outline = ''; finish(`翻页后 15 秒内表格数据没有变化，停在第 ${TB.page} 页`); }
     }, 200);
   }
   function liveXY(el, fx) {

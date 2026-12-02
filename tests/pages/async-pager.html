@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>异步翻页测试</title>
+<style>body{font:14px sans-serif;padding:20px}table{border-collapse:collapse;width:800px}th,td{border:1px solid #ddd;padding:6px}.pager{margin-top:12px;display:flex;gap:6px}.pager .on{background:#36c;color:#fff}.pager span,.pager button{padding:4px 10px;border:1px solid #ccc}</style></head>
+<body><h2>转账记录（测试数据）：点下一页后页码立刻变化，数据约 1 秒后才返回，共 116 条</h2>
+<table><thead><tr><th>哈希</th><th>区块</th><th>时间</th><th>发送方</th><th>接收方</th><th>金额</th><th>代币</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="pager" id="pg"></div>
+<script>const N=116,PER=50,P=Math.ceil(N/PER);let page=1;
+const h=i=>'0x'+((i*2654435761)>>>0).toString(16).padStart(8,'0')+'…'+(i*97%997).toString(16);
+const rows=Array.from({length:N},(_,i)=>[h(i+1),'88510009','12 秒前','T'+(i%9)+'xA…b'+(i%7),'T'+(i%5)+'yQ…c'+(i%3),(i*13.37%500).toFixed(2),'USDT']);
+function pager(){document.getElementById('pg').innerHTML=Array.from({length:P},(_,i)=>`<span class="${i+1===page?'on':''}">${i+1}</span>`).join('')+`<button id="nx" ${page>=P?'disabled':''}>下一页</button>`;document.getElementById('nx').onclick=go}
+function data(){document.getElementById('tb').innerHTML=rows.slice((page-1)*PER,page*PER).map(r=>'<tr>'+r.map(v=>`<td>${v}</td>`).join('')+'</tr>').join('')}
+function go(){if(page>=P)return;page++;pager();setTimeout(()=>{document.getElementById('tb').innerHTML='<tr><td colspan="7">加载中…</td></tr>';setTimeout(data,500)},500)}
+pager();data();</script></body></html>
