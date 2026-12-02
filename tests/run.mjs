@@ -188,6 +188,18 @@ await test('transfers in one block: similar rows and identical rows are all kept
   eq((await result(p)).rows.length, 80, 'rows');
 });
 
+await test('book cards: titles with a colon are not labels, cut-off titles use the full title', async page => {
+  await boot(page, '/books.html');
+  await run(page, { pm: 'none' });
+  await done(page);
+  const r = await result(page);
+  if (r.rows.length !== 12) throw new Error('rows ' + r.rows.length);
+  const flat = r.rows.map(x => x.join('|')).join('\n');
+  for (const want of ['Zorn: Night Garden, Volume 1 (Zorn: Night Garden #1)', 'Paper Lanterns (The Lantern Saga #2)', 'Owl: The Long Watch', 'Kite: Wind Atlas (Kite #3)'])
+    if (!flat.includes(want)) throw new Error('missing title ' + want + ' in ' + JSON.stringify(r.cols));
+  if (r.cols.some(c => /^(Zorn|Kite|Owl)$/.test(c))) throw new Error('title prefix became a column: ' + r.cols.join(','));
+});
+
 await test('only current page', async p => {
   await boot(p, '/ruoyi.html'); await run(p, { pm: 'none' }); await done(p);
   eq((await result(p)).rows.length, 10, 'rows');

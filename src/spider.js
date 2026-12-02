@@ -300,7 +300,7 @@ function webSpider() {
     if (!h || (h[0] === '#' && h[1] !== '/' && h[1] !== '!') || /^(javascript|mailto|tel):/i.test(h)) return '';
     try { return new URL(h, TB.base || location.href).href; } catch (e) { return ''; }
   }
-  const rowData = r => { const cs = rowCells(r); return { t: cs.map(txt), u: cs.map(c => urlOf(c, r)) }; };
+  const rowData = r => { const cs = rowCells(r); return { t: cs.map(c => full(c, r)), u: cs.map(c => urlOf(c, r)) }; };
   function gridRows(rows) {
     const out = [], carry = [];
     for (const r of rows) {
@@ -334,18 +334,30 @@ function webSpider() {
     for (let e = leaf; e && e !== row; e = e.parentElement) { const c = [...e.classList].find(c => /^[a-z][\w-]{1,24}$/i.test(c) && goodCls(c) && !GENERIC.test(c) && !/^(is-|el-|ant-|van-|ivu-|t-|n-|arco-)/.test(c)); if (c) return c; }
     return '';
   }
+  // "Alice in Wonderland (Alice's ..." -> full text from title="" when the shown text is cut off
+  function full(el, r) {
+    const s = txt(el);
+    if (!/(\.\.\.|…)$/.test(s)) return s;
+    const head = s.replace(/\s*(\.\.\.|…)$/, '');
+    for (let e = el; e && e !== r.parentElement; e = e.parentElement) {
+      const t = (e.getAttribute('title') || '').trim();
+      if (t.length > head.length && t.startsWith(head.slice(0, 12))) return t;
+    }
+    const d = el.querySelector('[title]'), t = d && (d.getAttribute('title') || '').trim();
+    return t && t.length > head.length && t.startsWith(head.slice(0, 12)) ? t : s;
+  }
   function repeatData(r) {
     const t = [], u = [], seen = {}, ordList = [];
     let ord = 0;
     for (const leaf of rowCells(r)) {
-      const lm0 = txt(leaf).match(LBL), lm = lm0 && useLbl(lm0[1]) ? lm0 : null;
+      const lm0 = !leaf.closest('a,h1,h2,h3,h4,h5,h6') && txt(leaf).match(LBL), lm = lm0 && useLbl(lm0[1]) ? lm0 : null;
       let p = lm ? 'label:' + lm[1] : relPath(leaf, r);
       seen[p] = (seen[p] || 0) + 1;
       if (seen[p] > 1) p += '#' + seen[p];
       let i = TB.pathIdx.get(p);
       if (i == null) { i = TB.pathIdx.size; TB.pathIdx.set(p, i); TB.pathName[i] = lm ? lm[1] : leafName(leaf, r); TB.pathTag[i] = leaf.tagName; TB.pathPos[i] = [0, 0]; }
       TB.pathPos[i][0] += ord++; TB.pathPos[i][1]++; if (!ordList.includes(i)) ordList.push(i);
-      t[i] = (t[i] ? t[i] + ' ' : '') + txt(leaf);
+      t[i] = (t[i] ? t[i] + ' ' : '') + full(leaf, r);
       u[i] = u[i] || urlOf(leaf, r);
     }
     ordList.forEach((a, x) => { for (const b of ordList.slice(x + 1)) TB.pre[a + '>' + b] = (TB.pre[a + '>' + b] || 0) + 1; });
@@ -356,7 +368,8 @@ function webSpider() {
     if (TB.teach && TB.teach.kind === 'repeat') {
       const cnt = {};
       for (const r of rows) { const seenL = new Set(); for (const leaf of rowCells(r)) { const m = txt(leaf).match(LBL); if (m) seenL.add(m[1]); } for (const l of seenL) cnt[l] = (cnt[l] || 0) + 1; }
-      useLbl = l => { if (TB.knownLbl.has(l)) return true; if (l.length <= 6 && !/[\s,，。.!！?？#@]/.test(l)) { TB.knownLbl.add(l); return true; } return false; };
+      const need = Math.max(2, Math.ceil(rows.length * .2));
+      useLbl = l => { if (TB.knownLbl.has(l)) return true; if (l.length <= 6 && !/[\s,，。.!！?？#@]/.test(l) && (cnt[l] || 0) >= need) { TB.knownLbl.add(l); return true; } return false; };
       return rows.map(repeatData);
     }
     if (rows[0] && rows[0].tagName === 'TR') return gridRows(rows);
