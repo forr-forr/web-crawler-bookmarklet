@@ -29,7 +29,7 @@ function webSpider() {
     '<div class="r"><label>翻页方式<select id="pm"><option value="auto">自动判断</option><option value="next">点下一页</option><option value="scroll">滚动加载</option><option value="none">只采当前页</option></select></label></div>' +
     '<div class="r"><label>最多<input id="mp" type="number" min="1" value="50"><span id="mpu">页</span></label><label>间隔<input id="gp" type="number" min="0" step="0.5" value="0.5">秒</label><label title="极速：不逐行爬，读完整页立刻翻页（推荐）&#10;快速：逐行爬过每一行，走得快&#10;观赏：逐行爬过每一行，正常速度">速度<select id="spd"><option value="turbo">极速</option><option value="fast">快速</option><option value="slow">观赏</option></select></label><label title="有链接的列，额外保存一列完整网址"><input id="lk" type="checkbox" style="width:auto" checked>存链接</label></div>' +
     '<div class="r"><button id="go" class="p">开始</button><button id="ps">暂停</button><button id="nx" title="换一个表格">换表</button><button id="csv">导出CSV</button><button id="cp">复制</button></div><div class="r"><button id="te" title="手动指定表格和下一页按钮">教一次</button><button id="tf" title="删除这个页面的教学设置">忘记教学</button><span class="s" id="tk"></span></div>' +
-    '<details id="fxd"><summary>特效</summary><div class="r" style="margin-top:6px"><label title="关掉后蜘蛛隐藏，只采数据"><input type="checkbox" id="fxa" checked style="width:auto"><b>全部特效</b></label></div><div class="r" id="fxl"><label><input type="checkbox" data-fx="eat" checked style="width:auto">吞噬</label><label><input type="checkbox" data-fx="tap" checked style="width:auto">抬腿点击</label><label><input type="checkbox" data-fx="silk" checked style="width:auto">吐丝标记</label><label><input type="checkbox" data-fx="web" checked style="width:auto">结网收尾</label><label><input type="checkbox" data-fx="spit" checked style="width:auto">吐出导出</label><label><input type="checkbox" data-fx="err" checked style="width:auto">出错反应</label><label><input type="checkbox" data-fx="page" checked style="width:auto">翻页大字</label><label><input type="checkbox" data-fx="row" checked style="width:auto">行高亮</label><label><input type="checkbox" data-fx="trail" checked style="width:auto">爬行轨迹</label><label><input type="checkbox" data-fx="tag" checked style="width:auto">状态标签</label></div></details>' +
+    '<details id="fxd"><summary>特效</summary><div class="r" style="margin-top:6px"><label title="关掉后蜘蛛隐藏，只采数据"><input type="checkbox" id="fxa" checked style="width:auto"><b>全部特效</b></label></div><div class="r"><label>蜘蛛大小<select id="szs"><option value="s">小</option><option value="m" selected>中</option><option value="l">大</option></select></label></div><div class="r" id="fxl"><label><input type="checkbox" data-fx="eat" checked style="width:auto">吞噬</label><label><input type="checkbox" data-fx="tap" checked style="width:auto">抬腿点击</label><label><input type="checkbox" data-fx="silk" checked style="width:auto">吐丝标记</label><label><input type="checkbox" data-fx="web" checked style="width:auto">结网收尾</label><label><input type="checkbox" data-fx="spit" checked style="width:auto">吐出导出</label><label><input type="checkbox" data-fx="err" checked style="width:auto">出错反应</label><label><input type="checkbox" data-fx="page" checked style="width:auto">翻页大字</label><label><input type="checkbox" data-fx="row" checked style="width:auto">行高亮</label><label><input type="checkbox" data-fx="trail" checked style="width:auto">爬行轨迹</label><label><input type="checkbox" data-fx="tag" checked style="width:auto">状态标签</label></div></details>' +
     '<div class="st"><div><b id="kp">0</b><span id="kpl">当前页</span></div><div><b id="kr">0</b><span>已采集（行）</span></div><div><b id="kc">0</b><span>列</span></div></div><div class="pvh">最新 10 条</div><div id="pv"></div><div class="lgh"><span>日志</span></div><div id="lg" role="log" aria-live="polite"></div></div></div><div id="rz" title="拖动调整面板大小">⤡</div></div>';
   const hl = D.createElement('div'), hlLab = D.createElement('div');
   hl.style.cssText = 'position:fixed;display:none;pointer-events:none;z-index:2147483645;border:3px solid;border-radius:6px;box-shadow:0 0 0 9999px rgba(15,23,42,.32);transition:left .08s,top .08s,width .08s,height .08s';
@@ -73,11 +73,13 @@ function webSpider() {
   const touched = [];
   const S = { x: scrollX + W * 0.5, y: scrollY - 40, vx: 0, vy: 0, h: Math.PI / 2 };
   let drop = 1;
-  const dropX = S.x, L1 = 52, L2 = 58, REST = 92, trail = [];
+  const dropX = S.x, trail = [];
+  let SC = 1, L1 = 52, L2 = 58, REST = 92;
+  const setSize = v => { SC = { s: .6, m: 1, l: 1.4 }[v] || 1; L1 = 52 * SC; L2 = 58 * SC; REST = 92 * SC; };
   const LEGS = [-.5, -1.05, -1.95, -2.6, .5, 1.05, 1.95, 2.6].map((a, i) => ({ a, g: ((i % 4) + (i < 4 ? 0 : 1)) % 2, c: NEON[i % 4], fx: 0, fy: 0, from: null, to: null, t: 1, tag: null }));
   const rot = (x, y, h) => [x * Math.cos(h) - y * Math.sin(h), x * Math.sin(h) + y * Math.cos(h)];
   const ideal = l => { const rs = curl ? REST * .45 : REST, [ox, oy] = rot(Math.cos(l.a) * rs, Math.sin(l.a) * rs, S.h); return [S.x + ox + S.vx * .2, S.y + oy + S.vy * .2]; };
-  const hip = l => { const [ox, oy] = rot(Math.cos(l.a) * 7, Math.sin(l.a) * 4, S.h); return [S.x + ox, S.y + oy]; };
+  const hip = l => { const [ox, oy] = rot(Math.cos(l.a) * 7 * SC, Math.sin(l.a) * 4 * SC, S.h); return [S.x + ox, S.y + oy]; };
   const plant = () => { for (const l of LEGS) { [l.fx, l.fy] = ideal(l); l.t = 1; l.tag = null; } };
   let curl = 0;
   plant();
@@ -954,8 +956,8 @@ function webSpider() {
       // Stop a leg's length away from the button instead of standing on it.
       let dx = S.x - p.x, dy = S.y - p.y; const d = Math.hypot(dx, dy) || 1;
       if (d < 30) { dx = 0; dy = -1; } else { dx /= d; dy /= d; }
-      target = { x: p.x + dx * TAPR, y: p.y + dy * TAPR };
-      if (Math.hypot(target.x - S.x, target.y - S.y) < 16 || d < TAPR + 4) {
+      target = { x: p.x + dx * TAPR * SC, y: p.y + dy * TAPR * SC };
+      if (Math.hypot(target.x - S.x, target.y - S.y) < 16 || d < TAPR * SC + 4) {
         TB.tap = { ox: S.x - p.x, oy: S.y - p.y, t: 0, leg: null, ring: 0, off: !FX('tap') };
         TB.phase = 'wait'; TB.t = Math.max(TAPDOWN, +$('gp').value || 0);
       }
@@ -1110,7 +1112,7 @@ function webSpider() {
       if (l === tl0) continue;
       if (l.t < 1) { l.t = Math.min(1, l.t + dt / st); if (l.t >= 1) { l.fx = l.to.x; l.fy = l.to.y; hit(l.to, l); } continue; }
       const [ix, iy] = ideal(l), dd = Math.hypot(l.fx - ix, l.fy - iy), [hx, hy] = hip(l), reach = Math.hypot(l.fx - hx, l.fy - hy);
-      if ((dd > 38 && !bz[1 - l.g]) || reach > L1 + L2 - 2) { l.from = { x: l.fx, y: l.fy }; l.to = pick(ix, iy); l.t = 0; l.tag = null; bz[l.g] = 1; }
+      if ((dd > 38 * SC && !bz[1 - l.g]) || reach > L1 + L2 - 2) { l.from = { x: l.fx, y: l.fy }; l.to = pick(ix, iy); l.t = 0; l.tag = null; bz[l.g] = 1; }
     }
   }
 
@@ -1166,7 +1168,7 @@ function webSpider() {
     const er = TB.err && FX('err') ? TB.err : null, shake = er ? Math.sin(er.t * 40) * 1.6 : 0;
     for (const l of LEGS) leg(l);
     partsDraw();
-    ctx.save(); ctx.translate(S.x + shake, S.y); ctx.rotate(S.h); if (gulp) ctx.scale(1 + gulp, 1 + gulp); if (er) ctx.scale(.85, .85);
+    ctx.save(); ctx.translate(S.x + shake, S.y); ctx.rotate(S.h); ctx.scale(SC * (1 + gulp), SC * (1 + gulp)); if (er) ctx.scale(.85, .85);
     ctx.fillStyle = er ? `rgba(255,${40 + 40 * Math.sin(er.t * 6)},70,1)` : '#0b0b0e'; ctx.fillRect(-13, -7, 24, 14);
     ctx.strokeStyle = er ? '#ff9aa8' : '#e8e8ec'; ctx.lineWidth = 1.4; ctx.strokeRect(-13, -7, 24, 14);
     ctx.strokeStyle = NEON[0]; ctx.strokeRect(-9, -3.5, 10, 7);
@@ -1220,13 +1222,13 @@ function webSpider() {
   function unitLabel() { $('mpu').textContent = $('pm').value === 'scroll' ? '次' : '页'; }
   $('pm').onchange = () => { unitLabel(); note(''); stats(); };
   function fxState() { const o = { all: $('fxa').checked }; for (const b of sh.querySelectorAll('[data-fx]')) o[b.dataset.fx] = b.checked; return o; }
-  $('fxd').onchange = () => { $('fxl').classList.toggle('off', !$('fxa').checked); ui(true); if (!FX('silk')) silks.length = 0; };
+  $('fxd').onchange = () => { setSize($('szs').value); $('fxl').classList.toggle('off', !$('fxa').checked); ui(true); if (!FX('silk')) silks.length = 0; };
   $('spd').onchange = () => ui(true);
   const UIKEY = 'wcSpiderUI';
   function ui(save) {
     const bx = $('bx');
-    if (save) { try { { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); u.light = bx.classList.contains('light'); u.big = bx.classList.contains('big'); u.spd = $('spd').value; u.fx = fxState(); localStorage.setItem(UIKEY, JSON.stringify(u)); } } catch (e) {} return; }
-    try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); bx.classList.toggle('light', !!u.light); bx.classList.toggle('big', !!u.big); if (u.spd && /^(turbo|fast|slow)$/.test(u.spd)) $('spd').value = u.spd; if (u.fx) { $('fxa').checked = u.fx.all !== false; for (const b of sh.querySelectorAll('[data-fx]')) b.checked = u.fx[b.dataset.fx] !== false; } $('fxl').classList.toggle('off', !$('fxa').checked); } catch (e) {}
+    if (save) { try { { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); u.light = bx.classList.contains('light'); u.big = bx.classList.contains('big'); u.spd = $('spd').value; u.fx = fxState(); u.sz = $('szs').value; localStorage.setItem(UIKEY, JSON.stringify(u)); } } catch (e) {} return; }
+    try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); bx.classList.toggle('light', !!u.light); bx.classList.toggle('big', !!u.big); if (u.spd && /^(turbo|fast|slow)$/.test(u.spd)) $('spd').value = u.spd; if (u.fx) { $('fxa').checked = u.fx.all !== false; for (const b of sh.querySelectorAll('[data-fx]')) b.checked = u.fx[b.dataset.fx] !== false; } $('fxl').classList.toggle('off', !$('fxa').checked); if (/^[sml]$/.test(u.sz || '')) $('szs').value = u.sz; setSize($('szs').value); } catch (e) {}
   }
   ui();
   (() => {
