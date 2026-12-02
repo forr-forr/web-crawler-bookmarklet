@@ -756,15 +756,55 @@ function webSpider() {
     if (was < TAPDOWN && tp.t >= TAPDOWN) tp.ring = 1;
     if (tp.ring > 0) tp.ring = Math.max(0, tp.ring - dt * 2.2);
   }
+  const parts = []; let gulp = 0;
+  function devour() {
+    // every visible cell's text flies into the spider
+    let n = 0;
+    for (const { c } of TB.cells) {
+      if (n >= 260) break;
+      if (!c || !c.isConnected) continue;
+      const r = c.getBoundingClientRect();
+      if (r.width < 2 || r.bottom < -80 || r.top > H + 80) continue;
+      const t = txt(c); if (!t) continue;
+      parts.push({ x: r.left + r.width / 2 + scrollX, y: r.top + r.height / 2 + scrollY, s: t.length > 12 ? t.slice(0, 11) + '…' : t, d: Math.random() * .3 + (n % 50) * .006, t: 0, c: NEON[n % 4], w: (Math.random() - .5) * 60 });
+      n++;
+    }
+  }
+  function partsTick(dt) {
+    gulp = Math.max(0, gulp - dt * 1.5);
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; if (p.t - p.d >= .7) { parts.splice(i, 1); gulp = Math.min(.45, gulp + .025); } }
+  }
+  function partsDraw() {
+    if (!parts.length) return;
+    ctx.font = '600 11px ' + MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const p of parts) {
+      const u = Math.min(1, Math.max(0, (p.t - p.d) / .7)), e = u * u * u, side = Math.sin(Math.PI * u) * p.w;
+      const dx = S.x - p.x, dy = S.y - p.y, dl = Math.hypot(dx, dy) || 1;
+      const x = p.x + dx * e - dy / dl * side, y = p.y + dy * e + dx / dl * side, k = 1 - .75 * e;
+      ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.globalAlpha = .35 + .65 * (1 - u * u);
+      const tw = ctx.measureText(p.s).width + 8;
+      ctx.fillStyle = '#0b0b0ee6'; ctx.fillRect(-tw / 2, -8, tw, 16); ctx.strokeStyle = p.c; ctx.lineWidth = 1; ctx.strokeRect(-tw / 2, -8, tw, 16);
+      ctx.fillStyle = p.c; ctx.fillText(p.s, 0, 0); ctx.restore();
+    }
+  }
+  let lastAutoScroll = 0;
   function liveXY(el, fx) {
     const r = el.getBoundingClientRect();
-    if ((r.bottom < 40 || r.top > H - 40) && !el.__wcScrolled) { el.__wcScrolled = 1; el.scrollIntoView({ block: 'center', behavior: 'instant' }); return null; }
+    if (r.bottom < 40 || r.top > H - 40) {
+      // off screen (e.g. above, after the site jumped to the top, or rows reused on a new page): bring it back into view
+      const now = performance.now();
+      if ((el.__wcTries || 0) < 3) { if (now - lastAutoScroll > 400) { lastAutoScroll = now; el.__wcTries = (el.__wcTries || 0) + 1; el.scrollIntoView({ block: 'center', behavior: 'instant' }); } return null; }
+      // can't be scrolled into view: just walk to the nearest edge and carry on
+      return { x: Math.min(Math.max(r.left + r.width * fx, 40), W - 40) + scrollX, y: Math.min(Math.max(r.top + r.height / 2, 40), H - 40) + scrollY };
+    }
+    el.__wcTries = 0;
     return { x: Math.min(Math.max(r.left + r.width * fx, 40), W - 40) + scrollX, y: r.top + r.height / 2 + scrollY };
   }
   function tableTick(dt) {
     target = null;
     if (!TB.running) return;
     if (TB.phase === 'turbo') {
+      devour();
       for (const w of TB.way) markRow(w.el);
       TB.way = [];
       const d = decideNext();
@@ -913,6 +953,7 @@ function webSpider() {
   }
 
   function step(dt) {
+    partsTick(dt);
     if (performance.now() - lastScan > 500) scan();
     if (drop > 0) { drop -= dt * .9; S.y += (scrollY + H * .3 - S.y) * Math.min(1, dt * 4); S.h = Math.PI / 2; plant(); return; }
     let tx, ty, sp = 120;
@@ -1000,7 +1041,8 @@ function webSpider() {
       TB.fx.t -= 1 / 50;
     }
     for (const l of LEGS) leg(l);
-    ctx.save(); ctx.translate(S.x, S.y); ctx.rotate(S.h);
+    partsDraw();
+    ctx.save(); ctx.translate(S.x, S.y); ctx.rotate(S.h); if (gulp) ctx.scale(1 + gulp, 1 + gulp);
     ctx.fillStyle = '#0b0b0e'; ctx.fillRect(-13, -7, 24, 14);
     ctx.strokeStyle = '#e8e8ec'; ctx.lineWidth = 1.4; ctx.strokeRect(-13, -7, 24, 14);
     ctx.strokeStyle = NEON[0]; ctx.strokeRect(-9, -3.5, 10, 7);
