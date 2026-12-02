@@ -118,7 +118,7 @@ function webSpider() {
       for (const b of t.tBodies) for (const r of b.rows) { const c = rowCells(r); if (c.length && !(c.length === 1 && c[0].colSpan > 1) && !(td && isHeadRow(r)) && (t.ownerDocument !== D || r.getBoundingClientRect().height > 2)) out.push(r); }
       return out;
     }
-    if (TB.teach && TB.teach.kind === 'repeat') return [...t.children].filter(c => sigOf(c) === TB.teach.row);
+    if (TB.teach && TB.teach.kind === 'repeat') { const a = [...t.children].filter(c => sigOf(c) === TB.teach.row); return TB.teach.sub ? a.flatMap(c => [...c.children].filter(x => sigOf(x) === TB.teach.sub)) : a; }
     return [...t.querySelectorAll('[role=row]')].filter(r => r.querySelector('[role=gridcell],[role=cell]'));
   }
   const isHash = c => (c.match(/\d/g) || []).length >= 3 || (c.length >= 12 && /\d/.test(c) && !/[-_]/.test(c)) || /^(css|sc|jsx|emotion)-/.test(c);
@@ -202,7 +202,7 @@ function webSpider() {
     if (!TB.tables.length) {
       const r = findRepeat();
       if (!r) return null;
-      TB.teach = { kind: 'repeat', table: cssPath(r.p), row: r.k, auto: true };
+      TB.teach = { kind: 'repeat', table: cssPath(r.p), row: r.k, sub: r.sub || '', auto: true };
       teachLabel();
       const t = D.querySelector(TB.teach.table);
       TB.tables = t ? [t] : [];
@@ -238,7 +238,17 @@ function webSpider() {
         const leaves = lfs.reduce((x, y) => x + y, 0) / a.length;
         let sc = a.length * Math.min(tl, 200) * (1 + leaves / 4);
         if (p.matches('[role=list],ul,ol,tbody') || a[0].matches('[role=listitem],li,article')) sc *= 2;
-        if (!best || sc > best.sc) best = { p, k, sc };
+        sc *= a.length >= 10 ? 1.5 : a.length <= 4 ? .6 : 1;
+        if (p.closest('aside,[class*=sidebar],[class*=side-bar],[class*=col_right],[class*=col-right],[class*=right_side],[class*=rightbar]')) sc *= .3;
+        // items that are only wrappers around several small same-shaped entries (a grid of links): use the entries as rows
+        let sub = '';
+        const kids = a.map(c => [...c.children]);
+        if (kids.every(k => k.length >= 1) && kids.filter(k => k.length >= 2).length >= a.length * .8) {
+          const s0 = sigOf(kids[0][0]);
+          const fl = kids.flat();
+          if (fl.length >= a.length * 3 && kids.every(k => k.every(x => sigOf(x) === s0)) && fl.every(x => x.querySelectorAll('*').length <= 4 && txt(x).length <= 30 && (x.tagName === 'LI' || x.querySelector('a[href]') || x.matches('a[href]')))) sub = s0;
+        }
+        if (!best || sc > best.sc) best = { p, k, sc, sub };
       }
     }
     return best;
@@ -271,6 +281,7 @@ function webSpider() {
     if (!c.length) c = [...root.querySelectorAll('a,button,li,span')].filter(e => e.children.length <= 1 && /^(下一页|下页|后一页|next|next page|next ›|›|»|>|→|▶|►|▸|❯|〉|>>|加载更多|查看更多|显示更多|更多|load more|show more|more)$/i.test(txt(e)));
     c = c.filter(e => !mine(e) && (!live || vis(e)));
     if (!c.length) return null;
+    c = c.map(inner);
     if (!live) return c[0];
     const score = e => { const r = e.getBoundingClientRect(); return Math.abs(r.top - tr.bottom) + Math.abs(r.left - (tr.left + tr.width / 2)) * .2 + (r.top < tr.bottom - 5 ? 2000 : 0); };
     c.sort((a, b) => score(a) - score(b));
@@ -348,7 +359,7 @@ function webSpider() {
     if (isDis(n)) { finish(`没有下一页了，共 ${TB.page} 页`); return false; }
     const lh = lastHint(n);
     if (lh) { finish(lh); return false; }
-    if (LOADMORE.test(txt(n)) && !TB.doc && TB.teach?.kind !== 'table') { $('pm').value = 'scroll'; unitLabel(); note('发现「加载更多」：改用滚动方式采集（需要时会自动点它），这样虚拟列表也不会漏'); TB.round = 0; return 'scroll'; }
+    if (LOADMORE.test(txt(n)) && !TB.doc && TB.teach?.kind !== 'table') { $('pm').value = 'scroll'; unitLabel(); note('发现「加载更多」：改用滚动方式采集（需要时会自动点它），这样虚拟列表也不会漏'); TB.lm = inner(n); TB.round = 0; return 'scroll'; }
     const a = n.closest('a');
     const reloady = (n.type === 'submit' && n.form) || (a && /^javascript:.*(__doPostBack|submit)/i.test(a.getAttribute('href') || '')) || /__doPostBack|\.submit\(|location\.(reload|href)/.test((n.getAttribute('onclick') || '') + (a ? a.getAttribute('onclick') || '' : ''));
     if (reloady) TB.frameMode = true;
@@ -620,8 +631,23 @@ function webSpider() {
     } else for (const r of rows) markRow(r);
     return addVals(extract(rows));
   }
+  // <div><button>Load More</button></div>: the wrapper has the same text, but only the inner button reacts to a click
+  function inner(e) {
+    while (e && !/^(A|BUTTON|INPUT)$/.test(e.tagName)) {
+      const k = [...e.children].find(c => txt(c) === txt(e) || /^(A|BUTTON)$/.test(c.tagName) && txt(c));
+      if (!k) break; e = k;
+    }
+    return e;
+  }
   const LOADMORE = /^(加载更多|查看更多|显示更多|更多|load more|show more|more)$/i;
-  const findLoadMore = () => [...D.querySelectorAll('button,a,span,div,li')].find(e => e.children.length <= 1 && LOADMORE.test(txt(e)) && !mine(e) && vis(e) && !isDis(e));
+  const findLoadMore = () => {
+    if (TB.lm && TB.lm.isConnected && vis(TB.lm) && !isDis(TB.lm)) return TB.lm;
+    const c = [...D.querySelectorAll('button,a,span,div,li')].filter(e => e.children.length <= 1 && LOADMORE.test(txt(e)) && !mine(e) && vis(e) && !isDis(e)).map(inner);
+    // the one closest below the list
+    const tb = TB.table && TB.table.isConnected ? TB.table.getBoundingClientRect().bottom : 0;
+    c.sort((a, b) => Math.abs(a.getBoundingClientRect().top - tb) - Math.abs(b.getBoundingClientRect().top - tb));
+    return c[0];
+  };
   function scroller() {
     for (let e = TB.table; e && e !== D.body && e !== D.documentElement; e = e.parentElement) {
       const st = getComputedStyle(e);
@@ -682,7 +708,7 @@ function webSpider() {
       if (!alive) return;
       readMore();
       if ((TB.rows.length > before || sc.scrollHeight > h0) && !grewAt) grewAt = performance.now();
-      if (!grewAt && !clicked && performance.now() - t0 > 900) { const lm = findLoadMore(); if (lm) { clicked = true; lm.click(); } }
+      if (!grewAt && !clicked && performance.now() - t0 > (jump ? 500 : 900)) { const lm = findLoadMore(); if (lm) { clicked = true; lm.click(); } }
       if (grewAt && performance.now() - grewAt > 300 && !busy()) break;
     }
     readMore();
@@ -1404,7 +1430,7 @@ function webSpider() {
   const onResize = () => { size(); scan(); };
   function restoreStyles() { for (const [el, s] of touched) { if (s == null) el.removeAttribute('style'); else el.setAttribute('style', s); delete el.dataset.wc; delete el.dataset.wcRow; } touched.length = 0; grabbed = 0; }
   function clear() {
-    TB.pg0 = null; TB.err = null; webFx = null; silks.length = 0; parts.length = 0;
+    TB.pg0 = null; TB.lm = null; TB.err = null; webFx = null; silks.length = 0; parts.length = 0;
     restoreStyles(); trail.length = 0; scan();
     if (mode === 'table') { TB.running = false; resetCols(); TB.rows = []; TB.keys = new Map(); TB.page = 1; TB.phase = 'idle'; TB.way = []; TB.cells = []; TB.doc = TB.base = TB.nextUrl = null; TB.frameMode = false; TB.round = 0; TB.idle = 0; TB.probe = false; note(''); if (TB.frame) { TB.frame.remove(); TB.frame = null; } try { sessionStorage.removeItem(KEY); } catch (e) {} $('lg').textContent = ''; say('已清空采集数据'); preview(); }
   }
