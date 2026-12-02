@@ -213,6 +213,8 @@ function webSpider() {
       let e = root.querySelector(TB.teach.next);
       // the pager may shift (more numbers, "...54" etc.), so the remembered position can point at another button: check its text
       if (e && TB.teach.nextText && txt(e) !== TB.teach.nextText) e = null;
+      // a page-number button ("3", "...54") is never the taught next button unless it was taught as one
+      if (e && /^[.…]*\s*\d+$/.test(txt(e)) && !/^[.…]*\s*\d+$/.test(TB.teach.nextText || '')) e = null;
       if (!e && TB.teach.nextText) e = [...root.querySelectorAll(TB.teach.nextTag)].find(x => txt(x) === TB.teach.nextText && !mine(x));
       if (e && live && !vis(e)) return null;
       if (e) return e;
@@ -221,7 +223,7 @@ function webSpider() {
     const t = TB.table, tr = live && t && t.isConnected ? t.getBoundingClientRect() : { left: 0, bottom: 0, width: W };
     const sel = '.el-pagination .btn-next,.ant-pagination-next,.ivu-page-next,.arco-pagination-item-next,.n-pagination-item--button:last-child,.t-pagination__btn-next,.layui-laypage-next,.semi-page-next,a[rel=next],li.next>a,.pagination .next,[aria-label="Next page"],[aria-label="下一页"],[title="下一页"],[title="Next Page"],[title="Next page"]';
     let c = [...root.querySelectorAll(sel)];
-    if (!c.length) c = [...root.querySelectorAll('a,button,li,span')].filter(e => e.children.length <= 1 && /^(下一页|下页|后一页|next|next page|next ›|›|»|>|→|加载更多|查看更多|显示更多|更多|load more|show more|more)$/i.test(txt(e)));
+    if (!c.length) c = [...root.querySelectorAll('a,button,li,span')].filter(e => e.children.length <= 1 && /^(下一页|下页|后一页|next|next page|next ›|›|»|>|→|▶|►|▸|❯|〉|>>|加载更多|查看更多|显示更多|更多|load more|show more|more)$/i.test(txt(e)));
     c = c.filter(e => !mine(e) && (!live || vis(e)));
     if (!c.length) return null;
     if (!live) return c[0];
