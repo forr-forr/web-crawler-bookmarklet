@@ -132,6 +132,15 @@ await test('missing fields, label fields, late columns, merged cells', async p =
   eq(r.rows, [['江苏', '南京', '949'], ['江苏', '苏州', '1295'], ['江苏', '无锡', '749'], ['浙江', '杭州', '1252'], ['浙江', '宁波', ''], ['上海', '直辖市', '']], 'merged cells');
 });
 
+await test('blog post cards inside a wrapper named like a nav, link pagination', async p => {
+  await boot(p, '/blog1.html'); await run(p); await done(p);
+  const r = await result(p);
+  eq(r.rows.length, 8, 'rows');
+  eq(r.rows[5][0], '2026 年 11 月 每日分享', 'title with nested span kept whole');
+  if (!r.cols.some(c => c.endsWith('_链接'))) throw new Error('post link column missing: ' + r.cols.join(','));
+  eq(p.url(), base + '/blog1.html', 'page did not navigate');
+});
+
 await test('only current page', async p => {
   await boot(p, '/ruoyi.html'); await run(p, { pm: 'none' }); await done(p);
   eq((await result(p)).rows.length, 10, 'rows');

@@ -95,7 +95,18 @@ function webSpider() {
     if (r.tagName === 'TR') return [...r.cells];
     const c = r.querySelectorAll('[role=gridcell],[role=cell]');
     if (c.length) return [...c];
-    return [...r.querySelectorAll('*')].filter(e => !e.children.length && !/^(SCRIPT|STYLE|SVG|PATH|I)$/i.test(e.tagName) && txt(e)).slice(0, 40);
+    const out = [], live = r.ownerDocument === D;
+    const walk = el => {
+      for (const ch of el.children) {
+        if (out.length >= 40) return;
+        if (/^(SCRIPT|STYLE|SVG|NOSCRIPT|TEMPLATE|META|LINK|I)$/i.test(ch.tagName)) continue;
+        if (live && ch.offsetParent === null && getComputedStyle(ch).position !== 'fixed') continue;
+        const own = [...ch.childNodes].some(n => n.nodeType === 3 && n.data.trim());
+        if (own && txt(ch)) out.push(ch); else walk(ch);
+      }
+    };
+    walk(r);
+    return out;
   };
   function findTables() {
     const c = [];
@@ -138,10 +149,12 @@ function webSpider() {
     if (TB.table && TB.table.isConnected && TB.tables.includes(TB.table)) return TB.table;
     return TB.table = TB.tables[TB.idx % TB.tables.length];
   }
+  const NAVCLS = /^(nav|navbar|navigation|menu|menubar|sidebar|breadcrumbs?|pagination|pager)([-_].*)?$|[-_](nav|navbar|menu|menubar|sidebar)$/i;
+  const inChrome = p => !!p.closest('nav,header,footer,aside,[role=navigation],[role=menu],[role=menubar],[role=banner],[role=contentinfo]') || [...p.classList].some(c => NAVCLS.test(c));
   function findRepeat() {
     let best = null;
     for (const p of D.body.querySelectorAll('*')) {
-      if (p.children.length < 3 || mine(p) || p.closest('nav,header,footer,aside,[role=navigation],[role=menu],[class*=menu],[class*=nav]')) continue;
+      if (p.children.length < 3 || mine(p) || inChrome(p)) continue;
       const g = {};
       for (const c of p.children) { const k = sigOf(c); (g[k] = g[k] || []).push(c); }
       for (const k in g) {
