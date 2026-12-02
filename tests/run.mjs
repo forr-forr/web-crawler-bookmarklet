@@ -9,7 +9,7 @@ import { chromium } from 'playwright';
 const root = new URL('..', import.meta.url).pathname;
 const pages = join(root, 'tests/pages');
 const spider = join(root, 'src/spider.js');
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+const types = { '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
 
 const server = createServer(async (req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
@@ -221,6 +221,14 @@ await test('picture-only waterfall is found automatically, with picture and link
   if (r.rows.length !== 12) throw new Error('rows ' + r.rows.length + ' cols ' + r.cols.join(','));
   const flat = r.rows.flat().join(' ');
   for (let i = 0; i < 12; i++) { if (!flat.includes('/pics/item' + i + '.jpg')) throw new Error('missing picture ' + i); if (!flat.includes('/d/' + (1000 + i))) throw new Error('missing link ' + i); }
+});
+
+await test('a highlighted "...54" in the pager does not end the crawl early', async page => {
+  await boot(page, '/pg/index-1.htm');
+  await run(page);
+  await done(page);
+  const r = await result(page);
+  if (r.rows.length !== 40) throw new Error('rows ' + r.rows.length);
 });
 
 await test('only current page', async p => {

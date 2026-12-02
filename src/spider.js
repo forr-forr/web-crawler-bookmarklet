@@ -252,10 +252,13 @@ function webSpider() {
     for (let box = n.parentElement, i = 0; box && i < 4; box = box.parentElement, i++) {
       const nums = [...box.querySelectorAll('a,button,li,span,div')].filter(e => /^\d{1,5}$/.test(txt(e)) && ![...e.children].some(c => txt(c) === txt(e)));
       if (nums.length < 2) continue;
-      const act = nums.find(e => e.getAttribute('aria-current') || /(^|[\s_-])(active|current|selected|on)([\s_-]|$)/i.test(((e.className && e.className.baseVal == null ? e.className : '') + ' ' + ((e.parentElement && typeof e.parentElement.className === 'string') ? e.parentElement.className : ''))));
+      const act = nums.find(e => (e.getAttribute('aria-current') || 'false') !== 'false' || /(^|[\s_-])(active|current|selected|on)([\s_-]|$)/i.test(((e.className && e.className.baseVal == null ? e.className : '') + ' ' + ((e.parentElement && typeof e.parentElement.className === 'string') ? e.parentElement.className : ''))));
       if (!act) continue;
-      const max = Math.max(...nums.map(e => +txt(e)));
-      if (+txt(act) >= max) return `已经是最后一页（第 ${txt(act)} 页），不用再翻`;
+      const max = Math.max(...nums.map(e => +txt(e))), cur = +txt(act);
+      // only trust the highlighted number when it matches the page we are actually on
+      if (TB.page === 1) TB.pg0 = cur;
+      if (TB.pg0 == null || cur !== TB.pg0 + TB.page - 1) break;
+      if (cur >= max) return `已经是最后一页（第 ${cur} 页），不用再翻`;
       break;
     }
     const boxes = [];
@@ -1323,7 +1326,7 @@ function webSpider() {
   const onResize = () => { size(); scan(); };
   function restoreStyles() { for (const [el, s] of touched) { if (s == null) el.removeAttribute('style'); else el.setAttribute('style', s); delete el.dataset.wc; delete el.dataset.wcRow; } touched.length = 0; grabbed = 0; }
   function clear() {
-    TB.err = null; webFx = null; silks.length = 0; parts.length = 0;
+    TB.pg0 = null; TB.err = null; webFx = null; silks.length = 0; parts.length = 0;
     restoreStyles(); trail.length = 0; scan();
     if (mode === 'table') { TB.running = false; resetCols(); TB.rows = []; TB.keys = new Map(); TB.page = 1; TB.phase = 'idle'; TB.way = []; TB.cells = []; TB.doc = TB.base = TB.nextUrl = null; TB.frameMode = false; TB.round = 0; TB.idle = 0; TB.probe = false; note(''); if (TB.frame) { TB.frame.remove(); TB.frame = null; } try { sessionStorage.removeItem(KEY); } catch (e) {} $('lg').textContent = ''; say('已清空采集数据'); preview(); }
   }
@@ -1336,7 +1339,7 @@ function webSpider() {
   $('fxt').onclick = () => setView('fxt');
   $('c').onclick = clear;
   $('x').onclick = stop;
-  $('go').onclick = () => { if (TB.running) return; TB.err = null; webFx = null; silks.length = 0; if (TB.phase === 'done') { TB.round = 0; TB.idle = 0; } TB.running = true; note(''); if (TB.phase === 'idle' && TB.round) { TB.phase = 'scroll'; TB.t = 0; return; } if (TB.phase === 'idle' || TB.phase === 'done' || !TB.way.length) { TB.phase = 'idle'; harvest(); } };
+  $('go').onclick = () => { if (TB.running) return; if (TB.page <= 1) TB.pg0 = null; TB.err = null; webFx = null; silks.length = 0; if (TB.phase === 'done') { TB.round = 0; TB.idle = 0; } TB.running = true; note(''); if (TB.phase === 'idle' && TB.round) { TB.phase = 'scroll'; TB.t = 0; return; } if (TB.phase === 'idle' || TB.phase === 'done' || !TB.way.length) { TB.phase = 'idle'; harvest(); } };
   $('te').onclick = () => teachStart();
   $('tf').onclick = () => { try { localStorage.removeItem(TEACHKEY); } catch (e) {} TB.teach = null; TB.table = null; resetCols(); teachLabel(); say('已忘记教学设置，改回自动识别'); };
   function unitLabel() { $('mpu').textContent = $('pm').value === 'scroll' ? '次' : '页'; }
