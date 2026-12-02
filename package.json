@@ -1,6 +1,6 @@
 {
   "name": "web-crawler-bookmarklet",
-  "version": "30.0.0",
+  "version": "31.0.0",
   "description": "A bookmarklet that collects tables and lists from web pages: pagination, infinite scroll, field alignment, CSV export.",
   "private": true,
   "type": "module",

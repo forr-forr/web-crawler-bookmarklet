@@ -211,6 +211,8 @@ function webSpider() {
       if (TB.teach.next === '' && !TB.teach.auto) return null;
       if (TB.teach.next) {
       let e = root.querySelector(TB.teach.next);
+      // the pager may shift (more numbers, "...54" etc.), so the remembered position can point at another button: check its text
+      if (e && TB.teach.nextText && txt(e) !== TB.teach.nextText) e = null;
       if (!e && TB.teach.nextText) e = [...root.querySelectorAll(TB.teach.nextTag)].find(x => txt(x) === TB.teach.nextText && !mine(x));
       if (e && live && !vis(e)) return null;
       if (e) return e;
