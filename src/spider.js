@@ -973,7 +973,8 @@ function webSpider() {
     }
     if (scrolling()) {
       const tr = TB.table && TB.table.isConnected ? TB.table.getBoundingClientRect() : null;
-      target = { x: (tr ? Math.min(Math.max(tr.left + Math.min(tr.width * .3, 360), 40), W - 40) : W / 2) + scrollX, y: scrollY + H * .5 };
+      const vt = tr ? Math.max(tr.top, 0) : 0, vb = tr ? Math.min(tr.bottom, H) : H;
+      target = { x: (tr ? Math.min(Math.max(tr.left + Math.min(tr.width * .3, 360), 40), W - 40) : W / 2) + scrollX, y: scrollY + (vb - vt > 80 ? (vt + vb) / 2 : H * .5) };
       if (TB.phase !== 'scroll') return;
       TB.t -= dt;
       if (TB.t <= 0) scrollStep();
@@ -1125,10 +1126,25 @@ function webSpider() {
     const dark = pageDark(S.x - scrollX, S.y - scrollY);
     SPC = dark ? '#a9d8ff' : '#26323f'; BODY = dark ? '#10233a' : '#e9f1f8';
   }
+  // When the list scrolls inside its own box the page doesn't move, so watch one row
+  // and drag the planted feet along with it: the legs then step and the spider walks down.
+  function followContent() {
+    const a = TB.anc;
+    if (a && a.isConnected) {
+      const r = a.getBoundingClientRect(), y = r.top + scrollY, d = y - TB.ancY;
+      TB.ancY = y;
+      if (Math.abs(d) > .5 && Math.abs(d) < 4000) for (const l of LEGS) { l.fy += d; if (l.t < 1) { l.from.y += d; l.to.y += d; } }
+      if (r.bottom > -H * .5 && r.top < H * 1.5) return;
+    }
+    TB.anc = null;
+    if (!TB.table || !TB.table.isConnected) return;
+    for (const row of bodyRows(TB.table)) { const r = row.getBoundingClientRect(); if (r.height > 2 && r.top > 0 && r.bottom < H) { TB.anc = row; TB.ancY = r.top + scrollY; break; } }
+  }
   function step(dt) {
     if (performance.now() - autoAt > 800) { autoAt = performance.now(); try { autoColor(); } catch (e) {} }
     partsTick(dt); curl = TB.err && FX('err') ? 1 : 0;
     if (mode === 'table' && scrolling() && drop <= 0) S.y += scrollY - lastSY;
+    if (mode === 'table' && scrolling() && drop <= 0) followContent(); else TB.anc = null;
     lastSY = scrollY;
     if (performance.now() - lastScan > 500) scan();
     if (drop > 0) { drop -= dt * .9; S.y += (scrollY + H * .3 - S.y) * Math.min(1, dt * 4); S.h = Math.PI / 2; plant(); return; }
