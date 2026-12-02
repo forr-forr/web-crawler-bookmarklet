@@ -183,6 +183,11 @@ await test('async pager: page number changes first, rows arrive ~1s later with a
   eq(r.rows.length, 116, 'rows'); eq(new Set(col(r, '哈希')).size, 116, 'unique hashes');
 });
 
+await test('transfers in one block: similar rows and identical rows are all kept', async p => {
+  await boot(p, '/same-block.html'); await run(p); await done(p);
+  eq((await result(p)).rows.length, 80, 'rows');
+});
+
 await test('only current page', async p => {
   await boot(p, '/ruoyi.html'); await run(p, { pm: 'none' }); await done(p);
   eq((await result(p)).rows.length, 10, 'rows');

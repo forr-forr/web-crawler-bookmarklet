@@ -78,7 +78,7 @@ function webSpider() {
   const ROOTS = '.el-table,.ant-table,.ivu-table,.vxe-table,.n-data-table,.arco-table,.layui-table-view,.t-table,.semi-table';
   const TEACHKEY = 'wcSpiderTeach:' + location.host + location.pathname + (location.hash.split('?')[0] || '');
   let teaching = null;
-  const TB = { pre: {}, knownLbl: new Set(), colMap: null, pathIdx: new Map(), pathName: [], pathTag: [], pathPos: [], hdr: {}, teach: null, frame: null, frameMode: false, frameNext: null, doc: null, base: null, nextUrl: null, tables: [], idx: 0, table: null, cols: null, keep: null, rows: [], keys: new Set(), page: 1, phase: 'idle', way: [], next: null, t: 0, cells: [], running: false };
+  const TB = { pre: {}, knownLbl: new Set(), colMap: null, pathIdx: new Map(), pathName: [], pathTag: [], pathPos: [], hdr: {}, teach: null, frame: null, frameMode: false, frameNext: null, doc: null, base: null, nextUrl: null, tables: [], idx: 0, table: null, cols: null, keep: null, rows: [], keys: new Map(), page: 1, phase: 'idle', way: [], next: null, t: 0, cells: [], running: false };
   function bodyRows(t) {
     if (t.tagName === 'TABLE') {
       const out = [];
@@ -377,6 +377,7 @@ function webSpider() {
     }
     if (grew) syncCols();
   }
+  const keyCounts = rows => { const m = new Map(); for (const r of rows) { const k = rowKey(r); m.set(k, (m.get(k) || 0) + 1); } return m; };
   const rowKey = row => { let n = row.length; while (n && !row[n - 1]) n--; return row.slice(0, n).join('\u0001'); };
   function tidyCols() {
     if (!(TB.teach && TB.teach.kind === 'repeat') || !TB.colMap || !TB.rows.length) return;
@@ -400,40 +401,43 @@ function webSpider() {
     const same = perm.every((j, x) => j === x) && TB.colMap.every((c, x) => c.name === old[x].name);
     if (same) return;
     TB.rows = TB.rows.map(r => perm.map(j => r[j] == null ? '' : r[j]));
-    TB.keys = new Set(TB.rows.map(rowKey));
+    TB.keys = keyCounts(TB.rows);
     syncCols();
   }
   function addVals(vals) {
-    growCols(vals); idCache = null;
-    let added = 0;
+    growCols(vals);
+    // Exact duplicates only, counted as a multiset: identical rows on the same page are kept (they are separate
+    // records); a row is skipped only if this batch has no more copies of it than already collected.
+    const batch = [], cnt = new Map();
     for (const v of vals) {
       const row = TB.colMap.map(c => { let x = c.k === 't' ? v.t[c.i] : v.u[c.i]; x = x == null ? '' : x; if (c.strip && x.startsWith(c.strip)) x = x.replace(LBL, ''); return x; });
       if (!row.some(x => x)) continue;
-      const k = rowKey(row);
-      if (TB.keys.has(k) || nearDup(row)) continue;
-      TB.keys.add(k); TB.rows.push(row); added++;
+      batch.push(row);
+    }
+    let added = 0;
+    for (const row of batch) {
+      const k = rowKey(row), n = (cnt.get(k) || 0) + 1;
+      cnt.set(k, n);
+      if (n <= (TB.keys.get(k) || 0)) continue;
+      TB.keys.set(k, n); TB.rows.push(row); added++;
     }
     return added;
   }
-  // Columns that identify a record: filled in almost every row and never repeated (ids, record links).
-  function idCols() {
-    const rs = TB.rows.slice(-500), out = [];
-    if (rs.length < 5) return out;
-    for (let j = 0; j < TB.cols.length; j++) {
-      const vs = rs.map(r => r[j]).filter(Boolean);
-      if (vs.length >= rs.length * .9 && new Set(vs).size === vs.length) out.push(j);
-    }
-    return out;
+  const rowsOf = vals => vals.map(v => TB.colMap.map(c => { let x = c.k === 't' ? v.t[c.i] : v.u[c.i]; x = x == null ? '' : x; if (c.strip && x.startsWith(c.strip)) x = x.replace(LBL, ''); return x; })).filter(r => r.some(x => x));
+  // A whole page that is (almost) the same as data already collected: the site re-showed a page, e.g. the last one.
+  function pageRepeat(vals) {
+    const rs = rowsOf(vals);
+    if (!rs.length || !TB.rows.length) return false;
+    const old = new Set(TB.rows.slice(-2000).map(rowKey));
+    const hit = rs.filter(r => old.has(rowKey(r)) || nearDup(r)).length;
+    return hit >= Math.ceil(rs.length * .8);
   }
   // Same record re-read with a few changed cells (relative times, view counts, tracking params).
-  let idCache = null;
   function nearDup(row) {
-    const ids = idCache || (idCache = idCols()), recent = TB.rows.slice(-400);
-    for (const r of recent) {
-      if (ids.length && ids.filter(j => row[j] && row[j] === r[j]).length < Math.ceil(ids.length / 2)) continue;
+    for (const r of TB.rows.slice(-400)) {
       let same = 0, tot = 0;
       for (let j = 0; j < Math.max(row.length, r.length); j++) { const a = row[j] || '', b = r[j] || ''; if (!a && !b) continue; tot++; if (a === b) same++; }
-      if (tot && same / tot >= (ids.length ? .5 : .9)) return true;
+      if (tot && same / tot >= .85) return true;
     }
     return false;
   }
@@ -517,8 +521,8 @@ function webSpider() {
     const rows = bodyRows(t);
     const vals = extract(rows);
     if (!TB.cols) initCols(vals, headers(t));
+    if (TB.page > 1 && rows.length && TB.phase !== 'scroll' && pageRepeat(vals)) { info(`第 ${TB.page} 页：${rows.length} 行，与已采数据基本相同`); return finish('翻到的页面和已采过的数据基本相同，判断已经是最后一页'); }
     const added = addVals(vals);
-    if (TB.page > 1 && rows.length && !added && TB.phase !== 'scroll') { info(`第 ${TB.page} 页：${rows.length} 行，全部是已采过的数据`); return finish('翻到的页面没有新数据，判断已经是最后一页'); }
     TB.way = rows.map(el => ({ el, done: false }));
     TB.cells = rows.map(r => rowCells(r).map((c, i) => ({ c, col: TB.hdr[i] || '' }))).flat();
     TB.phase = $('tb').checked ? 'turbo' : 'scan';
@@ -983,7 +987,7 @@ function webSpider() {
   function restoreStyles() { for (const [el, s] of touched) { if (s == null) el.removeAttribute('style'); else el.setAttribute('style', s); delete el.dataset.wc; delete el.dataset.wcRow; } touched.length = 0; grabbed = 0; }
   function clear() {
     restoreStyles(); trail.length = 0; scan();
-    if (mode === 'table') { TB.running = false; resetCols(); TB.rows = []; TB.keys.clear(); TB.page = 1; TB.phase = 'idle'; TB.way = []; TB.cells = []; TB.doc = TB.base = TB.nextUrl = null; TB.frameMode = false; TB.round = 0; TB.idle = 0; TB.probe = false; note(''); if (TB.frame) { TB.frame.remove(); TB.frame = null; } try { sessionStorage.removeItem(KEY); } catch (e) {} $('lg').textContent = ''; say('已清空采集数据'); preview(); }
+    if (mode === 'table') { TB.running = false; resetCols(); TB.rows = []; TB.keys = new Map(); TB.page = 1; TB.phase = 'idle'; TB.way = []; TB.cells = []; TB.doc = TB.base = TB.nextUrl = null; TB.frameMode = false; TB.round = 0; TB.idle = 0; TB.probe = false; note(''); if (TB.frame) { TB.frame.remove(); TB.frame = null; } try { sessionStorage.removeItem(KEY); } catch (e) {} $('lg').textContent = ''; say('已清空采集数据'); preview(); }
   }
   function stop() { if (teaching) teachEnd(); alive = false; if (TB.frame) TB.frame.remove(); cancelAnimationFrame(raf); cv.remove(); hl.remove(); host.remove(); removeEventListener('pointermove', onMove); removeEventListener('keydown', onKey); removeEventListener('resize', onResize); delete Wn.__wcSpider; }
   $('a').onclick = () => setMode('auto');
@@ -1043,7 +1047,7 @@ function webSpider() {
   try {
     const s = JSON.parse(sessionStorage.getItem(KEY) || 'null');
     if (s && s.rows && s.rows.length) {
-      if (!s.colMap) throw 0; TB.colMap = s.colMap; syncCols(); TB.pathIdx = new Map(s.paths || []); TB.pathName = s.names || []; TB.pathTag = s.tags || []; TB.knownLbl = new Set(s.lbls || []); TB.rows = s.rows; TB.page = s.page; for (const r of s.rows) TB.keys.add(rowKey(r));
+      if (!s.colMap) throw 0; TB.colMap = s.colMap; syncCols(); TB.pathIdx = new Map(s.paths || []); TB.pathName = s.names || []; TB.pathTag = s.tags || []; TB.knownLbl = new Set(s.lbls || []); TB.rows = s.rows; TB.page = s.page; TB.keys = keyCounts(s.rows);
       setMode('table'); preview();
       TB.frameMode = !!s.fm;
       if (s.nav) { TB.frameMode = true; TB.page++; info(`接着上次采集（第 ${TB.page} 页）`); setTimeout(() => { if (alive) { TB.running = true; harvest(); } }, 1500); s.nav = false; sessionStorage.setItem(KEY, JSON.stringify(s)); }
