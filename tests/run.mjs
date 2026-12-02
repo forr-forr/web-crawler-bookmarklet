@@ -213,6 +213,16 @@ await test('picture wall: image addresses are kept as a column, small icons skip
   if (r.rows.flat().some(v => /^data:/.test(v || ''))) throw new Error('placeholder collected');
 });
 
+await test('picture-only waterfall is found automatically, with picture and link columns', async page => {
+  await boot(page, '/waterfall.html');
+  await run(page, { pm: 'none' });
+  await done(page);
+  const r = await result(page);
+  if (r.rows.length !== 12) throw new Error('rows ' + r.rows.length + ' cols ' + r.cols.join(','));
+  const flat = r.rows.flat().join(' ');
+  for (let i = 0; i < 12; i++) { if (!flat.includes('/pics/item' + i + '.jpg')) throw new Error('missing picture ' + i); if (!flat.includes('/d/' + (1000 + i))) throw new Error('missing link ' + i); }
+});
+
 await test('only current page', async p => {
   await boot(p, '/ruoyi.html'); await run(p, { pm: 'none' }); await done(p);
   eq((await result(p)).rows.length, 10, 'rows');

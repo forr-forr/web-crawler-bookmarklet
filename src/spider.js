@@ -180,7 +180,16 @@ function webSpider() {
         const tls = a.map(c => (c.innerText || '').trim().length), lfs = a.map(c => [...c.querySelectorAll('*')].filter(e => !e.children.length && txt(e)).length);
         if (Math.max(...lfs) > 3 * Math.min(...lfs) + 3 || Math.max(...tls) > 4 * Math.min(...tls) + 30) continue;
         const tl = tls.reduce((x, y) => x + y, 0) / a.length;
-        if (tl < 8 || !vis(a[0])) continue;
+        if (!vis(a[0])) continue;
+        if (tl < 8) {
+          // picture wall: items with no text but each holding one big picture
+          if (!$('im') || !$('im').checked) continue;
+          const big = a.filter(c => [...c.querySelectorAll('img')].some(i => { const b = i.getBoundingClientRect(); return b.width >= 80 && b.height >= 60; })).length;
+          if (big < a.length * .8) continue;
+          const sc = a.length * 60 * (a[0].querySelector('a[href]') ? 1.3 : 1);
+          if (!best || sc > best.sc) best = { p, k, sc };
+          continue;
+        }
         const leaves = lfs.reduce((x, y) => x + y, 0) / a.length;
         let sc = a.length * Math.min(tl, 200) * (1 + leaves / 4);
         if (p.matches('[role=list],ul,ol,tbody') || a[0].matches('[role=listitem],li,article')) sc *= 2;
@@ -390,7 +399,7 @@ function webSpider() {
       let i = TB.pathIdx.get(p);
       if (i == null) { i = TB.pathIdx.size; TB.pathIdx.set(p, i); TB.pathName[i] = '图片'; TB.pathTag[i] = 'IMG'; TB.pathPos[i] = [0, 0]; }
       TB.pathPos[i][0] += ord++; TB.pathPos[i][1]++; if (!ordList.includes(i)) ordList.push(i);
-      t[i] = im.u;
+      t[i] = im.u; u[i] = u[i] || urlOf(im.el, r);
     }
     ordList.forEach((a, x) => { for (const b of ordList.slice(x + 1)) TB.pre[a + '>' + b] = (TB.pre[a + '>' + b] || 0) + 1; });
     return { t, u, o: ordList };
