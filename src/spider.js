@@ -27,7 +27,7 @@ function webSpider() {
     '<div id="fp"><div class="r"><button id="a" aria-pressed="false">自由爬行</button><button id="f" aria-pressed="false">跟随鼠标</button></div><div class="s" id="s">crawler 已就位</div><div class="s">娱乐模式只是动画：蜘蛛会给页面元素加上特效，不采集数据。点「清除」可还原页面。</div></div>' +
     '<div id="tp"><div id="nt"></div>' +
     '<div class="r"><label>翻页方式<select id="pm"><option value="auto">自动判断</option><option value="next">点下一页</option><option value="scroll">滚动加载</option><option value="none">只采当前页</option></select></label></div>' +
-    '<div class="r"><label>最多<input id="mp" type="number" min="1" value="50"><span id="mpu">页</span></label><label>间隔<input id="gp" type="number" min="0" step="0.5" value="0.5">秒</label><label><input id="fs" type="checkbox" style="width:auto">快速</label><label title="不等动画，读完立刻翻页"><input id="tb" type="checkbox" style="width:auto" checked>极速</label><label title="有链接的列，额外保存一列完整网址"><input id="lk" type="checkbox" style="width:auto" checked>存链接</label></div>' +
+    '<div class="r"><label>最多<input id="mp" type="number" min="1" value="50"><span id="mpu">页</span></label><label>间隔<input id="gp" type="number" min="0" step="0.5" value="0.5">秒</label><label title="极速：不逐行爬，读完整页立刻翻页（推荐）&#10;快速：逐行爬过每一行，走得快&#10;观赏：逐行爬过每一行，正常速度">速度<select id="spd"><option value="turbo">极速</option><option value="fast">快速</option><option value="slow">观赏</option></select></label><label title="有链接的列，额外保存一列完整网址"><input id="lk" type="checkbox" style="width:auto" checked>存链接</label></div>' +
     '<div class="r"><button id="go" class="p">开始</button><button id="ps">暂停</button><button id="nx" title="换一个表格">换表</button><button id="csv">导出CSV</button><button id="cp">复制</button></div><div class="r"><button id="te" title="手动指定表格和下一页按钮">教一次</button><button id="tf" title="删除这个页面的教学设置">忘记教学</button><span class="s" id="tk"></span></div>' +
     '<div class="st"><div><b id="kp">0</b><span id="kpl">当前页</span></div><div><b id="kr">0</b><span>已采集（行）</span></div><div><b id="kc">0</b><span>列</span></div></div><div class="pvh">最新 10 条</div><div id="pv"></div><div class="lgh"><span>日志</span></div><div id="lg" role="log" aria-live="polite"></div></div></div><div id="rz" title="拖动调整面板大小">⤡</div></div>';
   const hl = D.createElement('div'), hlLab = D.createElement('div');
@@ -48,6 +48,14 @@ function webSpider() {
     if (!hlEl.isConnected) return spot(null);
     const r = hlEl.getBoundingClientRect();
     Object.assign(hl.style, { left: r.left - 5 + 'px', top: r.top - 5 + 'px', width: r.width + 10 + 'px', height: r.height + 10 + 'px' });
+    hlLab.style.transform = '';
+    if (r.height > 90) {
+      // Tall element: put the label in the middle of the part you can actually see.
+      const vl = Math.max(r.left, 0), pr = $('bx').getBoundingClientRect(); let vr = Math.min(r.right, innerWidth); if (pr.left > vl + 240 && pr.left < vr && pr.bottom > 0) vr = pr.left - 8; const vt = Math.max(r.top, 0), vb = Math.min(r.bottom, innerHeight);
+      Object.assign(hlLab.style, { left: (vl + vr) / 2 - r.left + 5 + 'px', top: Math.max(vt + 20, (vt + vb) / 2) - r.top + 5 + 'px', right: 'auto', bottom: 'auto', transform: 'translate(-50%,-50%)', fontSize: '15px', padding: '6px 16px', boxShadow: '0 4px 18px rgba(0,0,0,.35)' });
+      return;
+    }
+    Object.assign(hlLab.style, { fontSize: '12px', padding: '2px 9px', boxShadow: '' });
     const inside = r.top < 34, right = r.left + 200 > innerWidth;
     hlLab.style.bottom = inside ? 'auto' : '100%'; hlLab.style.top = inside ? '4px' : 'auto';
     hlLab.style.left = right ? 'auto' : (inside ? '4px' : '-3px'); hlLab.style.right = right ? (inside ? '4px' : '-3px') : 'auto';
@@ -525,7 +533,7 @@ function webSpider() {
     const added = addVals(vals);
     TB.way = rows.map(el => ({ el, done: false }));
     TB.cells = rows.map(r => rowCells(r).map((c, i) => ({ c, col: TB.hdr[i] || '' }))).flat();
-    TB.phase = $('tb').checked ? 'turbo' : 'scan';
+    TB.phase = $('spd').value === 'turbo' ? 'turbo' : 'scan';
     save();
     info(`第 ${TB.page} 页：${rows.length} 行，新增 ${added} 行`);
     preview();
@@ -727,6 +735,27 @@ function webSpider() {
       if (now - t0 > 15000 && TB.phase === 'loading') { clearInterval(iv); n.style.outline = ''; finish(`翻页后 15 秒内表格数据没有变化，停在第 ${TB.page} 页`); }
     }, 200);
   }
+  const TAPR = 78, TAPDUR = .5, TAPDOWN = .4;
+  const btnXY = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2 + scrollX, y: r.top + r.height / 2 + scrollY }; };
+  function tapTick(dt) {
+    const tp = TB.tap;
+    if (!tp) return;
+    if (!(TB.phase === 'wait' || TB.phase === 'loading') || !TB.next || !TB.next.isConnected) {
+      if (tp.leg) { tp.leg.fx = tp.bx; tp.leg.fy = tp.by; tp.leg.t = 1; }
+      TB.tap = null; return;
+    }
+    const b = btnXY(TB.next); tp.bx = b.x; tp.by = b.y;
+    let df = Math.atan2(b.y - S.y, b.x - S.x) - S.h; df = Math.atan2(Math.sin(df), Math.cos(df)); S.h += df * Math.min(1, dt * 6);
+    if (!tp.leg) {
+      // the front leg closest to the button does the clicking
+      let best = null, bd = 1e9;
+      for (const l of LEGS) { if (Math.abs(l.a) > 1.2) continue; const [ix, iy] = ideal(l), dd = Math.hypot(ix - b.x, iy - b.y); if (dd < bd) { bd = dd; best = l; } }
+      tp.leg = best; tp.sx = best.fx; tp.sy = best.fy; best.t = 1; best.tag = null;
+    }
+    const was = tp.t; tp.t += dt;
+    if (was < TAPDOWN && tp.t >= TAPDOWN) tp.ring = 1;
+    if (tp.ring > 0) tp.ring = Math.max(0, tp.ring - dt * 2.2);
+  }
   function liveXY(el, fx) {
     const r = el.getBoundingClientRect();
     if ((r.bottom < 40 || r.top > H - 40) && !el.__wcScrolled) { el.__wcScrolled = 1; el.scrollIntoView({ block: 'center', behavior: 'instant' }); return null; }
@@ -740,7 +769,7 @@ function webSpider() {
       TB.way = [];
       const d = decideNext();
       if (!d) return;
-      if (d === 'scroll') { TB.phase = 'scroll'; TB.t = 0; } else { TB.phase = 'wait'; TB.t = Math.max(0, +$('gp').value || 0); }
+      if (d === 'scroll') { TB.phase = 'scroll'; TB.t = 0; } else if (TB.next && TB.next.isConnected) TB.phase = 'toNext'; else { TB.phase = 'wait'; TB.t = Math.max(0, +$('gp').value || 0); }
     }
     if (TB.phase === 'scroll') {
       const rs = TB.table && TB.table.isConnected ? bodyRows(TB.table) : [];
@@ -750,7 +779,7 @@ function webSpider() {
       if (TB.t <= 0) scrollStep();
       return;
     }
-    if (TB.phase === 'wait' && TB.next && TB.next.isConnected) { const r = TB.next.getBoundingClientRect(); target = { x: r.left + r.width / 2 + scrollX, y: r.top + r.height / 2 + scrollY }; }
+    if (TB.phase === 'wait' && TB.tap && TB.next && TB.next.isConnected) { const b = btnXY(TB.next); target = { x: b.x + TB.tap.ox, y: b.y + TB.tap.oy }; }
     if (TB.phase === 'scan') {
       while (TB.way.length && !TB.way[0].el.isConnected) TB.way.shift();
       const w = TB.way[0];
@@ -764,8 +793,14 @@ function webSpider() {
       if (!TB.next || !TB.next.isConnected) { TB.phase = 'wait'; TB.t = 0; return; }
       const p = liveXY(TB.next, .5);
       if (!p) return;
-      target = p;
-      if (Math.hypot(p.x - S.x, p.y - S.y) < 16) { TB.phase = 'wait'; TB.t = Math.max(0, +$('gp').value || 0); }
+      // Stop a leg's length away from the button instead of standing on it.
+      let dx = S.x - p.x, dy = S.y - p.y; const d = Math.hypot(dx, dy) || 1;
+      if (d < 30) { dx = 0; dy = -1; } else { dx /= d; dy /= d; }
+      target = { x: p.x + dx * TAPR, y: p.y + dy * TAPR };
+      if (Math.hypot(target.x - S.x, target.y - S.y) < 16 || d < TAPR + 4) {
+        TB.tap = { ox: S.x - p.x, oy: S.y - p.y, t: 0, leg: null, ring: 0 };
+        TB.phase = 'wait'; TB.t = Math.max(TAPDOWN, +$('gp').value || 0);
+      }
     } else if (TB.phase === 'wait') {
       TB.t -= dt; if (TB.t <= 0) press();
     }
@@ -882,9 +917,9 @@ function webSpider() {
     if (drop > 0) { drop -= dt * .9; S.y += (scrollY + H * .3 - S.y) * Math.min(1, dt * 4); S.h = Math.PI / 2; plant(); return; }
     let tx, ty, sp = 120;
     if (mode === 'table') {
-      tableTick(dt);
+      tableTick(dt); tapTick(dt);
       if (!target) return move(dt, 0, 0, 0);
-      tx = target.x; ty = target.y; sp = $('fs').checked ? 520 : 230;
+      tx = target.x; ty = target.y; sp = $('spd').value === 'slow' ? 230 : 520;
     } else if (mode === 'follow') { if (!mouse) return move(dt, 0, 0, 0); tx = mouse.x + scrollX; ty = mouse.y + scrollY; sp = 170; }
     else { if (!target) chooseTarget(); tx = target.x; ty = target.y; }
     const dx = tx - S.x, dy = ty - S.y, d = Math.hypot(dx, dy);
@@ -908,9 +943,11 @@ function webSpider() {
     const tl = trail[trail.length - 1];
     if (!tl || Math.hypot(tl[0] - S.x, tl[1] - S.y) > 6) { trail.push([S.x, S.y]); if (trail.length > 300) trail.shift(); }
     const bz = [0, 0];
-    for (const l of LEGS) if (l.t < 1) bz[l.g] = 1;
-    const st = mode === 'table' && $('fs').checked ? .08 : .12;
+    const tl0 = TB.tap && TB.tap.leg;
+    for (const l of LEGS) if (l.t < 1 && l !== tl0) bz[l.g] = 1;
+    const st = mode === 'table' && $('spd').value !== 'slow' ? .08 : .12;
     for (const l of LEGS) {
+      if (l === tl0) continue;
       if (l.t < 1) { l.t = Math.min(1, l.t + dt / st); if (l.t >= 1) { l.fx = l.to.x; l.fy = l.to.y; hit(l.to, l); } continue; }
       const [ix, iy] = ideal(l), dd = Math.hypot(l.fx - ix, l.fy - iy), [hx, hy] = hip(l), reach = Math.hypot(l.fx - hx, l.fy - hy);
       if ((dd > 38 && !bz[1 - l.g]) || reach > L1 + L2 - 2) { l.from = { x: l.fx, y: l.fy }; l.to = pick(ix, iy); l.t = 0; l.tag = null; bz[l.g] = 1; }
@@ -919,14 +956,21 @@ function webSpider() {
 
   function leg(l) {
     const [hx, hy] = hip(l); let fx = l.fx, fy = l.fy, lift = 0;
-    if (l.t < 1) { const e = l.t * l.t * (3 - 2 * l.t); fx = l.from.x + (l.to.x - l.from.x) * e; fy = l.from.y + (l.to.y - l.from.y) * e; lift = Math.sin(Math.PI * l.t); }
+    const tp = TB.tap && TB.tap.leg === l ? TB.tap : null;
+    if (tp) {
+      // raise the leg high, swing it over the button, then press down
+      const u = Math.min(1, tp.t / TAPDOWN), e = u * u * (3 - 2 * u);
+      fx = tp.sx + (tp.bx - tp.sx) * e; fy = tp.sy + (tp.by - tp.sy) * e - Math.sin(Math.PI * e) * 26;
+      lift = tp.t < TAPDOWN ? Math.min(1, u * 3) * 2.2 : 0;
+    } else if (l.t < 1) { const e = l.t * l.t * (3 - 2 * l.t); fx = l.from.x + (l.to.x - l.from.x) * e; fy = l.from.y + (l.to.y - l.from.y) * e; lift = Math.sin(Math.PI * l.t); }
     const dx = fx - hx, dy = fy - hy, d = Math.hypot(dx, dy) || 1, dc = Math.min(Math.max(d, Math.abs(L1 - L2) + 1), L1 + L2 - .01);
     const base = Math.atan2(dy, dx), a = Math.acos((L1 * L1 + dc * dc - L2 * L2) / (2 * L1 * dc));
     const k1 = [hx + Math.cos(base + a) * L1, hy + Math.sin(base + a) * L1], k2 = [hx + Math.cos(base - a) * L1, hy + Math.sin(base - a) * L1];
     const kn = Math.hypot(k1[0] - S.x, k1[1] - S.y) > Math.hypot(k2[0] - S.x, k2[1] - S.y) ? k1 : k2; kn[1] -= lift * 10;
     const ex = hx + Math.cos(base) * dc, ey = hy + Math.sin(base) * dc;
-    ctx.strokeStyle = 'rgba(235,235,245,.9)'; ctx.lineWidth = 1.3;
+    ctx.strokeStyle = tp ? l.c : 'rgba(235,235,245,.9)'; ctx.lineWidth = tp ? 3.6 : 1.3;
     ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kn[0], kn[1]); ctx.lineTo(ex, ey); ctx.stroke();
+    if (tp && tp.ring > 0) { const k = 1 - tp.ring; ctx.strokeStyle = l.c; ctx.globalAlpha = tp.ring; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(tp.bx, tp.by, 6 + k * 26, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
     ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = .6; ctx.stroke();
     ctx.fillStyle = l.c; ctx.beginPath(); ctx.arc(kn[0], kn[1], 3, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.arc(ex, ey, lift ? 2 : 3.2, 0, 7); ctx.fill();
@@ -1004,8 +1048,8 @@ function webSpider() {
   const UIKEY = 'wcSpiderUI';
   function ui(save) {
     const bx = $('bx');
-    if (save) { try { { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); u.light = bx.classList.contains('light'); u.big = bx.classList.contains('big'); localStorage.setItem(UIKEY, JSON.stringify(u)); } } catch (e) {} return; }
-    try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); bx.classList.toggle('light', !!u.light); bx.classList.toggle('big', !!u.big); } catch (e) {}
+    if (save) { try { { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); u.light = bx.classList.contains('light'); u.big = bx.classList.contains('big'); u.spd = $('spd').value; localStorage.setItem(UIKEY, JSON.stringify(u)); } } catch (e) {} return; }
+    try { const u = JSON.parse(localStorage.getItem(UIKEY) || '{}'); bx.classList.toggle('light', !!u.light); bx.classList.toggle('big', !!u.big); if (u.spd && /^(turbo|fast|slow)$/.test(u.spd)) $('spd').value = u.spd; } catch (e) {}
   }
   ui();
   (() => {

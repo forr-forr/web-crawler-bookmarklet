@@ -37,7 +37,7 @@ async function run(page, opts = {}) {
     const $ = id => s.panel.getElementById(id);
     if (o.pm) { $('pm').value = o.pm; $('pm').dispatchEvent(new Event('change')); }
     if (o.max) $('mp').value = String(o.max);
-    if (o.turbo === false) $('tb').checked = false;
+    if (o.turbo === false) $('spd').value = 'fast';
     s.start();
   }, opts);
 }
