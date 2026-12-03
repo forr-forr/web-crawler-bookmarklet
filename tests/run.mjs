@@ -47,6 +47,7 @@ const result = page => page.evaluate(() => ({ cols: __wcSpider.TB.cols, rows: __
 const col = (r, name) => r.rows.map(x => x[r.cols.indexOf(name)] ?? '');
 
 async function test(name, fn) {
+  if (process.env.TEST_FILTER && !new RegExp(process.env.TEST_FILTER).test(name)) return;
   const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
@@ -63,14 +64,38 @@ const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
 
 console.log('web-crawler tests');
 
-async function bootTron(p, suffix = '') {
-  await p.route('https://tronscan.org/**', async route => route.fulfill({ contentType: 'text/html', body: await readFile(join(pages, 'tron-block.html'), 'utf8') }));
-  await p.goto('https://tronscan.org/block/123/transactions' + suffix);
+async function bootTron(p, suffix = '', origin = 'https://tronscan.org', source = spider) {
+  await p.route(origin + '/**', async route => route.fulfill({ contentType: 'text/html', body: await readFile(join(pages, 'tron-block.html'), 'utf8') }));
+  await p.goto(origin + '/block/123/transactions' + suffix);
   // Old teaching settings: a position-dependent SVG-only next button, no visible text.
   await p.evaluate(() => localStorage.setItem('wcSpiderTeach:' + location.host + location.pathname, JSON.stringify({ kind: 'table', table: 'table', next: 'ul > li:nth-child(6) > button', nextText: '', nextTag: 'button' })));
-  await p.addScriptTag({ path: spider }); await p.evaluate('webSpider()'); await p.waitForTimeout(300);
+  await p.addScriptTag({ path: source }); await p.evaluate('webSpider()'); await p.waitForTimeout(300);
   await p.evaluate(() => { const sh = __wcSpider.panel; sh.getElementById('lk').checked = false; sh.getElementById('gp').value = '0'; sh.getElementById('fxa').checked = false; });
 }
+
+await test('v47 regression reproduced: outer LI click cannot activate a handler on the inner button', async p => {
+  await bootTron(p, '?buttonOnly', 'https://tronscan.org', join(root, 'versions/v47.min.js'));
+  await run(p); await done(p);
+  eq((await result(p)).rows.length, 20, 'v47 stalls on the first page');
+  const log = await p.evaluate(() => __wcSpider.panel.getElementById('lg').textContent);
+  if (!log.includes('15 秒内未确认')) throw new Error('expected v47 pagination timeout');
+});
+
+await test('v47 regression reproduced: navigation succeeds but disabled record links prevent confirmation', async p => {
+  await bootTron(p, '?disabledLinks', 'https://tronscan.org', join(root, 'versions/v47.min.js'));
+  await run(p); await done(p);
+  eq(await p.locator('.ant-pagination-item-active').textContent(), '2', 'website really reached page 2');
+  eq((await result(p)).rows.length, 20, 'v47 never collects page 2');
+  const log = await p.evaluate(() => __wcSpider.panel.getElementById('lg').textContent);
+  if (!log.includes('15 秒内未确认')) throw new Error('expected v47 record-confirmation timeout');
+});
+
+await test('structural record pagination: inner button on an unrelated domain, no site-specific configuration', async p => {
+  await bootTron(p, '?buttonOnly&disabledLinks', 'https://records.example.test');
+  await run(p); await done(p);
+  eq((await result(p)).rows.length, 104, 'all unique records');
+  eq(await p.evaluate(() => __wcSpider.TB.page), 6, 'all pages');
+});
 
 await test('TRON block adapter: age changes before rows, shifting taught SVG pager, 80% overlap and similar new records', async p => {
   await bootTron(p); await run(p); await done(p);
