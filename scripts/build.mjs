@@ -1,8 +1,9 @@
 // Build: minify src/spider.js, archive the current version, generate the install page and bookmarklet text.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, copyFileSync } from 'node:fs';
 import { minify } from 'terser';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const read = p => readFileSync(root + p, 'utf8');
 const pkg = JSON.parse(read('package.json'));
 const log = JSON.parse(read('site/changelog.json'));

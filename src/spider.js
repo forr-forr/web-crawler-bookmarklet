@@ -261,8 +261,43 @@ function webSpider() {
   function signature() { const t = pickTable(); if (!t) return ''; const rs = bodyRows(t); return rs.length + '|' + (rs[0] ? txt(rs[0]) : '') + '|' + (rs.length ? txt(rs[rs.length - 1]) : '') + '|' + activePage(); }
   function busy() { return [...D.querySelectorAll('.el-loading-mask,.ant-spin-spinning,.ivu-spin-fix,.n-spin--spinning,.vxe-loading.is--visible')].some(vis); }
   const isDis = el => el.disabled || el.getAttribute('aria-disabled') === 'true' || /(^|\s|-)disabled/.test(el.className) || !!el.closest('.disabled,[aria-disabled=true],.is-disabled');
+  // Additive adapter: only TRONSCAN block transaction tables. All other pages keep the legacy rules.
+  function tronIds(t) {
+    if (!/^(www\.)?tronscan\.org$/.test(location.hostname) || !/^\/block\/\d+\/transactions\/?$/.test(location.pathname) || !t) return null;
+    const rs = bodyRows(t);
+    if (!rs.length) return null;
+    const ids = rs.map(r => {
+      const links = [...r.querySelectorAll('a[href]')].map(a => {
+        try { const u = new URL(a.getAttribute('href'), location.href); return u.origin === location.origin ? (u.pathname.match(/^\/transaction\/([a-f0-9]{64})\/overview\/?$/i) || [])[1]?.toLowerCase() : null; } catch (e) { return null; }
+      }).filter(Boolean);
+      return links.length === 1 ? links[0] : null;
+    });
+    return ids.every(Boolean) ? ids : null;
+  }
+  function tronSeen() {
+    const ids = new Set();
+    for (const row of TB.rows) for (const v of row) {
+      const s = String(v || '').replace(/\s+/g, '');
+      if (/^[a-f0-9]{64}$/i.test(s)) ids.add(s.toLowerCase());
+      const m = s.match(/^https:\/\/(?:www\.)?tronscan\.org\/transaction\/([a-f0-9]{64})\/overview\/?$/i);
+      if (m) ids.add(m[1].toLowerCase());
+    }
+    return ids;
+  }
+  function tronPager(t) {
+    for (let box = t?.parentElement, i = 0; box && i < 6; box = box.parentElement, i++) {
+      const next = box.querySelectorAll('.ant-pagination-next');
+      if (next.length === 1) return { next: next[0], page: txt(box.querySelector('.ant-pagination-item-active') || { textContent: '' }) };
+      if (next.length > 1) return null;
+    }
+    return null;
+  }
   function findNext(root) {
     const live = !root; root = root || D;
+    if (live && !(TB.teach && TB.teach.next === '' && !TB.teach.auto) && tronIds(TB.table)) {
+      const pager = tronPager(TB.table);
+      if (pager && vis(pager.next)) return pager.next;
+    }
     if (TB.teach) {
       if (TB.teach.next === '' && !TB.teach.auto) return null;
       if (TB.teach.next) {
@@ -745,8 +780,10 @@ function webSpider() {
     const rows = bodyRows(t);
     const vals = extract(rows);
     if (!TB.cols) initCols(vals, headers(t));
-    if (TB.page > 1 && rows.length && TB.phase !== 'scroll' && pageRepeat(vals)) { info(`第 ${TB.page} 页：${rows.length} 行，与已采数据基本相同`); return finish('翻到的页面和已采过的数据基本相同，判断已经是最后一页'); }
-    const added = addVals(vals);
+    const txids = tronIds(t), seen = txids ? tronSeen() : null;
+    if (!txids && TB.page > 1 && rows.length && TB.phase !== 'scroll' && pageRepeat(vals)) { info(`第 ${TB.page} 页：${rows.length} 行，与已采数据基本相同`); return finish('翻到的页面和已采过的数据基本相同，判断已经是最后一页'); }
+    if (txids && txids.every(id => seen.has(id)) && TB.page > 1) return finish('交易哈希全部重复，尚未确认采集完整；请检查网页分页后继续', 1);
+    const added = addVals(txids ? vals.filter((v, i) => { const id = txids[i]; if (seen.has(id)) return false; seen.add(id); return true; }) : vals);
     TB.way = rows.map(el => ({ el, done: false }));
     TB.cells = rows.map(r => rowCells(r).map((c, i) => ({ c, r, col: (TB.hdr || [])[i] || '' }))).flat();
     TB.phase = $('spd').value === 'turbo' || !fxOn() ? 'turbo' : 'scan';
@@ -946,6 +983,8 @@ function webSpider() {
   function press() {
     if (TB.nextUrl) return pressBg();
     if (TB.frameMode) return pressFrame();
+    const txids = tronIds(TB.table);
+    if (txids && tronPager(TB.table)) return pressTron(txids);
     // Wait for the rows themselves to change (not just the page number), then for them to settle.
     const rowsSig = () => { const t = TB.table && TB.table.isConnected ? TB.table : pickTable(); if (!t) return ''; const rs = bodyRows(t); return rs.length ? rs.length + '|' + txt(rs[0]) + '|' + txt(rs[rs.length - 1]) : ''; };
     const sig = rowsSig(), t0 = performance.now();
@@ -966,6 +1005,23 @@ function webSpider() {
         }
       } else { last = null; stable = 0; }
       if (now - t0 > 15000 && TB.phase === 'loading') { clearInterval(iv); n.style.outline = ''; finish(`翻页后 15 秒内表格数据没有变化，停在第 ${TB.page} 页`, 1); }
+    }, 200);
+  }
+  function pressTron(ids) {
+    const before = [...ids].sort().join('|'), pager = tronPager(TB.table), started = performance.now(), n = TB.next;
+    TB.phase = 'loading'; save(true);
+    n.style.outline = '2px solid #ff4fa3'; tap(n);
+    let last = '', stableSince = 0;
+    const iv = setInterval(() => {
+      if (!alive || !TB.running || TB.phase !== 'loading') { clearInterval(iv); n.style.outline = ''; return; }
+      const now = performance.now(), current = tronIds(pickTable()), pg = tronPager(TB.table);
+      const sig = current ? [...current].sort().join('|') : '';
+      const advanced = !pager.page || !pg?.page || +pg.page === +pager.page + 1;
+      if (sig && sig !== before && advanced && !busy()) {
+        if (sig !== last) { last = sig; stableSince = now; }
+        if (now - stableSince >= 600) { clearInterval(iv); n.style.outline = ''; TB.page++; harvest(); return; }
+      } else { last = ''; stableSince = 0; }
+      if (now - started > 15000) { clearInterval(iv); n.style.outline = ''; finish('翻页后 15 秒内未确认新的交易哈希，尚未确认采集完整；请检查网页后继续', 1); }
     }, 200);
   }
   const TAPR = 78, TAPDUR = .5, TAPDOWN = .4;

@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Synthetic block pagination</title>
+<style>td,th{padding:4px;border:1px solid #ddd}li{display:inline-block;padding:6px}.ant-pagination-item-active{color:red}</style></head><body>
+<h2>Synthetic transactions only</h2><div id="block"><table><thead><tr><th>Txn Hash</th><th>Age</th><th>Type</th><th>From</th><th>To</th><th>Amount</th><th>Token</th><th>Result</th><th>Block</th><th>Fee</th><th>Method</th></tr></thead><tbody></tbody></table><ul class="ant-pagination"></ul></div>
+<script>
+const starts=[0,20,40,60,64,84];let page=1,age=1;
+const hash=i=>(i+1).toString(16).padStart(64,'0');
+function data(){document.querySelector('tbody').innerHTML=Array.from({length:20},(_,j)=>{const h=hash(starts[page-1]+j);return `<tr><td><a href="/transaction/${h}/overview">${h.slice(0,59)} ${h.slice(59)}</a></td><td class="age">${age} mins ago</td><td>Transfer</td><td>Synthetic sender</td><td>Synthetic recipient</td><td>0</td><td>TRX</td><td>SUCCESS</td><td>123</td><td>0</td><td>transfer</td></tr>`}).join('')}
+function pager(){document.querySelector('ul').innerHTML='<li>Previous</li>'+Array.from({length:page<4?4:6},(_,i)=>`<li class="${i+1===page?'ant-pagination-item-active':''}">${i+1}</li>`).join('')+`<li class="ant-pagination-next" ${page===6?'aria-disabled="true"':''}><button aria-label="right" ${page===6?'disabled':''}><svg width="12" height="12"><path d="M0 0L10 6L0 12"/></svg></button></li>`;document.querySelector('.ant-pagination-next').onclick=go}
+function go(){if(page===6)return;page++;pager();setTimeout(()=>{age++;document.querySelectorAll('.age').forEach(e=>e.textContent=age+' mins ago')},100);if(!new URLSearchParams(location.search).has('stuck'))setTimeout(data,1500)}
+data();pager();
+</script></body></html>

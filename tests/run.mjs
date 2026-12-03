@@ -5,8 +5,9 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { chromium } from 'playwright';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const pages = join(root, 'tests/pages');
 const spider = join(root, 'src/spider.js');
 const types = { '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
@@ -61,6 +62,33 @@ async function test(name, fn) {
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); };
 
 console.log('web-crawler tests');
+
+async function bootTron(p, suffix = '') {
+  await p.route('https://tronscan.org/**', async route => route.fulfill({ contentType: 'text/html', body: await readFile(join(pages, 'tron-block.html'), 'utf8') }));
+  await p.goto('https://tronscan.org/block/123/transactions' + suffix);
+  // Old teaching settings: a position-dependent SVG-only next button, no visible text.
+  await p.evaluate(() => localStorage.setItem('wcSpiderTeach:' + location.host + location.pathname, JSON.stringify({ kind: 'table', table: 'table', next: 'ul > li:nth-child(6) > button', nextText: '', nextTag: 'button' })));
+  await p.addScriptTag({ path: spider }); await p.evaluate('webSpider()'); await p.waitForTimeout(300);
+  await p.evaluate(() => { const sh = __wcSpider.panel; sh.getElementById('lk').checked = false; sh.getElementById('gp').value = '0'; sh.getElementById('fxa').checked = false; });
+}
+
+await test('TRON block adapter: age changes before rows, shifting taught SVG pager, 80% overlap and similar new records', async p => {
+  await bootTron(p); await run(p); await done(p);
+  const r = await result(p);
+  eq(r.rows.length, 104, 'unique transactions across all 6 pages');
+  eq(new Set(col(r, 'Txn Hash').map(v => v.replace(/\s/g, ''))).size, 104, 'complete unique hashes with link export off');
+  eq(await p.evaluate(() => __wcSpider.TB.page), 6, 'all pages reached');
+  await p.reload(); await p.addScriptTag({ path: spider }); await p.evaluate('webSpider()'); await p.waitForTimeout(300);
+  await run(p); await done(p);
+  eq((await result(p)).rows.length, 104, 'resume does not duplicate transactions');
+});
+
+await test('TRON block adapter: changing age without new transaction hashes reports an error, not completion', async p => {
+  await bootTron(p, '?stuck'); await run(p); await done(p);
+  eq((await result(p)).rows.length, 20, 'old rows not re-collected');
+  const log = await p.evaluate(() => __wcSpider.panel.getElementById('lg').textContent);
+  if (!log.includes('尚未确认采集完整') || log.includes('判断已经是最后一页')) throw new Error('missing incomplete-pagination warning: ' + log);
+});
 
 await test('component-library table with split header, fixed column, SPA pager', async p => {
   await boot(p, '/ruoyi.html'); await run(p); await done(p);
@@ -250,7 +278,7 @@ await test('every install-page button runs (built dist/index.html)', async p => 
   const { existsSync } = await import('node:fs');
   const dist = join(root, 'dist/index.html');
   if (!existsSync(dist)) throw new Error('dist/index.html missing: run npm run build first');
-  await p.goto('file://' + dist);
+  await p.goto(pathToFileURL(dist).href);
   const links = await p.$$eval('a.bm', els => els.map(e => [e.dataset.ver, e.getAttribute('href')]));
   if (!links.length) throw new Error('no install buttons found');
   for (const [ver, href] of links) {
