@@ -1645,4 +1645,18 @@ function webSpider() {
   } catch (e) {}
   if (mode !== 'table') setMode('table');
   Wn.__wcSpider = { stop, clear, teachStart, TB, csv, setMode, start: () => $('go').click(), panel: sh };
+  // Nothing here, but the page shows another page inside a frame (admin layouts like RuoYi): run the tool inside that frame instead
+  if (!TB.table && !TB.teach) setTimeout(() => {
+    if (!alive || TB.table) return;
+    const fr = [...D.querySelectorAll('iframe')].map(f => { const r = f.getBoundingClientRect(); let d = null; try { d = f.contentDocument; } catch (e) {} return { f, d, a: r.width * r.height, ok: r.width > 200 && r.height > 120 && getComputedStyle(f).visibility !== 'hidden' }; })
+      .filter(x => x.ok && x.d && x.d.body && x.d.querySelector('table tr td, [role=row], li, article')).sort((a, b) => b.a - a.a)[0];
+    if (!fr) { const any = [...D.querySelectorAll('iframe')].find(f => { const r = f.getBoundingClientRect(); return r.width > 200 && r.height > 120; }); if (any) say('表格可能在网页里嵌着的另一个页面（iframe）里，但这个页面不允许从外面读取。可以在新标签页单独打开它再用书签：' + (any.src || '')); return; }
+    const w = fr.f.contentWindow;
+    try {
+      if (w.__wcSpider) { w.__wcSpider.stop(); stop(); return; } // clicked again: close the one in the frame
+      const sc = fr.d.createElement('script'); sc.textContent = '(' + webSpider.toString() + ')()'; (fr.d.head || fr.d.documentElement).append(sc); sc.remove();
+    } catch (e) {}
+    if (w.__wcSpider) { stop(); return; }
+    say('表格在网页里嵌着的另一个页面（iframe）里，没能在里面启动。可以在新标签页单独打开它再用书签：' + (fr.f.src || ''));
+  }, 300);
 }
