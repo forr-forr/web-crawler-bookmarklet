@@ -1023,10 +1023,10 @@ function webSpider() {
       const advanced = !page || !pg || +pg === +page + 1;
       if (sig && sig !== before && advanced && !busy()) {
         if (sig !== last) { last = sig; stableSince = now; }
-        if (now - stableSince >= 600) { clearInterval(iv); n.style.outline = ''; TB.page++; harvest(); return; }
+        if (now - stableSince >= 300) { clearInterval(iv); n.style.outline = ''; TB.page++; harvest(); return; }
       } else { last = ''; stableSince = 0; }
       if (now - started > 15000) { clearInterval(iv); n.style.outline = ''; finish('翻页后 15 秒内未确认新的记录标识，尚未确认采集完整；请检查网页后继续', 1); }
-    }, 200);
+    }, 100);
   }
   const TAPR = 78, TAPDUR = .5, TAPDOWN = .4;
   const btnXY = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2 + scrollX, y: r.top + r.height / 2 + scrollY }; };
@@ -1408,6 +1408,7 @@ function webSpider() {
       if (!target) { idleTick(dt); return move(dt, 0, 0, 0); }
       idleT = 0;
       tx = target.x; ty = target.y; sp = $('spd').value === 'slow' ? 230 : 520;
+      if (TB.phase === 'toNext' && $('spd').value === 'turbo') sp *= 3; // turbo: hurry to the next button
     } else if (mode === 'follow') { if (!mouse) return move(dt, 0, 0, 0); tx = mouse.x + scrollX; ty = mouse.y + scrollY; sp = 170; }
     else { if (!target) chooseTarget(); tx = target.x; ty = target.y; }
     const dx = tx - S.x, dy = ty - S.y, d = Math.hypot(dx, dy);

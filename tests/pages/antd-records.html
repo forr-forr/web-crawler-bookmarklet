@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Synthetic antd block transactions</title>
+<style>table{border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #eee}.ant-pagination li{display:inline-block;margin:2px;padding:4px 8px;border:1px solid #ccc;cursor:pointer}.ant-pagination-item-active{border-color:#1677ff!important;color:#1677ff}.d-none{display:none}.ant-spin-blur{opacity:.5}.ellipsis_box{display:flex}.ellipsis_box_start{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style></head><body>
+<div class="E-vrda_tabsCard"><div class="JwJ88q_total"><div class="record-total"><span>A total of <span>449</span> transactions</span></div></div>
+<div class="table_new_style" id="popupContainer"><div class="smart-table-wrapper"><div class="card table_pos"><div class="ant-table-wrapper"><div class="ant-spin" aria-busy="false"><div class="ant-spin-container"><div class="ant-table ant-table-layout-fixed ant-table-scroll-horizontal"><div class="ant-table-container">
+<div class="ant-table-header ant-table-sticky-holder" style="overflow:hidden"><table style="table-layout:fixed;width:1100px"><thead class="ant-table-thead"><tr><th class="ant-table-cell eyes-col"><div class="q"><svg class="icon" aria-hidden="true" width="10" height="10"><use xlink:href="#i"></use></svg></div></th><th class="ant-table-cell">Txn Hash</th><th class="ant-table-cell"><div><span>Age<svg width="8" height="8" aria-hidden="true"></svg></span></div></th><th class="ant-table-cell">Transaction Type</th><th class="ant-table-cell">From</th><th class="ant-table-cell">To</th><th class="ant-table-cell">Amount</th><th class="ant-table-cell">Result</th></tr></thead></table></div>
+<div class="ant-table-body" style="overflow-x:auto;overflow-y:hidden"><table style="width:1100px;table-layout:fixed"><tbody class="ant-table-tbody"></tbody></table></div>
+</div></div><ul class="ant-pagination ant-table-pagination ant-table-pagination-end"></ul></div></div></div></div></div></div></div>
+<script>
+const TOTAL = 449, SIZE = 20, PAGES = Math.ceil(TOTAL / SIZE), q = new URLSearchParams(location.search);
+let page = 1;
+const hex = n => { let s = '', x = n * 2654435761 >>> 0; for (let i = 0; i < 64; i++) { x = (x * 1103515245 + 12345) >>> 0; s += (x >>> 16 & 15).toString(16); } return s; };
+const addr = n => 'T' + ('Syn' + n + 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789').slice(0, 33);
+const measure = '<tr aria-hidden="true" class="ant-table-measure-row" style="height:0">' + Array.from({ length: 8 }, () => '<td style="padding-top:0;padding-bottom:0;border-top:0;border-bottom:0;height:0"><div style="height:0;overflow:hidden">x</div></td>').join('') + '</tr>';
+function row(i) {
+  const h = hex(i + 1), a = addr(i), b = addr(i + 7), types = ['Transfer', 'Delegate Resources', 'Transfer TRX', 'Reclaim Resources'];
+  return `<tr class="ant-table-row ant-table-row-level-0" data-row-key="tableKey${i % SIZE}"><td class="ant-table-cell eyes-col"><div class="see"><svg class="icon eyes-icon" aria-hidden="true" width="10" height="10"><use xlink:href="#e"></use></svg></div></td>
+<td class="ant-table-cell"><div class="ippV_a_wrap" style="width:130px"><div class="d-flex ippV_a_hashRow"><div class="truncate-ellipsis"><span><a class="color-tron-100 list-item-word" href="/transaction/${h}/overview"><div class="ellipsis_box"><div class="ellipsis_box_start">${h.slice(0, 59)}</div><div class="ellipsis_box_end">${h.slice(59)}</div></div></a></span></div><svg class="icon" aria-hidden="true" width="8" height="8"><use xlink:href="#p"></use></svg></div><div class="ippV_a_remarkWrap"><div class="ippV_a_remarkContent d-none"><span>Note：</span><span></span></div></div></div></td>
+<td class="ant-table-cell ant_table_time"><span><span>${q.has('agefirst') ? 9 + page : 9} hrs ago</span></span></td>
+<td class="ant-table-cell"><span class="ant-table-row-td-method"><span>${types[i % 4]}</span></span></td>
+<td class="ant-table-cell from_address"><span><div class="ant-dropdown-trigger address-link-wrap"><a class="text-truncate address-link" href="/address/${a}/transactions"><div><div class="ellipsis_box"><div class="ellipsis_box_start">${a.slice(0, 27)}</div><div class="ellipsis_box_end">${a.slice(27)}</div></div></div></a><span class="ml-2 ellipsis_box_copy"><svg class="icon copy-icon" aria-hidden="true" width="8" height="8"></svg></span></div></span></td>
+<td class="ant-table-cell to_address"><span><span><div class="ant-dropdown-trigger address-link-wrap"><a class="text-truncate address-link" href="/address/${b}/transactions"><div><div class="ellipsis_box"><div class="ellipsis_box_start">${b.slice(0, 27)}</div><div class="ellipsis_box_end">${b.slice(27)}</div></div></div></a><span class="ml-2 ellipsis_box_copy"><svg class="icon copy-icon" aria-hidden="true" width="8" height="8"></svg></span></div></span></span></td>
+<td class="ant-table-cell">${i % 3 ? '<span>-</span>' : `<div><span>${i * 3}</span><span><a class="color-tron-100" href="/token/0/transfers"><span>TRX</span></a></span></div>`}</td>
+<td class="ant-table-cell"><svg class="icon result-icon" aria-hidden="true" width="16" height="16"><use xlink:href="#v"></use></svg></td></tr>`;
+}
+function data() { const s = (page - 1) * SIZE, n = Math.min(SIZE, TOTAL - s); document.querySelector('tbody').innerHTML = measure + Array.from({ length: n }, (_, j) => row(s + j)).join(''); }
+const icon = d => `<span role="img" class="anticon"><svg viewBox="64 64 896 896" width="1em" height="1em" aria-hidden="true"><path d="${d}"></path></svg></span>`;
+function pager() {
+  const items = [], add = p => items.push(`<li title="${p}" class="ant-pagination-item ant-pagination-item-${p}${p === page ? ' ant-pagination-item-active' : ''}" tabindex="0"><a rel="nofollow">${p}</a></li>`);
+  let nums = page <= 3 ? [1, 2, 3, 4, 5] : page >= PAGES - 2 ? [PAGES - 4, PAGES - 3, PAGES - 2, PAGES - 1, PAGES] : [page - 2, page - 1, page, page + 1, page + 2];
+  if (nums[0] > 1) { add(1); items.push('<li title="Previous 5 Pages" class="ant-pagination-jump-prev"><a class="ant-pagination-item-link"><span class="ant-pagination-item-ellipsis">•••</span></a></li>'); }
+  nums.forEach(add);
+  if (nums[4] < PAGES) { items.push('<li title="Next 5 Pages" tabindex="0" class="ant-pagination-jump-next"><a class="ant-pagination-item-link"><div class="ant-pagination-item-container">' + icon('M533 492') + '<span class="ant-pagination-item-ellipsis">•••</span></div></a></li>'); add(PAGES); }
+  const first = page === 1, last = page === PAGES;
+  document.querySelector('ul.ant-pagination').innerHTML =
+    `<li title="Previous Page" class="ant-pagination-prev${first ? ' ant-pagination-disabled' : ''}" aria-disabled="${first}"><button class="ant-pagination-item-link" type="button" tabindex="-1" ${first ? 'disabled' : ''}>${icon('M724 218')}</button></li>` + items.join('') +
+    `<li title="Next Page" class="ant-pagination-next${last ? ' ant-pagination-disabled' : ''}" aria-disabled="${last}" tabindex="0"><button class="ant-pagination-item-link" type="button" tabindex="-1" ${last ? 'disabled' : ''}>${icon('M765 486')}</button></li>` +
+    '<li class="ant-pagination-options"><div class="ant-select"><div class="ant-select-content" title="20 / page">20 / page<input aria-label="Page Size" readonly type="search" value=""></div></div><div class="ant-pagination-options-quick-jumper">Go to<input aria-label="Page" type="text" value="">Page</div></li>';
+}
+function go(p) {
+  if (p < 1 || p > PAGES || p === page) return;
+  const spin = document.querySelector('.ant-spin'); spin.classList.add('ant-spin-spinning'); spin.setAttribute('aria-busy', 'true');
+  document.querySelector('.ant-spin-container').classList.add('ant-spin-blur');
+  page = p;
+  if (q.has('agefirst')) setTimeout(() => document.querySelectorAll('.ant_table_time span span').forEach(e => e.textContent = (9 + page) + ' hrs ago'), 100);
+  pager();
+  setTimeout(() => { data(); spin.classList.remove('ant-spin-spinning'); spin.setAttribute('aria-busy', 'false'); document.querySelector('.ant-spin-container').classList.remove('ant-spin-blur'); }, +(q.get('delay') || 900));
+}
+// antd puts the click handlers on the <li>, the inner button only bubbles
+document.querySelector('ul.ant-pagination').addEventListener('click', e => {
+  const li = e.target.closest('li'); if (!li || li.getAttribute('aria-disabled') === 'true') return;
+  if (li.classList.contains('ant-pagination-next')) go(page + 1);
+  else if (li.classList.contains('ant-pagination-prev')) go(page - 1);
+  else if (li.classList.contains('ant-pagination-jump-next')) go(Math.min(PAGES, page + 5));
+  else if (li.classList.contains('ant-pagination-jump-prev')) go(Math.max(1, page - 5));
+  else if (li.title && /^\d+$/.test(li.title)) go(+li.title);
+});
+data(); pager();
+</script></body></html>

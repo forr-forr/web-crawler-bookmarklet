@@ -294,6 +294,16 @@ await test('next button that is only an SVG icon is clicked (no "click is not a 
   if (r.rows.length !== 24) throw new Error('rows ' + r.rows.length);
 });
 
+await test('antd split-header table with hash records (real block page structure): 23 pages, 449 rows, last page ends normally', async page => {
+  await boot(page, '/antd-records.html?delay=300&agefirst');
+  await run(page, { max: 30 });
+  await done(page);
+  const r = await result(page);
+  eq(r.rows.length, 449, 'all records');
+  const log = await page.evaluate(() => __wcSpider.panel.getElementById('lg').textContent);
+  if (!log.includes('没有下一页了，共 23 页')) throw new Error('did not finish normally: ' + log.slice(-200));
+});
+
 await test('only current page', async p => {
   await boot(p, '/ruoyi.html'); await run(p, { pm: 'none' }); await done(p);
   eq((await result(p)).rows.length, 10, 'rows');
