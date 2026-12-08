@@ -304,6 +304,15 @@ await test('antd split-header table with hash records (real block page structure
   if (!log.includes('没有下一页了，共 23 页')) throw new Error('did not finish normally: ' + log.slice(-200));
 });
 
+await test('live-refreshing grid re-renders its pager: clicks the current next button, no false "last page"', async page => {
+  await boot(page, '/live-pager.html');
+  await run(page, { max: 20 });
+  await done(page);
+  const r = await result(page);
+  eq(r.rows.length, 120, 'all 12 pages');
+  eq(new Set(col(r, '代码')).size, 120, 'no page read twice');
+});
+
 await test('only current page', async p => {
   await boot(p, '/ruoyi.html'); await run(p, { pm: 'none' }); await done(p);
   eq((await result(p)).rows.length, 10, 'rows');

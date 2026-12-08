@@ -785,9 +785,15 @@ function webSpider() {
     const vals = extract(rows);
     if (!TB.cols) initCols(vals, headers(t));
     const txids = recordIds(t), seen = txids ? recordSeen() : null;
+    // Clicked "next" but got the same rows: the click may not have landed (live pages re-draw the pager). Try again before calling it the last page.
+    if (!txids && TB.page > 1 && rows.length && TB.phase !== 'scroll' && !TB.nextUrl && !TB.frameMode && (TB.retry || 0) < 2 && pageRepeat(vals)) {
+      const f = findNext();
+      if (f && !isDis(f)) { TB.retry = (TB.retry || 0) + 1; TB.page--; TB.next = f; info(`第 ${TB.page + 1} 页的数据和已采的相同，可能没翻成功，再点一次下一页（第 ${TB.retry} 次重试）`); TB.phase = 'wait'; TB.t = .3; return; }
+    }
     if (!txids && TB.page > 1 && rows.length && TB.phase !== 'scroll' && pageRepeat(vals)) { info(`第 ${TB.page} 页：${rows.length} 行，与已采数据基本相同`); return finish('翻到的页面和已采过的数据基本相同，判断已经是最后一页'); }
     if (txids && txids.every(id => seen.has(id)) && TB.page > 1) return finish('记录标识全部重复，尚未确认采集完整；请检查网页分页后继续', 1);
     const added = addVals(txids ? vals.filter((v, i) => { const id = txids[i]; if (seen.has(id)) return false; seen.add(id); return true; }) : vals);
+    if (added) TB.retry = 0;
     TB.way = rows.map(el => ({ el, done: false }));
     TB.cells = rows.map(r => rowCells(r).map((c, i) => ({ c, r, col: (TB.hdr || [])[i] || '' }))).flat();
     TB.phase = $('spd').value === 'turbo' || !fxOn() ? 'turbo' : 'scan';
@@ -994,6 +1000,8 @@ function webSpider() {
     const sig = rowsSig(), t0 = performance.now();
     TB.phase = 'loading';
     save(true);
+    // pages that refresh themselves may have re-drawn the pager since the button was found: use the current one
+    if (!TB.next || !TB.next.isConnected) { const f = findNext(); if (f) TB.next = f; }
     const n = TB.next;
     n.style.outline = '2px solid #ff4fa3';
     tap(n);

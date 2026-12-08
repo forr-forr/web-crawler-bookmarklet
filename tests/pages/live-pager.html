@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>Synthetic live quote grid</title>
+<style>td,th{padding:4px 8px;border-bottom:1px solid #eee}.qtpager a,.qtpager span{display:inline-block;margin:2px;padding:3px 8px;border:1px solid #ccc}.qtpager a.acitve{background:#36c;color:#fff}</style>
+<h3>Synthetic quotes only</h3>
+<table id="t"><thead><tr><th>序号</th><th>代码</th><th>名称</th><th>最新价</th><th>涨跌幅</th></tr></thead><tbody></tbody></table>
+<div id="pg"></div>
+<script>
+// Live grid: prices tick every 1.5 s and the whole table + pager are re-rendered (old pager links are replaced).
+const PAGES = 12, SIZE = 10; let page = 1, tick = 0;
+function render() {
+  tick++;
+  document.querySelector('#t tbody').innerHTML = Array.from({ length: SIZE }, (_, i) => { const n = (page - 1) * SIZE + i; return `<tr><td>${n + 1}</td><td>S${String(600000 + n)}</td><td>示例股票${n}</td><td>${(10 + n * 0.37 + (tick % 3) * 0.01).toFixed(2)}</td><td>${(5 - n * 0.04).toFixed(2)}%</td></tr>`; }).join('');
+  const nums = page <= 3 ? [1, 2, 3, 4, 5] : page >= PAGES - 2 ? [PAGES - 4, PAGES - 3, PAGES - 2, PAGES - 1, PAGES] : [page - 2, page - 1, page, page + 1, page + 2];
+  let h = `<a href="#" title="上一页">&lt;</a>`;
+  if (nums[0] > 1) h += `<a href="#" title="">1</a><span class="dot">…</span>`;
+  h += nums.map(p => `<a href="#" class="${p === page ? 'acitve' : ''}" title="">${p}</a>`).join('');
+  if (nums[4] < PAGES) h += `<span class="dot">…</span><a href="#" title="">${PAGES}</a>`;
+  h += `<a href="#" title="下一页" ${page === PAGES ? 'class="disabled"' : ''}>&gt;</a><form class="gotoform">转到<input type="text"><input type="submit" value="GO"></form>`;
+  const div = document.createElement('div'); div.className = 'qtpager'; div.innerHTML = h;
+  document.getElementById('pg').replaceChildren(div);
+}
+document.getElementById('pg').addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a) return; e.preventDefault();
+  if (a.title === '下一页') { if (page < PAGES) page++; } else if (a.title === '上一页') { if (page > 1) page--; } else if (/^\d+$/.test(a.textContent)) page = +a.textContent;
+  setTimeout(render, 150);
+});
+render(); setInterval(render, +(new URLSearchParams(location.search).get("tick") || 1500));
+</script>
